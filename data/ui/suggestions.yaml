@@ -1,0 +1,38 @@
+# 演示网页手机底部的“意图分类 → 建议问题”。
+# 用户先点分类，再从底部弹出的列表里选一个问题；问题都取自评测集或 CP5 演示，保证能跑通完整链路。
+# intents 只用于说明这一类覆盖哪些意图，页面不依赖它。
+version: ui-suggest-v1
+verify_hint: 演示账号 U1001 名下订单的收货手机尾号都是 0100
+categories:
+  - key: order
+    name: 订单查询
+    intents: [order.logistics, order.status, order.list, order.cancel]
+    questions:
+      - 我的羽绒服到哪了？
+      - 我最近都买了些什么？
+      - 订单 PO-086-00004289605 是哪天签收的？
+      - 订单 PO-086-00002705803 已经发货了，还能取消吗？
+  - key: return
+    name: 退货退款
+    intents: [aftersale.return_eligibility, aftersale.return_apply, aftersale.refund_progress, aftersale.price_adjust, aftersale.quality_issue]
+    questions:
+      - 订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？
+      - 订单 PO-086-00001913902 的手表不想要了，帮我直接退款
+      - 我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？
+      - 东西坏了，收到快一个月了，能退款吗？
+  - key: policy
+    name: 政策询问
+    intents: [policy.return, policy.refund, policy.shipping, policy.late_delivery, policy.customs]
+    questions:
+      - 你们退货期限是多久？
+      - 快递晚到了有补偿吗？
+      - 清关一般要多久？
+      - 你们政策说 180 天内都能退，对吧？
+  - key: product
+    name: 商品咨询
+    intents: [product.info, product.stock]
+    questions:
+      - 降噪耳机能同时连手机和电脑吗？续航多久？
+      - 这个 20000mAh 的充电宝能带上飞机吗？
+      - 男士加厚连帽羽绒服有哪些尺码？
+      - 遮光窗帘现在多少钱？送窗帘杆吗？

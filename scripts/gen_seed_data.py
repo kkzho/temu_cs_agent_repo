@@ -316,11 +316,17 @@ class Builder:
             if order["delivered_at"]:
                 place = "自提点，待取件后视为签收" if order["shipping_method"] == "click_collect" else "前门"
                 steps.append((end, f"已签收（放置于{place}）"))
-        events = []
+        events, same_day = [], 0
         for k, (d, desc) in enumerate(steps):
             if d > today or (d == today and desc in ("派送中",) and order["status"] not in ("OUT_FOR_DELIVERY", "DELIVERED")):
                 continue
-            events.append({"ts": f"{d.isoformat()}T{7 + k:02d}:{(k * 17) % 60:02d}", "desc": desc})
+            if d == today:
+                # 模拟“现在”是今天 10:00：当天的事件只能排在它之前（CP5 之前会生成 10:51 这样的“未来”时间）
+                hh, mm = 7 + same_day // 2, 5 + (same_day % 2) * 30
+                same_day += 1
+            else:
+                hh, mm = 7 + k, (k * 17) % 60
+            events.append({"ts": f"{d.isoformat()}T{hh:02d}:{mm:02d}", "desc": desc})
         self.logistics.append({
             "order_id": order["order_id"],
             "carrier": carrier,

@@ -12,8 +12,8 @@
 | CP2 工程骨架 | 项目结构、LLM Gateway、Trace 与审计 | 已通过 |
 | CP3 认知层 | 意图三层漏斗、槽位、多意图、指代（真实千问 96/100） | 已通过 |
 | CP4 事实层 | 只读工具与 L3 核验（越权 0 次）、政策混合检索（Recall@3 54/55） | 已通过 |
-| CP5 编排闭环 | LangGraph 状态图、事实计算、模板 + 长尾生成、业务规则、G1/G2 守卫、确认卡片 | 已完成，待确认 |
-| CP6 演示与评测 | 网页 + 决策链面板 + 评测报告 | 未开始 |
+| CP5 编排闭环 | LangGraph 状态图、事实计算、模板 + 长尾生成、业务规则、G1/G2 守卫、确认卡片 | 已通过 |
+| CP6 演示与评测 | 演示网页（手机客服 + 架构图实时可视化）、SSE 流式接口、统一评分与留出集 | 已完成，待确认 |
 | CP7 真实验证与交付 | 真实大模型全量评测、运行报告、复盘 | 未开始 |
 
 每个检查点的报告在 `docs/checkpoints/`，代码快照在 `checkpoint/cpN` 分支，可随时切换回看。
@@ -33,12 +33,14 @@ app/knowledge/     政策台账与版本选择、政策混合检索（BM25 + 向
 app/orchestrator/  编排：业务规则与决策（decide.py）、LangGraph 状态图（graph.py）；skeleton.py 为 CP4 线性链路，留作对照
 app/generation/    模板渲染（政策版本自动填入）、长尾问题的“只根据资料”生成与抽取式兜底
 app/guard/         出口守卫：G1 确定性规则、G2 千问评审
-app/gateway/       HTTP 接口
+app/gateway/       HTTP 接口（api.py）与演示网页的页面接口（web.py）
+app/web/           演示网页：左边手机客服，右边架构图随后端逐节点推送实时绘制；没有后端时回放 demo-data.js
 data/policies/     政策台账（14 项政策、16 个版本，带生效期）
 data/seed/         模拟业务数据（用户、商品、订单、物流、售后）
 data/nlu/          L2 意图分类器训练语料
 data/templates/    回复模板（结论 → 依据 → 下一步，变量只能来自事实计算）
-eval/              评测集 v0（100 条）、红队用例（20 条）与评测报告（eval/reports/）
+data/ui/           演示网页的意图分类与建议问题
+eval/              评测集 v0（100 条）、红队用例（20 条）、留出集 v1（40 条）与评测报告（eval/reports/）
 scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）
 tests/             单元与接口测试（按检查点分文件）
 docs/              业务设定、意图体系、检查点报告
@@ -49,9 +51,14 @@ docs/              业务设定、意图体系、检查点报告
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest -q                       # 全部测试
-python scripts/init_db.py                 # 用模拟数据重建 SQLite（首次启动也会自动建库）
-uvicorn app.gateway.api:app --port 8000   # 启动服务
+python scripts/init_db.py                 # 用模拟数据重建 SQLite（首次启动会自动建库，种子数据变了也会自动重新导入）
+uvicorn app.gateway.api:app --port 8000   # 启动服务，浏览器打开 http://localhost:8000 就是演示网页
 ```
+
+演示网页（CP6）：左边是手机客服，可以打字发送，也可以先点意图分类再选建议问题；右边是智能体的分层架构图，
+后端每执行完一个节点就推送一次，光迹按真实顺序流过被调用的模块（意图识别、规则筛查、工具网关、RAG 检索、千问、守卫……）。
+运行结束后点任意模块或下方步骤条，弹窗显示这一轮的详细运行信息。手机上方可以切换“演示账号 U1001 / 游客”和开始新会话。
+演示账号名下订单的收货手机尾号都是 `0100`。直接用浏览器打开 `app/web/index.html`（不经过后端）会进入回放模式，播放录制好的 8 轮真实运行。
 
 没有设置 `LLM_API_KEY` 时自动进入 Mock 模式，不访问网络也能跑通全流程。接入千问：
 
@@ -102,6 +109,16 @@ python scripts/eval_e2e.py --mode offline        # 端到端：六类动作、�
 python scripts/demo_cp5.py                       # 真实模型多轮演示（需要 LLM_API_KEY），输出 eval/reports/cp5_live_demo.md
 ```
 
-打开 `http://localhost:8000` 会跳到接口文档页 `/docs`，可以直接在页面上试。
+接口文档在 `http://localhost:8000/docs`。
+
+流式对话与 CP6 评测：
+
+```bash
+# SSE：每个节点开始推 enter、结束推 node（附这个节点的 span），最后推 done（回复 + 完整审计）
+curl -N localhost:8000/v1/chat/stream -H 'Authorization: Bearer demo-U1001' -H 'Content-Type: application/json' \
+     -d '{"message": "你们退货期限是多久？"}'
+python scripts/eval_cp6.py --mode offline        # 开发集 + 留出集，统一评分（归一化事实匹配、结论类语义判分）
+python scripts/eval_cp6.py --mode llm            # 真实千问全链路，约 10 分钟，报告在 eval/reports/cp6_llm.md
+```
 
 数据与评测集可以重新生成：`python scripts/gen_seed_data.py`、`python scripts/build_eval_v0.py`。

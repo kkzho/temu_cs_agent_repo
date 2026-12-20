@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import nullcontext
 from dataclasses import dataclass, field
@@ -42,6 +43,7 @@ class FactBundle:
     ref_date: date | None = None
     category: str | None = None
     candidate_orders: list[str] = field(default_factory=list)
+    calls: dict[str, dict | None] = field(default_factory=dict, repr=False)   # 本轮已调用过的“工具 + 参数”
 
     @property
     def policy_refs(self) -> list[str]:
@@ -75,6 +77,12 @@ class FactCollector:
 
     # ------------------------------------------------------------------ 工具
     def _call(self, gw: ToolGateway, fb: FactBundle, name: str, **args) -> dict | None:
+        # 一句话里有多个意图时，同一个工具 + 同样参数只调一次（例如“耳机到哪天还能退？退款多久到账？”
+        # 两个意图都要订单详情）。CP5 靠网关缓存避免重复计数，但 trace 里仍会出现两次调用，这里直接复用。
+        sig = name + json.dumps(args, sort_keys=True, ensure_ascii=False)
+        if sig in fb.calls:
+            return fb.calls[sig]
+        fb.calls[sig] = None
         try:
             with _span(gw.trace, f"tool.{name}", input=args) as sp:
                 try:
@@ -84,6 +92,7 @@ class FactCollector:
                     raise
                 sp.output = {"keys": sorted(out)[:12]}
             fb.tool_results[name] = out
+            fb.calls[sig] = out
             return out
         except ToolDenied as e:
             fb.denied.append({"tool": name, "code": e.code})

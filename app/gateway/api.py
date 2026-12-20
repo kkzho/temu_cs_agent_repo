@@ -1,21 +1,26 @@
 """L1 接入层：HTTP 接口。
 
-POST /v1/chat              主对话入口（CP5 起走 LangGraph 状态图；CP6 增加 SSE 流式）
+POST /v1/chat              主对话入口（CP5 起走 LangGraph 状态图）
+POST /v1/chat/stream       同上，SSE 流式：每个节点开始推 enter、结束推 node（附 span），最后推 done（回复 + 审计）
 POST /v1/cards/{id}/confirm  确认写操作卡片（取消订单、退货申请、改地址；演示环境只记录，不真正执行）
 POST /v1/nlu               只跑认知层（意图 + 槽位），调试用，不写会话
 POST /v1/session/verify    L3 强核验（订单号 + 收货手机尾号）
 POST /v1/retrieve          只跑政策检索，调试用
-GET  /                     跳转到 /docs（CP6 换成演示网页）
+GET  /                     演示网页（CP6，见 web.py；接口文档在 /docs）
 GET  /v1/audit/{trace_id}  决策链回放
 GET  /v1/sessions/{id}/traces  会话内的全部 trace
 GET  /healthz              健康检查（LLM 模式、数据库计数）
 """
 from __future__ import annotations
 
+import asyncio
+import json
+import logging
+import threading
 from datetime import date
 
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import RedirectResponse
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.audit.trace import AuditStore
@@ -23,6 +28,7 @@ from app.cognition.nlu import IntentFunnel
 from app.common.pii import mask_pii
 from app.config import ROOT, Settings, get_settings
 from app.data.db import ensure_db
+from app.gateway.web import build_web_router
 from app.facts.collector import FactCollector
 from app.identity.session import SessionStore, resolve_user
 from app.identity.verify import FAIL_TEXT, Verifier
@@ -31,6 +37,8 @@ from app.knowledge.retriever import PolicyRetriever
 from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
 from app.orchestrator.graph import MAX_INPUT_CHARS, GraphPipeline
+
+log = logging.getLogger(__name__)
 
 
 class ChatIn(BaseModel):
@@ -100,12 +108,11 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     retriever = build_retriever(s)
     facts = FactCollector(conn, verifier, retriever, today)
     pipeline = GraphPipeline(conn, sessions, gateway, audit, funnel, facts, retriever.registry)
+    # 会话状态和 SQLite 连接是共享的：同一时间只处理一轮对话（演示够用；生产按会话加锁、连接池化）
+    turn_lock = threading.Lock()
 
-    app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.5.0")
-
-    @app.get("/", include_in_schema=False)
-    def root():
-        return RedirectResponse("/docs")
+    app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.6.0")
+    app.include_router(build_web_router(s, retriever.registry, gateway.provider.name))
 
     @app.get("/healthz")
     def healthz():
@@ -116,9 +123,52 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     @app.post("/v1/chat", response_model=ChatOut)
     def chat(body: ChatIn, authorization: str | None = Header(default=None)):
         user_id = resolve_user(authorization, conn)
-        st = sessions.get_or_create(body.session_id, user_id)
-        r = pipeline.handle(st, body.message)
+        with turn_lock:
+            st = sessions.get_or_create(body.session_id, user_id)
+            r = pipeline.handle(st, body.message)
         return ChatOut(**r.__dict__)
+
+    @app.post("/v1/chat/stream")
+    async def chat_stream(body: ChatIn, authorization: str | None = Header(default=None)):
+        """SSE 流式对话。事件依次为：
+        start {session_id} → 每个节点 enter {node} / node {node, spans} → done {chat, audit}；出错时推 error {message}。
+        回复要等守卫通过后才能给用户，所以不逐字流式输出正文，推的是“运行到哪一步了”。"""
+        user_id = resolve_user(authorization, conn)
+        loop = asyncio.get_running_loop()
+        q: asyncio.Queue = asyncio.Queue()
+
+        def emit(event: str | None, data: dict | None = None) -> None:
+            loop.call_soon_threadsafe(q.put_nowait, (event, data))
+
+        def work() -> None:
+            try:
+                with turn_lock:
+                    st = sessions.get_or_create(body.session_id, user_id)
+                    emit("start", {"session_id": st.session_id})
+                    r = pipeline.handle(st, body.message, emit=emit)
+                a = audit.get(r.trace_id) or {}
+                a.pop("span_tree", None)
+                emit("done", {"chat": ChatOut(**r.__dict__).model_dump(), "audit": a})
+            except Exception:                       # noqa: BLE001
+                log.exception("chat stream failed")
+                emit("error", {"message": "服务暂时不可用，请稍后再试"})
+            finally:
+                emit(None)
+
+        task = loop.run_in_executor(None, work)
+
+        async def events():
+            try:
+                while True:
+                    event, data = await q.get()
+                    if event is None:
+                        break
+                    yield f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+            finally:
+                await task                          # 浏览器中途断开也让这一轮跑完、落库
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.post("/v1/cards/{card_id}/confirm")
     def confirm_card(card_id: str, body: CardConfirmIn, authorization: str | None = Header(default=None)):

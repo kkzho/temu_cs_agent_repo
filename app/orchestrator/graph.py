@@ -10,20 +10,22 @@ CP4 是一条直线：识别 → 取事实 → 模型生成。CP5 换成状态�
                                                               └───────┴→ fallback → finalize
 
 每个节点是一个顶层 span，节点里的工具调用、检索、模型调用是它的子 span，按 trace_id 可以完整回放。
-对外接口不变：handle(st, text) -> TurnResult。
+对外接口不变：handle(st, text) -> TurnResult。CP6 增加可选的 emit 回调：每个节点开始时推送 enter，
+结束时推送 node（附带这个节点产生的 span，已脱敏），流式接口和演示网页靠它实时显示运行过程。
 """
 from __future__ import annotations
 
+import logging
 import sqlite3
 import uuid
 from dataclasses import dataclass, field
-from typing import TypedDict
+from typing import Any, Callable, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from app.audit.trace import AuditStore, Trace
 from app.cognition.nlu import IntentFunnel, NLUResult
-from app.common.pii import mask_pii
+from app.common.pii import mask_obj, mask_pii
 from app.config import ROOT, get_settings
 from app.facts.collector import FactBundle, FactCollector
 from app.facts.compute import Derived, FactComputer
@@ -41,6 +43,11 @@ from app.orchestrator.decide import Decision, DecisionMaker, Segment
 MAX_INPUT_CHARS = 2000
 MAX_REWRITES = 1
 GRAPH_VERSION = "cp5-graph-v1"
+NODES = ("load", "understand", "screen", "gather", "decide", "draft", "guard", "rewrite", "fallback", "finalize",
+         "save")
+log = logging.getLogger(__name__)
+
+Emit = Callable[[str, dict[str, Any]], None]
 TEMPLATE_PATH = ROOT / "data" / "templates" / "reply_templates.yaml"
 
 
@@ -102,6 +109,7 @@ class TurnState(TypedDict, total=False):
     action: str
     card: dict | None
     pii_masked: bool
+    emit: Emit | None
 
 
 class GraphPipeline:
@@ -124,9 +132,8 @@ class GraphPipeline:
     # ------------------------------------------------------------------ 图
     def _build(self):
         g = StateGraph(TurnState)
-        for name in ("load", "understand", "screen", "gather", "decide", "draft", "guard", "rewrite", "fallback",
-                     "finalize", "save"):
-            g.add_node(name, getattr(self, "n_" + name))
+        for name in NODES:
+            g.add_node(name, self._observed(name, getattr(self, "n_" + name)))
         g.add_edge(START, "load")
         g.add_edge("load", "understand")
         g.add_edge("understand", "screen")
@@ -142,12 +149,36 @@ class GraphPipeline:
         g.add_edge("save", END)
         return g.compile()
 
+    @staticmethod
+    def _observed(name: str, fn):
+        """包一层：节点开始推送 enter，结束推送 node（附这个节点新增的 span）。
+        推送失败（比如浏览器断开）只记日志，不影响这一轮的处理。"""
+        def send(emit: Emit | None, event: str, data: dict) -> None:
+            if emit is None:
+                return
+            try:
+                emit(event, data)
+            except Exception:                     # noqa: BLE001
+                log.warning("emit %s failed", event, exc_info=True)
+
+        def node(s: TurnState) -> dict:
+            emit, tr = s.get("emit"), s["trace"]
+            first = len(tr.spans)
+            send(emit, "enter", {"node": name})
+            out = fn(s)
+            if emit is not None:
+                send(emit, "node", {"node": name, "spans": mask_obj([sp.to_dict() for sp in tr.spans[first:]])})
+            return out
+
+        node.__name__ = f"n_{name}"
+        return node
+
     def mermaid(self) -> str:
         return self.graph.get_graph().draw_mermaid()
 
-    def handle(self, st: SessionState, text: str) -> TurnResult:
+    def handle(self, st: SessionState, text: str, emit: Emit | None = None) -> TurnResult:
         s = self.graph.invoke({"st": st, "raw": text, "trace": Trace(st.session_id, text), "rewrites": 0,
-                               "fb": None, "derived": {}, "fallback_reason": None})
+                               "fb": None, "derived": {}, "fallback_reason": None, "emit": emit})
         st, tr, nlu, fb, dec = s["st"], s["trace"], s["nlu"], s["fb"], s["decision"]
         drafts = s["drafts"]
         cites = list(dict.fromkeys(c for d in drafts for c in d.citations))
@@ -202,7 +233,7 @@ class GraphPipeline:
                 errors = {}
                 for intent in nlu.names:
                     try:
-                        derived[intent] = self.computer.derive(intent, fb, clean)
+                        derived[intent] = self.computer.derive(intent, fb, self._basis(nlu, clean))
                     except Exception as e:       # 计算出错不能“猜”，整轮降级
                         derived[intent] = None
                         errors[intent] = f"{type(e).__name__}: {e}"
@@ -219,9 +250,15 @@ class GraphPipeline:
                 dec = Decision("handoff", [Segment("template", "-", "handoff", "fallback.safe")], "BR-00 降级",
                                s["fallback_reason"])
             else:
-                dec = self.decider.decide(s["nlu"], s["fb"], s["st"], s["clean"], s["derived"])
+                dec = self.decider.decide(s["nlu"], s["fb"], s["st"], self._basis(s["nlu"], s["clean"]), s["derived"])
             sp.output = dec.to_dict()
         return {"decision": dec}
+
+    @staticmethod
+    def _basis(nlu: NLUResult, clean: str) -> str:
+        """事实计算和决策看哪句话。补槽轮（用户只回了手机尾号或订单号）要看上一轮的原问题：
+        “手表不想要了，帮我直接退款” → 核验 → 用户回“0100”，这时仍应出退货确认卡片，而不是只讲退货步骤。"""
+        return nlu.query if nlu.layer == "context" and nlu.query else clean
 
     def _question(self, nlu: NLUResult, seg: Segment, clean: str) -> str:
         """交给生成模型的问题：整句都是长尾问题就给整句（避免“多少钱？几天到？”只答一半）；

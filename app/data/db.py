@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import threading
@@ -52,6 +53,7 @@ CREATE TABLE IF NOT EXISTS audit_trace (
 CREATE TABLE IF NOT EXISTS verification (
   id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, user_id TEXT, order_id TEXT, method TEXT, result TEXT,
   attempts INTEGER, created_at TEXT);
+CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_aftersales_order ON aftersales(order_id);
 CREATE INDEX IF NOT EXISTS idx_trace_session ON audit_trace(session_id);
@@ -111,9 +113,22 @@ def load_seed(conn: sqlite3.Connection, s: Settings) -> dict[str, int]:
             for t in ("users", "products", "orders", "order_items", "logistics", "aftersales", "policy")}
 
 
+def seed_fingerprint(s: Settings) -> str:
+    """种子数据和政策文件的指纹。文件一变（比如 CP6 修正了物流事件时间），下次启动自动重新导入。"""
+    h = hashlib.sha256()
+    for f in sorted([*s.seed_dir.glob("*.json"), *s.policy_dir.glob("*.md")]):
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()[:16]
+
+
 def ensure_db(s: Settings) -> sqlite3.Connection:
     conn = connect(s.db_path)
     conn.executescript(SCHEMA)
-    if conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0:
+    fp = seed_fingerprint(s)
+    row = conn.execute("SELECT v FROM meta WHERE k='seed'").fetchone()
+    if conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0 or row is None or row["v"] != fp:
         load_seed(conn, s)
+        with conn:
+            conn.execute("INSERT OR REPLACE INTO meta VALUES ('seed', ?)", (fp,))
     return conn

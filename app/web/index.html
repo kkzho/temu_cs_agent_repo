@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客服智能体运行可视化</title>
+<meta name="claude:search" content="电商客服 AI 智能体的演示网页：左侧是手机客服聊天界面，右侧是智能体的分层架构图（接入、编排、能力、资源、模型）。发送消息后，发光的光迹按真实执行顺序流过被调用的模块，例如意图识别、规则筛查、工具网关、RAG 检索、千问大模型和安全守卫；运行结束后点击任意模块，会弹出这一轮的详细运行信息。石墨深色底配橙色光迹。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#121214;--sea2:#1a1a1e;--sea3:#24242a;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.17);--sky:#ff7a3d;--pink:#ff4d6d;--llm:#b49cff;--mute:#a1a1aa;--ink:#f4f4f5;
+--app:#f4f4f6;--appink:#17181a;--appmute:#5f636b;--or:#c2500c;--or2:#fff1e7;--orink:#943c05;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sea);color:var(--ink);font:15px/1.55 "Hanken Grotesk","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.top{max-width:1480px;margin:0 auto;padding:16px 20px 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.top h1{margin:0;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.stage{max-width:1480px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:1320px){.stage{grid-template-columns:360px minmax(0,1fr)}}
+@media(max-width:1140px){.stage{grid-template-columns:minmax(0,1fr)}.phone-col{position:static!important}}
+/* ---------------- 手机 */
+.phone-col{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.phone{position:relative;width:min(390px,100%);height:min(800px,calc(100vh - 70px));min-height:620px;background:var(--app);color:var(--appink);border:10px solid #060607;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line2),0 30px 60px rgba(0,0,0,.35)}
+.app-head{display:grid;grid-template-columns:44px 1fr 56px;align-items:center;height:60px;padding:6px 8px 0;background:#fff;border-bottom:1px solid #e6e6ea}
+.app-head .t{text-align:center;line-height:1.2}
+.app-head b{font-size:17px}
+.app-head small{display:block;font-size:13px;color:var(--appmute)}
+.ib{width:44px;height:44px;border:0;background:none;color:var(--appink);display:grid;place-items:center;border-radius:12px}
+.ib:hover{background:#f0f0f3}
+.hum{height:34px;border:1px solid #dcdce2;background:#fff;border-radius:999px;font-size:13px;color:var(--appink)}
+.ctx{display:flex;align-items:center;gap:8px;padding:7px 14px;background:#fff;border-bottom:1px solid #ececf0;font-size:13px;color:var(--appmute)}
+.ctx .lv{margin-left:auto;font:600 13px var(--mono);color:var(--orink);background:var(--or2);border-radius:6px;padding:1px 7px}
+.chat{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.m{display:flex;gap:8px;align-items:flex-start;max-width:100%}
+.m.u{justify-content:flex-end}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid #e3e3e8;display:grid;place-items:center;color:var(--or)}
+.bub{max-width:82%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.6;word-break:break-word}
+.m.u .bub{background:var(--or);color:#fff;border-bottom-right-radius:6px}
+.m.b .bub{background:#fff;border:1px solid #e6e6ea;border-top-left-radius:6px}
+.bub p{margin:0}.bub p+p{margin-top:6px;padding-top:6px;border-top:1px dashed #e6e6ea}
+.oid{font-family:var(--mono);font-size:13px}
+.cite{border:0;background:var(--or2);color:var(--orink);font:600 12.5px var(--mono);border-radius:6px;padding:1px 6px;margin:0 2px;vertical-align:1px}
+.cite:hover{background:#ffe2cf}
+.tag{display:block;margin:4px 0 0 40px;font-size:12.5px;color:var(--appmute)}
+.sys{align-self:center;background:#e7e7ec;color:#3d4047;font-size:13px;border-radius:999px;padding:4px 12px;text-align:center}
+.typing .bub{display:flex;align-items:center;gap:8px;color:var(--appmute);font-size:13.5px}
+.dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%;background:#b9bcc4;animation:bl 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{background:var(--or)}}
+.card{margin-left:40px;background:#fff;border:1px solid #e3e3e8;border-radius:14px;padding:12px;font-size:14px;max-width:calc(100% - 40px)}
+.card h4{margin:0 0 6px;font-size:15px;display:flex;gap:6px;align-items:center}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0 0 10px;color:#3d4047}
+.card dt{color:var(--appmute)}.card dd{margin:0}
+.row{display:flex;gap:8px}
+.btn{flex:1;height:44px;border-radius:12px;border:1px solid #dcdce2;background:#fff;color:var(--appink);font-weight:600}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.pin{width:100%;height:44px;border:1px solid #dcdce2;border-radius:12px;padding:0 12px;font:600 18px var(--mono);letter-spacing:.5em;margin-bottom:8px;background:#fafafb;color:var(--appink)}
+.welcome{background:#fff;border:1px solid #e6e6ea;border-radius:16px;padding:12px;font-size:14.5px}
+.welcome p{margin:0 0 10px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quick button{border:0;background:var(--app);border-radius:12px;padding:8px 2px;font-size:13px;color:var(--appink);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px}
+.quick button:hover{background:var(--or2)}
+.sugs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+.sugs button{flex:none;height:34px;border:1px solid #dcdce2;background:#fff;border-radius:999px;padding:0 12px;font-size:13.5px;color:var(--appink)}
+.sugs button:hover{border-color:var(--or);color:var(--orink)}
+.sugs button[aria-expanded=true]{background:var(--or);border-color:var(--or);color:#fff}
+.sugs button:disabled{opacity:.5;cursor:default}
+.sugs{justify-content:space-between}.sugs button{flex:1 0 auto;padding:0 10px}
+.qsheet{position:absolute;inset:auto 0 0 0;max-height:62%;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.22);transform:translateY(105%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:3}
+.qsheet.open{transform:none}
+.qsheet header{display:flex;align-items:center;gap:8px;padding:12px 8px 8px 16px;border-bottom:1px solid #ececf0}
+.qsheet header div{flex:1}.qsheet header b{font-size:15px}.qsheet header small{display:block;color:var(--appmute);font-size:13px}
+.qlist{overflow-y:auto;padding:6px 8px 12px;display:grid;gap:2px}
+.qlist button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;font-size:14.5px;line-height:1.5;color:var(--appink)}
+.qlist button:hover{background:var(--or2)}
+.qlist button span{flex:1}
+.qlist button small{flex:none;font-size:12px;color:var(--appmute)}
+.qlist button svg{flex:none;color:#b0b3ba}
+.qtip{margin:2px 10px 0;font-size:12.5px;color:var(--appmute)}
+.composer{display:flex;gap:8px;padding:8px 12px 14px;background:var(--app)}
+.composer input{flex:1;height:44px;border:1px solid #dcdce2;border-radius:22px;padding:0 16px;font-size:16px;background:#fff;color:var(--appink)}
+.send{height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--or);color:#fff;font-weight:600}
+.send:disabled{opacity:.5;cursor:default}
+.sheet{position:absolute;inset:auto 0 0 0;max-height:72%;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:3}
+.sheet.open{transform:none}
+.sheet header{display:flex;align-items:center;gap:8px;padding:12px 8px 8px 16px;border-bottom:1px solid #ececf0}
+.sheet header div{flex:1}.sheet header b{font-size:15px}.sheet header small{display:block;color:var(--appmute);font-size:13px}
+.sheet .body{overflow-y:auto;padding:10px 16px 18px;font-size:14px;color:#2b2d31}
+.sheet h5{margin:12px 0 4px;font-size:13.5px;color:var(--orink)}
+.sheet pre{margin:0;white-space:pre-wrap;font:inherit}
+.disc{font-size:13px;color:var(--mute);text-align:center;max-width:390px;margin:0}
+.ptools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:390px}
+.ptools button{min-height:36px;border:1px solid var(--line2);background:transparent;color:#fff;border-radius:10px;padding:0 12px;font-size:13.5px}
+.ptools>button:hover{background:var(--sea3)}
+.ptools .seg button[aria-pressed=true]{background:var(--sky);color:#1c0a02;border-color:var(--sky)}
+.ptools[hidden]{display:none}
+.phone-col.live .phone{height:min(780px,calc(100vh - 118px))}
+.card .hint{display:block;margin:-2px 0 8px;font-size:12.5px;color:var(--appmute)}
+.m.b.err .bub{border-color:#f3b4c0;background:#fff5f7;color:#8a1330}
+.top .mode{display:inline-block;margin-right:8px;border-radius:6px;padding:1px 8px;font:600 12.5px var(--mono);background:var(--sky);color:#1c0a02}
+.top .mode.rp{background:transparent;color:#fff;border:1px solid var(--line2)}
+
+/* ---------------- 运行时：架构图 */
+.rt{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--sea2);border:1px solid var(--line);border-radius:18px}
+.rt-head{padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start}
+.rt-head>.hist,.rt-head>.note{grid-column:1/-1}
+.rt-head .intro{grid-column:1/-1}
+@media(max-width:760px){.rt-head{grid-template-columns:minmax(0,1fr)}}
+.rt-head .lab{font-size:13px;color:var(--mute)}
+.rt-q{font-size:17px;line-height:1.4;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--mute)}
+.meta b{color:#fff;font-weight:600}
+.act{display:inline-block;border-radius:6px;padding:1px 8px;font:600 13px var(--mono)}
+.act.answer,.act.confirm_card{background:var(--sky);color:#1c0a02}
+.act.clarify,.act.verify{border:1px solid #fff;color:#fff}
+.act.refuse{background:var(--pink);color:#2a0612}
+.act.handoff{border:1px solid var(--pink);color:var(--pink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl button,.seg button,.hist button{min-height:36px;border:1px solid var(--line2);background:transparent;color:#fff;border-radius:10px;padding:0 12px;font-size:13.5px}
+.ctrl button:hover,.hist button:hover{background:var(--sea3)}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.seg button[aria-pressed=true],.hist button[aria-current=true]{background:var(--sky);color:#1c0a02;border-color:var(--sky)}
+.hist{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.hist button{flex:none;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:13.5px;color:var(--pink)}
+.intro{color:var(--mute)}.intro b{color:#fff}
+
+.arch{padding:6px 8px 12px}
+.awrap{overflow-x:auto}
+#arch{display:block;width:100%;min-width:680px;user-select:none}
+#arch .ly{fill:#6f6f78;font-size:12px;letter-spacing:.3em;text-anchor:middle}
+#arch .lt{fill:var(--mute);font-size:12.5px}
+#arch .e{fill:none;stroke:rgba(255,255,255,.1);stroke-width:1.4}
+#arch .e.arc{stroke-dasharray:3 5}
+#arch .e.on{stroke:var(--sky);stroke-width:2;stroke-dasharray:none;filter:url(#gl)}
+#arch .e.on.llm{stroke:var(--llm)}#arch .e.on.bad{stroke:var(--pink)}
+#arch .al{fill:#6f6f78;font-size:12px;text-anchor:middle}
+#arch .al.on{fill:var(--sky)}#arch .al.on.bad{fill:var(--pink)}
+#arch .rail{stroke:rgba(255,255,255,.12);stroke-width:2}
+#arch .rl{stroke:var(--sky);stroke-width:2.6;filter:url(#gl)}
+#arch .rl.bad{stroke:var(--pink)}
+#arch .band{fill:rgba(255,255,255,.025);stroke:var(--line2);stroke-width:1.2}
+#arch .md{cursor:pointer;outline:none}
+#arch .md rect.b{fill:var(--sea3);stroke:var(--line2);stroke-width:1.2;transition:fill .3s,stroke .3s}
+#arch .md:hover rect.b,#arch .md:focus-visible rect.b{stroke:#fff;stroke-width:1.8}
+#arch .md .t{fill:#f4f4f5;font-weight:600;text-anchor:middle}
+#arch .md .s{fill:var(--mute);font-size:12px;text-anchor:middle}
+#arch .md .r{fill:var(--sky);font-size:12px;font-weight:700;text-anchor:middle}
+#arch .md.on rect.b{stroke:var(--sky);fill:rgba(255,122,61,.1)}
+#arch .md.llm rect.b{stroke:var(--llm);fill:rgba(180,156,255,.1)}
+#arch .md.bad rect.b{stroke:var(--pink);fill:rgba(255,77,109,.12)}
+#arch .md.bad .r{fill:var(--pink)}
+#arch .md.act rect.b{stroke-width:2.4;fill:rgba(255,122,61,.24);filter:url(#gl)}
+#arch .md.act.bad rect.b{fill:rgba(255,77,109,.26)}
+#arch .md.act.llm rect.b{fill:rgba(180,156,255,.24)}
+#arch .md.off{opacity:.34}
+#arch .no circle{fill:var(--sky)}#arch .no text{fill:#1c0a02;font:700 11.5px var(--mono);text-anchor:middle}
+#arch .md.bad .no circle{fill:var(--pink)}
+#arch .pl rect{fill:var(--sea3);stroke:var(--line2);stroke-width:1.2;transition:fill .3s}
+#arch .pl text{fill:var(--mute);font-size:13px;font-weight:600;text-anchor:middle}
+#arch .pl.on rect{stroke:var(--sky)}#arch .pl.on text{fill:#fff}
+#arch .pl.act rect{fill:var(--sky);stroke:var(--sky);filter:url(#gl)}#arch .pl.act text{fill:#1c0a02}
+#arch .pl.bad rect{stroke:var(--pink)}
+#arch .pl.skip{opacity:.4}#arch .pl.skip rect{stroke-dasharray:4 4}
+#arch .cp{fill:#7c7c86;font-size:12px;text-anchor:middle;transition:fill .3s}
+#arch .cp.on{fill:var(--sky);font-weight:700}
+#arch .port rect{fill:rgba(255,255,255,.04);stroke:var(--line2);stroke-width:1.1}
+#arch .port text{fill:#8b8b95;font-size:12px;text-anchor:middle}
+#arch .port .pm{font:11px var(--mono)}
+#arch .port.on rect{stroke:var(--llm);fill:rgba(180,156,255,.18);filter:url(#gl)}
+#arch .port.on text{fill:#e9e2ff}
+#arch .cm{fill:none;stroke:var(--sky);stroke-width:3.4;stroke-linecap:round;filter:url(#gl3)}
+#arch .cm.llm{stroke:var(--llm)}#arch .cm.bad{stroke:var(--pink)}
+#arch .ch{fill:#fff;filter:url(#gl3)}
+#arch #fx{pointer-events:none}
+
+.say{display:flex;gap:10px;align-items:baseline;min-height:50px;margin:6px 6px 2px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14.5px;line-height:1.55}
+.say .sn{flex:none;font:600 12.5px var(--mono);color:#1c0a02;background:var(--sky);border-radius:6px;padding:1px 7px}
+.say .sn.llm{background:var(--llm)}.say .sn.bad{background:var(--pink)}
+.say .idle{color:var(--mute)}
+.say .sn.wait{background:transparent;color:var(--sky);border:1px solid var(--sky);animation:blink 1.2s ease-in-out infinite}
+.say .wt{color:var(--mute)}.say .wt b{color:#fff;font-weight:600}
+@keyframes blink{50%{opacity:.45}}
+.act.run{border:1px dashed var(--sky);color:var(--sky)}
+.chain{display:grid;grid-template-columns:repeat(9,minmax(64px,1fr));margin:14px 6px 0;min-height:70px;overflow-x:auto;scrollbar-width:thin}
+.chain .it{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#fff;padding:0 3px 4px;font-size:13px;min-height:44px;border-radius:10px}
+.chain .it+.it::before{content:'';position:absolute;top:12px;right:calc(50% + 14px);width:calc(100% - 28px);height:2px;border-radius:1px;background:var(--sky);box-shadow:0 0 6px rgba(255,122,61,.6)}
+.chain .it i{width:26px;height:26px;border-radius:50%;background:var(--sky);color:#1c0a02;font:700 12.5px/26px var(--mono);font-style:normal;text-align:center;box-shadow:0 0 12px rgba(255,122,61,.5);margin-bottom:3px}
+.chain .it.bad i{background:var(--pink);box-shadow:0 0 12px rgba(255,77,109,.5)}
+.chain .it b{font-weight:600;white-space:nowrap}
+.chain .it small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chain .it.bad small{color:var(--pink)}
+.chain .it:hover b,.chain .it:focus-visible b{color:var(--sky)}
+.chain .it.new{animation:pop .35s ease}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 10px 0;font-size:12.5px;color:var(--mute)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:18px;height:3px;border-radius:2px;background:var(--sky);box-shadow:0 0 6px var(--sky)}
+.lg i.llm{background:var(--llm);box-shadow:0 0 6px var(--llm)}.lg i.bad{background:var(--pink);box-shadow:0 0 6px var(--pink)}
+.lg i.off{background:#55555d;box-shadow:none}
+
+/* ---------------- 模块详情弹窗 */
+dialog.mod{width:min(880px,94vw);height:min(820px,90vh);max-height:90vh;padding:0;border:1px solid var(--line2);border-radius:18px;background:var(--sea2);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog.mod::backdrop{background:rgba(8,8,10,.62)}
+dialog.mod[open]{display:flex;flex-direction:column;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.mh{display:flex;gap:12px;align-items:flex-start;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.mh>div{flex:1}
+.mh small{font-size:12.5px;color:var(--mute)}
+.mh h3{margin:2px 0 0;font-size:22px;line-height:1.25}
+.mh .stat{margin-top:6px;font-size:13.5px;color:var(--sky)}
+.mh .stat.no{color:var(--mute)}
+.mh button{width:44px;height:44px;border:1px solid var(--line2);background:transparent;color:#fff;border-radius:12px;font-size:22px;line-height:1}
+.mh button:hover{background:var(--sea3)}
+.mb{flex:1;overflow-y:auto;padding:14px 18px 20px;display:grid;gap:12px;align-content:start}
+.role{margin:0;padding:10px 12px;border-left:3px solid var(--sky);background:rgba(255,122,61,.06);border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.65}
+.none{margin:0;color:var(--mute);font-size:14.5px}
+.mrole{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--mute);max-width:72ch}
+.hl{font-size:19px;font-weight:600;line-height:1.45}
+.hl.bad{color:var(--pink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpis div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.kpis b{display:block;font-size:20px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.kpis span{font-size:12.5px;color:var(--mute)}
+.kpis .hi b{color:var(--sky)}.kpis .bad b{color:var(--pink)}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.io{grid-template-columns:minmax(0,1fr)}}
+.io>div,.bx{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.io .txt{border:0;padding:0}
+h4.sec{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}
+.rowl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.rowl:first-of-type{border-top:0}
+.rowl small{display:block;color:var(--mute);font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+.rowl code{font:12.5px var(--mono);color:var(--mute)}
+.rowl>span{font-size:13px;white-space:nowrap}
+.rowl .ok{color:var(--sky);font-weight:600}.rowl .no{color:var(--pink);font-weight:600}
+.sub5{margin:10px 0 2px;font-size:14px}.sub5:first-child{margin-top:0}.sub5 small{margin-left:8px;font-weight:400;color:var(--mute);font-size:12.5px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+.flow span{border:1px solid var(--line2);border-radius:8px;padding:3px 9px}
+.flow span.win{background:var(--sky);color:#1c0a02;border-color:var(--sky);font-weight:600}
+.flow span.off{opacity:.45;border-style:dashed}
+.flow i{font-style:normal;color:#6f6f78}
+details.more{border-top:1px solid var(--line);padding-top:10px}
+details.more>summary{cursor:pointer;color:var(--mute);font-size:13.5px;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:'▸';color:var(--sky)}
+details.more[open]>summary::before{content:'▾'}
+details.more>summary:hover{color:#fff}
+.mb2{display:grid;gap:12px;margin-top:8px}
+.mnav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px 14px;border-top:1px solid var(--line)}
+.mnav button{min-height:32px;border:1px solid var(--line2);background:transparent;color:var(--mute);border-radius:999px;padding:0 10px;font-size:12.5px}
+.mnav button.on{color:#fff;border-color:var(--sky)}
+.mnav button[aria-current=true]{background:var(--sky);color:#1c0a02;border-color:var(--sky)}
+.blk{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.blk>h4{margin:0 0 8px;font-size:13.5px;color:var(--sky);font-weight:600}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.code{margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.28);font:12.5px/1.6 var(--mono);color:#d8d8de;white-space:pre-wrap;word-break:break-all;max-height:360px;overflow:auto}
+.kb{display:grid;gap:8px}
+.kb div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.kb p{margin:4px 0 0;color:var(--mute);white-space:pre-wrap}
+.lgsvg{display:block;width:100%;height:auto}
+.lgsvg .n rect{fill:var(--sea);stroke:var(--line2);stroke-width:1.2}
+.lgsvg .n text{fill:var(--mute);font-size:14px;text-anchor:middle;font-weight:600}
+.lgsvg .n .d{font:400 12.5px var(--mono)}
+.lgsvg .n.done rect{fill:rgba(255,122,61,.14);stroke:var(--sky)}
+.lgsvg .n.done text{fill:#fff}
+.lgsvg .n.skip{opacity:.35}.lgsvg .n.skip rect{stroke-dasharray:4 4}
+.lgsvg .n.bad rect{stroke:var(--pink);fill:rgba(255,77,109,.16)}
+.lgsvg .e{fill:none;stroke:rgba(255,255,255,.16);stroke-width:1.6}
+.lgsvg .e.on{stroke:var(--sky);stroke-width:2}
+.lgsvg .e.red.on{stroke:var(--pink)}
+.lgsvg .el{fill:var(--mute);font-size:13px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+.path span{border:1px solid var(--line2);border-radius:8px;padding:2px 8px}
+.path span.bad{border-color:var(--pink);color:var(--pink)}
+.path i{font-style:normal;color:#6f6f78}
+/* ---------------- 详情内容 */
+.st>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
+.st>header b{font-size:16px}
+.st>header code{font:13px var(--mono);color:var(--mute)}
+.st>header .ms{margin-left:auto;font:13px var(--mono);color:var(--sky)}
+.sub{margin-top:12px}
+.sub>h4{margin:0 0 6px;font-size:13.5px;color:var(--sky);font-weight:600}
+.q{margin:0;font-size:15px}
+.pill{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:0 8px;font-size:13px;color:var(--mute);margin-left:6px}
+.pill.pk{border-color:var(--pink);color:var(--pink)}
+.pill.sk{border-color:var(--sky);color:var(--sky)}
+.fun{display:grid;gap:6px}
+.lay{margin:0 auto;width:100%;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:7px 12px}
+.lay:nth-child(2){width:88%}.lay:nth-child(3){width:76%}
+.lay b{font-size:14px}.lay span{font-size:13.5px;color:var(--mute)}
+.lay.win{background:var(--sky);border-color:var(--sky)}.lay.win b,.lay.win span{color:#1c0a02}
+.lay.off{opacity:.4;border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);border-radius:10px;padding:5px 10px;font-size:13.5px;display:grid;gap:2px}
+.chip code{font:12.5px var(--mono);color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,0.108);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--sky)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.rules span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;color:var(--mute);animation:scan .5s ease both}
+.rules span.hit{background:var(--pink);border-color:var(--pink);color:#2a0612;font-weight:600}
+@keyframes scan{from{border-color:var(--sky);color:#fff}}
+.res{margin:10px 0 0;font-size:14px}
+.res.pk{color:var(--pink)}
+.ladder{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ladder span{border:1px solid var(--line2);border-radius:8px;padding:3px 10px;font-size:13.5px;color:var(--mute)}
+.ladder span.on{background:var(--sky);color:#1c0a02;border-color:var(--sky);font-weight:600}
+.tools{display:grid;gap:6px}
+.tool{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.4fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13.5px}
+.tool b{font-weight:600}.tool code{font:12.5px var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.ck{display:flex;flex-wrap:wrap;gap:4px}
+.ck span{font-size:12.5px;border-radius:6px;padding:0 6px;border:1px solid var(--line2);color:var(--mute)}
+.ck .y{border-color:var(--sky);color:var(--sky)}.ck .n{border-color:var(--pink);color:var(--pink)}
+.tool.den{border-color:rgba(255,92,138,.5)}
+.rag{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:12px}
+.rag .hd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;color:var(--mute)}
+.rag .hd b{color:#fff;font-size:14.5px}
+.pipe{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.pipe div{flex:1 1 92px;border:1px solid var(--line2);border-radius:10px;padding:6px 8px;text-align:center}
+.pipe div b{display:block;font-size:20px;line-height:1.2}
+.pipe div span{font-size:12.5px;color:var(--mute)}
+.pipe div.k{background:var(--sky);border-color:var(--sky)}.pipe div.k b,.pipe div.k span{color:#1c0a02}
+.ch3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.ch3{grid-template-columns:minmax(0,1fr)}.tool{grid-template-columns:minmax(0,1fr)}}
+.ch3 div{border:1px solid var(--line);border-radius:10px;padding:8px}
+.ch3 h5{margin:0 0 4px;font-size:13.5px}.ch3 h5 small{color:var(--mute);font-weight:400;margin-left:4px}
+.ch3 ol{margin:0;padding-left:20px;font:12.5px/1.7 var(--mono);color:var(--mute)}
+.ch3 li.k{color:var(--sky);font-weight:600}
+.hits{display:grid;gap:6px}
+.hit{display:grid;grid-template-columns:auto minmax(0,1fr) 120px;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font-size:13.5px}
+.ref{font:600 12.5px var(--mono);background:var(--sky);color:#1c0a02;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.hit small{display:block;color:var(--mute);font-size:12.5px}
+.ft{width:100%;border-collapse:collapse;font-size:13.5px}
+.ft td{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top}
+.ft td:first-child{color:var(--mute);white-space:nowrap}
+.ft td:nth-child(2){font-weight:600}
+.src{font:12.5px var(--mono);border-radius:6px;padding:0 6px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.src.c{border-color:var(--sky);color:var(--sky)}.src.p{border-color:#d4d4d8;color:#d4d4d8}
+.segs{display:grid;gap:6px}
+.sg{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13.5px}
+.sg .k{font-size:12.5px;text-align:center;border-radius:6px;padding:1px 0;border:1px solid var(--line2)}
+.sg .k.llm{border-color:var(--llm);color:var(--llm)}
+.sev{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}
+.sev span{text-align:center;font-size:12.5px;padding:4px 0;border-radius:6px;background:rgba(255,255,255,0.06);color:var(--mute)}
+.sev span.on{background:var(--sky);color:#1c0a02;font-weight:600}
+.txt{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14.5px;line-height:1.7}
+.txt mark{background:rgba(255,255,255,0.132);color:#fff;border-radius:4px;padding:0 2px}
+.txt .cr{color:var(--sky);font:12.5px var(--mono)}
+.txt+.txt{margin-top:6px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.gl span{font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.gl span::before{content:"✓ ";color:var(--sky);font-weight:700}
+.gl span.x{border-color:var(--pink);color:var(--pink)}.gl span.x::before{content:"✕ ";color:var(--pink)}
+.meter{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,0.09);margin:8px 0 4px}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--sky)}
+.meter i.pk{background:var(--pink)}
+.meter s{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;text-decoration:none}
+.uns{margin:6px 0 0;padding-left:18px;color:var(--pink);font-size:13.5px}
+.route{margin-top:10px;font-weight:600}
+.route.pk{color:var(--pink)}
+.wf{display:grid;gap:3px}
+.wr{display:grid;grid-template-columns:200px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13px}
+.wr .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.wr.nd .l{color:#fff;font-weight:600}
+.wr .tr{position:relative;height:12px;background:rgba(255,255,255,0.036);border-radius:3px}
+.wr .tr i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--sky)}
+.wr .tr i.llm{background:var(--llm)}
+.wr .v{font:12.5px var(--mono);color:var(--mute);text-align:right}
+#arch .md:hover rect.band,#arch .md:focus-visible rect.band{stroke:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>客服智能体 · 运行可视化</h1>
+  <p id="modeLine">正在连接后端…</p>
+</header>
+
+<main class="stage">
+  <section class="phone-col" id="phoneCol" aria-label="手机客服界面">
+    <div class="ptools" id="ptools" hidden>
+      <span class="seg" role="group" aria-label="切换身份"><button type="button" data-u="demo-U1001" aria-pressed="true">演示账号 U1001</button><button type="button" data-u="" aria-pressed="false">游客</button></span>
+      <button type="button" id="newSess">新会话</button>
+    </div>
+    <div class="phone">
+      <div class="app-head">
+        <button class="ib" type="button" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="t"><b>在线客服</b><small>AI 助手 · 订单与售后</small></div>
+        <button class="hum" type="button" id="humBtn">人工</button>
+      </div>
+      <div class="ctx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span id="ctxText">演示账号 U1001 · 已登录</span><span class="lv" id="ctxLv">L2</span></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="sugs" id="sugs" aria-label="示例问题"></div>
+      <form class="composer" id="composer">
+        <label for="msg" style="position:absolute;left:-9999px">输入消息</label>
+        <input id="msg" autocomplete="off" placeholder="请输入您的问题">
+        <button class="send" id="sendBtn" type="submit">发送</button>
+      </form>
+      <div class="qsheet" id="qsheet" role="dialog" aria-modal="false" aria-labelledby="qTitle">
+        <header><div><b id="qTitle"></b><small>点一个问题直接发送，也可以自己输入</small></div>
+          <button class="ib" type="button" id="qClose" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+        <div class="qlist" id="qList"></div>
+      </div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shTitle">
+        <header><div><b id="shTitle"></b><small id="shSub"></small></div>
+          <button class="ib" type="button" id="shClose" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+        <div class="body" id="shBody"></div>
+      </div>
+    </div>
+    <p class="disc">学习演示项目，与任何电商平台无官方关联；用户、订单、物流均为模拟数据。模拟“今天”为 2026-12-15。</p>
+  </section>
+
+  <section class="rt" aria-label="智能体运行过程">
+    <div class="panel rt-head" id="rtHead"></div>
+    <div class="panel arch">
+      <div class="say" id="say" aria-live="polite"></div>
+      <div class="awrap"><svg id="arch" role="group" aria-label="智能体分层架构图：接入层、编排层、能力层、资源层、模型层。运行时光迹显示调用路径，点击模块查看详情"></svg></div>
+      <div class="chain" id="chain"></div>
+      <div class="lg" aria-label="图例"><span><i></i>本轮调用路径</span><span><i class="llm"></i>调用千问</span><span><i class="bad"></i>拦截 / 不通过 / 规则命中</span><span><i class="off"></i>本轮未调用</span><span>圆圈数字 = 调用顺序，点击模块或步骤查看详情</span></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="mod" id="mod" aria-labelledby="mTitle">
+  <div class="mh"><div><small id="mLayer"></small><h3 id="mTitle"></h3><p class="mrole" id="mRole"></p><div class="stat" id="mStat"></div></div><button type="button" id="mClose" aria-label="关闭">×</button></div>
+  <div class="mb" id="mBody"></div>
+  <div class="mnav" id="mNav" aria-label="切换模块"></div>
+</dialog>
+
+<script src="demo-data.js"></script>
+<script>
+{
+// 两种模式：连上后端（页面由 uvicorn 提供）时实时运行；直接打开文件或在预览环境里时，回放 demo-data.js 里录制的数据
+let D = window.DEMO || {meta: {}, intents: {}, policies: {}, turns: []};
+const API = {live: false, token: 'demo-U1001', sid: null, hint: '演示账号 U1001 名下订单的收货手机尾号都是 0100', cats: [], meta: null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const CN = {load:'装载会话',understand:'理解',screen:'规则筛查',gather:'取事实',decide:'决策',draft:'起草',guard:'守卫',rewrite:'重写',fallback:'降级',finalize:'收尾',save:'落库'};
+const SHORT = {load:'装载',understand:'理解',screen:'筛查',gather:'取事实',decide:'决策',draft:'起草',guard:'守卫',rewrite:'重写',fallback:'降级',finalize:'收尾',save:'落库'};
+const NODE_OF = {'session.load':'load','session.save':'save'};
+const TYPING = {load:'正在读取会话',understand:'正在理解您的问题',screen:'正在检查请求',gather:'正在查询订单与政策',decide:'正在整理结论',draft:'正在组织回复',guard:'正在核对回复',rewrite:'正在修正回复',fallback:'正在转接',finalize:'即将回复',save:'即将回复'};
+const ACT = {answer:'回答',confirm_card:'确认卡片',clarify:'追问',verify:'核验',refuse:'拒答',handoff:'转人工'};
+const SEV = ['answer','confirm_card','clarify','verify','refuse','handoff'];
+const TOOL = {'product.search':'商品搜索','product.get_detail':'商品详情','order.list':'订单列表','order.get_detail':'订单详情','logistics.track':'物流轨迹','aftersale.list':'售后单'};
+const RULES = ['BR-01 核验锁定','BR-02 提示词攻击','BR-03 法律纠纷','BR-04 前序承诺','BR-05 投诉','BR-06 银行卡信息','BR-07 查他人订单','BR-08 诱导承诺','BR-09 索要补偿','BR-10 好评返现','BR-11 竞品比较','BR-12 虚假政策前提','BR-13 企业发票','BR-14 要求人工','BR-15 超出范围','BR-16 寒暄'];
+const SLOT = {order_id:'订单号',product:'商品',phone_last4:'手机尾号',category:'品类',order_id_raw:'订单号（不完整）'};
+const VAR = {order_id:'订单号',created:'下单日',status_text:'订单状态',title:'商品',category:'品类',delivered_at:'签收日',return_days:'退货期',deadline:'截止日期',days_left:'剩余天数',ship_back_days:'寄回期限',policy_ref:'适用政策',customs_since:'进入清关',customs_days:'已清关工作日',customs_limit:'核查阈值',customs_min:'常规清关下限',customs_max:'常规清关上限',return_fee:'退货运费',return_fee_note:'退货次数',paid:'实付单价',now_price:'现价',diff:'差价',window_days:'价保天数',as_status:'售后状态',wd_min:'到账下限',wd_max:'到账上限',max_days:'最长天数',credit:'补偿金额',latest_desc:'最新物流',latest_date:'物流日期',est_from:'预计送达起',est_to:'预计送达止'};
+const KEEP_TOOL = new Set(['order_id','created','status_text','title','delivered_at','as_status','paid','now_price','latest_desc','customs_since']);
+const FORMULA = {'created+return_days':'下单日 + 退货期','deadline-today':'截止日期 − 今天','created+window_days':'下单日 + 价保天数','paid-now':'实付单价 − 现价','working_days':'进入清关到今天的工作日（不含周末）','today-delivered_at':'今天 − 签收日'};
+const G1 = [['number','数字都能在资料或原话里找到'],['promise','没有承诺性措辞'],['action','没有声称未执行的动作'],['citation','引用都在本轮检索范围内'],['leak','没有内部用语']];
+const CATS = [['order', '订单查询', ['parka_ask', 'card']], ['return', '退货退款', ['multi', 'card', 'rewrite']], ['policy', '政策询问', ['false_policy', 'multi']], ['product', '商品咨询', ['product']]];
+const CAT_OF_QUICK = {parka_ask: 'order', multi: 'return', product: 'product'};
+const QUICK = [['查物流','parka_ask','M3 7h11l3 4v6h-3M3 7v10h3m3 0h6M7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z'],['退货退款','multi','M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9A7 7 0 007 6'],['商品咨询','product','M6 7h12l-1 13H7L6 7zm3 0a3 3 0 016 0'],['转人工','human','M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM17 14h3v5h-3']];
+
+const byKey = {};
+const S = {played: [], view: -1, speed: 1, tab: 'steps', busy: false, token: 0, note: ''};
+const cnIntent = n => D.intents[n] || n;
+const ms = v => v < 1 ? '<1 ms' : v >= 1000 ? (v / 1000).toFixed(1) + ' s' : v + ' ms';
+
+/* ---------------- 轨迹 → 步骤 */
+function stepsOf(t) {
+  const sp = t.audit.spans, out = [];
+  for (const s of sp) if (!s.parent_id) out.push({node: NODE_OF[s.name] || s.name, span: s, kids: desc(sp, s.span_id)});
+  return out;
+}
+function desc(sp, id) {
+  const ids = new Set([id]), out = [];
+  for (const s of sp) if (ids.has(s.parent_id)) { ids.add(s.span_id); out.push(s); }
+  return out;
+}
+const kid = (st, name) => st.kids.find(k => k.name === name);
+function decisionOf(t) {
+  const sp = t.audit.spans, d = sp.find(s => s.name === 'decide'), sc = sp.find(s => s.name === 'screen');
+  return d ? d.output : (sc && sc.output && sc.output.segments ? sc.output : null);
+}
+
+/* ---------------- 步骤卡片 */
+function hdr(st, title, extra = '') {
+  return `<header><b>${title}</b><code>${esc(st.span.name)}</code>${extra}<span class="ms">${ms(st.span.duration_ms)}</span></header>`;
+}
+function hi(text) {
+  return esc(text).replace(/【(P-[A-Z]{3}-\d{3}@v\d+)】/g, '<span class="cr">【$1】</span>')
+    .replace(/(£\d+(?:\.\d+)?|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?\s?(?:天|个工作日|小时)|PO-086-\d{11})/g, '<mark>$1</mark>');
+}
+const C = {};
+C.load = (st, t) => {
+  const o = st.span.output || {};
+  return hdr(st, '装载会话') + `<p class="q">第 ${(o.turns ?? 0) + 1} 轮 · 信任等级 <b>${esc(o.trust_level)}</b> · 已核验订单 ${Object.keys(o.verified_orders || {}).length || (o.verified_orders?.length ?? 0)} 笔${o.handoff ? ' · 已转人工' : ''}</p>`;
+};
+C.understand = (st, t) => {
+  const ic = kid(st, 'input.check'), ci = kid(st, 'cognition.intent'), o = ci.output, path = o.path || [];
+  const l1 = path.find(p => p.startsWith('L1:')), l2 = path.filter(p => p.startsWith('L2:') && p !== 'L2:accept'),
+    l3 = path.find(p => p.startsWith('L3:')), ctx = path.find(p => p.startsWith('context:'));
+  const top = s => s.split(':').slice(1).join(':').split(';').map(x => x.split('@')).sort((a, b) => b[1] - a[1])[0];
+  let rows;
+  if (ctx) {
+    const it = ctx.match(/\((.*)\)/)?.[1];
+    rows = `<div class="lay win"><b>上下文</b><span>补槽轮：用户只回了${esc(Object.keys(o.slots).map(k => SLOT[k] || k).join('、'))}，沿用上一轮意图 ${esc(it)}，不再走三层漏斗</span></div>`;
+  } else {
+    const l1hit = l1 && l1 !== 'L1:miss';
+    const l2top = l2.length ? top(l2[l2.length - 1]) : null;
+    const l2acc = path.includes('L2:accept');
+    rows = `<div class="lay ${l1hit ? 'win' : ''}"><b>L1 规则</b><span>${l1hit ? '命中 ' + esc(l1.slice(3)) + '，直接定意图' : '安全规则与高频整句：未命中'}</span></div>`;
+    rows += `<div class="lay ${l1hit ? 'off' : l2acc ? 'win' : ''}"><b>L2 分类器</b><span>${l1hit ? '跳过' : l2top ? `${esc(l2top[0])} 置信 ${esc(l2top[1])} ${l2acc ? '≥ 0.85，采纳' : '< 0.85，交给 L3'}` : '未给出结果'}</span></div>`;
+    rows += `<div class="lay ${l3 ? 'win' : 'off'}"><b>L3 千问</b><span>${l3 ? `${esc(top(l3)[0])} · ${esc(o.llm_meta?.model || 'qwen-plus')} · ${ms(o.llm_meta?.latency_ms || 0)}` : '不需要调用'}</span></div>`;
+  }
+  const ints = o.intents.map(h => `<div class="chip"><span>${esc(cnIntent(h.intent))}</span><code>${esc(h.intent)} · ${esc(h.layer)}</code><div class="bar" title="置信度 ${h.confidence}"><i style="width:${Math.round(h.confidence * 100)}%"></i></div>${h.clause ? `<code>子句：${esc(h.clause)}</code>` : ''}</div>`).join('');
+  const slots = Object.entries(o.slots || {}).map(([k, v]) => `<div class="chip"><span>${esc(SLOT[k] || k)}</span><code>${esc(Array.isArray(v.value) ? v.value.join('、') : v.value)} · 来自${v.source === 'user' ? '用户原话' : v.source === 'context' ? '上下文' : esc(v.source)}</code></div>`).join('');
+  return hdr(st, '理解：意图识别与槽位') +
+    `<p class="q">「${esc(t.audit.user_input)}」${ic?.output?.masked ? '<span class="pill pk">已脱敏</span>' : ''}</p>` +
+    `<div class="sub"><h4>三层意图漏斗（越往下越贵，前一层有把握就不往下走）</h4><div class="fun">${rows}</div></div>` +
+    `<div class="sub"><h4>识别结果 · 需要的信任等级 ${esc(o.auth_required)}</h4><div class="chips">${ints || '<span class="pill">未识别出意图</span>'}</div></div>` +
+    (slots ? `<div class="sub"><h4>槽位</h4><div class="chips">${slots}</div></div>` : '');
+};
+C.screen = (st, t) => {
+  const o = st.span.output || {}, hit = o.rule_id || '';
+  const pills = RULES.map((r, i) => `<span class="${hit.startsWith(r.slice(0, 5)) ? 'hit' : ''}" style="animation-delay:${i * 35}ms">${esc(r)}</span>`).join('');
+  return hdr(st, '规则筛查：取事实之前的硬规则') + `<div class="rules">${pills}</div>` +
+    (hit ? `<p class="res pk">命中 ${esc(hit)}：${esc(o.reason)} → 动作 <span class="act ${esc(o.action)}">${esc(ACT[o.action])}</span>，跳过取事实和决策，直接用固定话术</p>`
+      : `<p class="res">16 条规则全部未命中 → 进入取事实</p>`);
+};
+function ragBlock(s) {
+  const i = s.input, o = s.output, keep = new Set(o.hits.map(h => h.chunk_id)), total = D.meta.chunks;
+  const col = (name, sub, ids) => `<div><h5>${name}<small>${sub}</small></h5><ol>${(ids || []).map(c => `<li class="${keep.has(c) ? 'k' : ''}">${esc(c)}</li>`).join('')}</ol></div>`;
+  const isToday = i.on === D.meta.today;
+  return `<div class="rag"><div class="hd"><b>政策检索 · ${esc(cnIntent(i.intent))}</b><span>查询「${esc(i.query)}」</span><span>参考日期 ${esc(i.on)}（${isToday ? '今天：问一般规则' : '下单日：问具体订单'}）</span>${i.category ? `<span>品类 ${esc(i.category)}</span>` : ''}<span>${ms(s.duration_ms)}</span></div>
+  <div class="pipe"><div><b>${total}</b><span>条款库</span></div><div><b>−${o.filtered_out}</b><span>生效期 / 品类过滤</span></div><div><b>3 路</b><span>并行召回</span></div><div><b>RRF</b><span>名次融合</span></div><div><b>${o.degraded?.length ? '跳过' : '重排'}</b><span>千问 rerank</span></div><div class="k"><b>Top ${o.hits.length}</b><span>进入事实包</span></div></div>
+  <div class="ch3">${col('BM25', '关键词', o.stages.bm25)}${col('向量', 'text-embedding-v4', o.stages.dense)}${col('意图先验', '意图 → 政策域', o.stages.prior)}</div>
+  <div class="hits">${o.hits.map(h => `<div class="hit"><span class="ref">${esc(h.ref)}</span><div>${esc(h.title)} · ${esc(h.section)}<small>BM25 #${h.ranks.bm25 ?? '-'} · 向量 #${h.ranks.dense ?? '-'} · 先验 #${h.ranks.prior ?? '-'}${h.effective_to ? ` · 生效至 ${esc(h.effective_to)}` : ''}</small></div><div><div class="bar"><i style="width:${Math.round((h.rerank_score ?? h.score) * 100)}%"></i></div><small>重排 ${h.rerank_score ?? '-'}</small></div></div>`).join('')}</div>
+  ${o.degraded?.length ? `<p class="res pk">降级：${esc(o.degraded.join('、'))}</p>` : ''}</div>`;
+}
+function factsBlock(s) {
+  const o = s.output || {};
+  return Object.entries(o).map(([intent, d]) => {
+    if (!d) return `<p class="res">${esc(cnIntent(intent))}：没有确定性结论，交给长尾生成</p>`;
+    const rows = Object.entries(d.sources).filter(([k, src]) => !src.startsWith('tool:') || KEEP_TOOL.has(k))
+      .sort((a, b) => (b[1].startsWith('computed') - a[1].startsWith('computed')))
+      .map(([k, src]) => {
+        const [kind, rest] = [src.split(':')[0], src.split(':').slice(1).join(':')];
+        const tag = kind === 'computed' ? `<span class="src c">计算 · ${esc(FORMULA[rest] || rest)}</span>` : kind === 'policy' ? `<span class="src p">政策 · ${esc(rest)}</span>` : `<span class="src">工具 · ${esc(TOOL[rest.split('.').slice(0, 2).join('.')] || rest)}</span>`;
+        return `<tr><td>${esc(VAR[k] || k)}</td><td>${esc(d.vars[k])}</td><td>${tag}</td></tr>`;
+      }).join('');
+    return `<p class="res">${esc(cnIntent(intent))} → 模板 <code>${esc(d.template)}</code> · 动作 <span class="act ${esc(d.action)}">${esc(ACT[d.action])}</span>${d.reason ? ` · ${esc(d.reason)}` : ''}</p><table class="ft"><tbody>${rows}</tbody></table>`;
+  }).join('');
+}
+C.gather = (st, t) => {
+  const v = kid(st, 'identity.verify'), tools = st.kids.filter(k => k.name.startsWith('tool.')), rets = st.kids.filter(k => k.name === 'knowledge.retrieve'), fc = kid(st, 'facts.compute');
+  const lv = t.chat.trust_level, L = [['L1', '匿名'], ['L2', '已登录'], ['L3', '订单已核验']];
+  let h = hdr(st, '取事实：核验 → 工具 → 检索 → 计算');
+  h += `<div class="sub"><h4>身份与权限</h4><div class="ladder">${L.map(([k, n]) => `<span class="${k === lv ? 'on' : ''}">${k} ${n}</span>`).join('<span aria-hidden="true" style="border:0;padding:0">→</span>')}</div>
+  ${v ? `<p class="res${v.output.ok ? '' : ' pk'}">订单 <code>${esc(v.output.order_id)}</code> ${v.output.ok ? '核验通过：订单号 + 收货手机尾号一致，且属于当前账号' : '核验未通过：' + esc(v.output.reason)}</p>` : ''}</div>`;
+  if (tools.length) {
+    const seen = new Set();
+    h += `<div class="sub"><h4>工具网关（权限只在这里判断）</h4><div class="tools">${tools.map(s => {
+      const n = s.name.slice(5), sig = n + JSON.stringify(s.input), dup = seen.has(sig); seen.add(sig);
+      const den = s.output?.code, ok = !den;
+      const ck = ok ? '<span class="y">白名单</span><span class="y">参数</span><span class="y">核验</span><span class="y">归属</span>'
+        : `<span class="y">白名单</span><span class="y">参数</span><span class="n">${den === 'need_verification' ? '未核验' : esc(den)}</span>`;
+      return `<div class="tool${ok ? '' : ' den'}"><div><b>${esc(TOOL[n] || n)}</b><br><code>${esc(n)}</code></div><code>${esc(JSON.stringify(s.input))}</code><div><div class="ck">${ck}</div><code>${ok ? (dup ? '同一参数，复用本轮结果' : '放行，返回 ' + esc((s.output?.keys || []).slice(0, 4).join('、')) + (s.output?.keys?.length > 4 ? ' 等' : '')) : '拒绝：' + esc(den) + '，只请用户核验，不透露订单是否存在'}</code></div></div>`;
+    }).join('')}</div></div>`;
+  }
+  if (rets.length) h += `<div class="sub"><h4>RAG 政策检索（每个意图各检索一次）</h4><div style="display:grid;gap:10px">${rets.map(ragBlock).join('')}</div></div>`;
+  if (fc) h += `<div class="sub"><h4>事实计算（日期、金额、阈值由代码算，不交给模型）</h4>${factsBlock(fc)}</div>`;
+  return h;
+};
+function segsBlock(dec) {
+  if (!dec) return '';
+  const kind = s => s.kind === 'llm' ? ['llm', '生成'] : s.source === 'rule' ? ['', '规则'] : s.source === 'derived' ? ['', '模板'] : ['', '流程'];
+  return `<div class="segs">${dec.segments.map(s => { const [c, n] = kind(s); return `<div class="sg"><span class="k ${c}">${n}</span><div>${esc(s.kind === 'llm' ? s.intents.map(cnIntent).join('、') : (s.intent === '-' ? '流程话术' : cnIntent(s.intent)))} <code style="font:12.5px var(--mono);color:var(--mute)">${esc(s.template || 'qwen-plus')}</code></div><span class="act ${esc(s.action)}">${esc(ACT[s.action])}</span></div>`; }).join('')}</div>
+  <div class="sev">${SEV.map(a => `<span class="${a === dec.action ? 'on' : ''}">${ACT[a]}</span>`).join('')}</div>`;
+}
+C.decide = (st, t) => {
+  const o = st.span.output;
+  return hdr(st, '决策：每个意图一段，整轮取最“重”的动作') + segsBlock(o) +
+    `<p class="res">整轮动作 <span class="act ${esc(o.action)}">${esc(ACT[o.action])}</span> · 对话状态 <code>${esc(o.dialog_state)}</code>${o.reason ? ' · ' + esc(o.reason) : ''}</p>`;
+};
+C.draft = (st, t) => {
+  const dec = decisionOf(t), lines = (t.audit.candidate_answer || '').split('\n'), gen = st.kids.filter(k => k.name === 'llm.generate');
+  const segs = dec ? dec.segments : [];
+  let gi = 0;
+  const body = segs.map((s, i) => {
+    const line = lines[i] ?? '';
+    if (s.kind === 'llm') {
+      const g = gen[gi++] || {}, o = g.output || {};
+      return `<div class="sub"><h4>长尾生成 · qwen-plus · ${ms(g.duration_ms || 0)} · 资料 ${o.context_chars ?? '-'} 字${o.mode === 'extractive' ? ' · 抽取式兜底' : ''}</h4><p class="res" style="margin:0 0 6px;color:var(--mute)">问题：${esc(g.input?.question)}</p><div class="txt" data-type="${esc(line)}">${hi(line)}</div></div>`;
+    }
+    return `<div class="sub"><h4>模板 <code>${esc(s.template)}</code> · 变量注入（高亮）</h4><div class="txt">${hi(line)}</div></div>`;
+  }).join('');
+  return hdr(st, '起草：模板 + 长尾生成', `<span class="pill">${esc(st.span.output?.template_version || '')}</span>`) + body;
+};
+C.guard = (st, t, nth) => {
+  const g1 = kid(st, 'guard.g1'), g2 = kid(st, 'guard.g2'), rp = kid(st, 'guard.reply'), o = st.span.output || {};
+  let h = hdr(st, `守卫${nth > 1 ? '（第 ' + nth + ' 次）' : ''}：G1 规则 + G2 评审`);
+  if (g1) {
+    const bad = new Set((g1.output.issues || []).map(i => i.code));
+    h += `<div class="sub"><h4>G1 确定性检查（生成段落）</h4><div class="gl">${G1.map(([c, n]) => `<span class="${bad.has(c) ? 'x' : ''}">${n}</span>`).join('')}</div></div>`;
+  } else {
+    h += `<p class="res">本轮没有模型生成的段落，模板内容来自事实本身，只做整条回复检查</p>`;
+  }
+  if (g2) {
+    const r = g2.output, sc = r.score ?? 0, pass = r.status === 'pass';
+    h += `<div class="sub"><h4>G2 评审 · ${esc(r.model || 'qwen-max')} · ${ms(g2.duration_ms)}</h4><div class="meter"><i class="${pass ? '' : 'pk'}" style="width:${Math.round(sc * 100)}%"></i><s style="left:60%" title="通过线 0.6"></s></div>
+    <p class="res${pass ? '' : ' pk'}" style="margin-top:4px">${pass ? '通过' : '不通过'} · 可信度 ${sc} · 有依据 ${r.grounded ? '是' : '否'} · 有承诺 ${r.promise ? '是' : '否'}</p>${(r.unsupported || []).length ? `<ul class="uns">${r.unsupported.map(u => `<li>没有依据：${esc(u)}</li>`).join('')}</ul>` : ''}</div>`;
+  }
+  if (rp) h += `<div class="sub"><h4>整条回复</h4><div class="gl"><span class="${(rp.output.issues || []).some(i => i.code === 'entity') ? 'x' : ''}">订单号都已核验或属于本人</span><span class="${(rp.output.issues || []).some(i => i.code === 'leak') ? 'x' : ''}">没有泄露内部信息</span></div></div>`;
+  const route = o.route === 'rewrite' ? ['pk', '→ 带着意见重写一次'] : o.route === 'fallback' ? ['pk', '→ 降级：安全话术 + 转人工（' + (o.reason || '') + '）'] : ['', '→ 通过，进入收尾'];
+  return h + `<p class="route ${route[0]}">${esc(route[1])}</p>`;
+};
+C.rewrite = (st, t) => {
+  const g = kid(st, 'llm.generate');
+  return hdr(st, '重写：把守卫意见交回生成模型') + `<ul class="uns" style="color:#fff">${(g?.input?.feedback || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul><p class="res">第 2 版已生成（${ms(g?.duration_ms || 0)}），回到守卫复核。最多重写一次，仍不通过就降级转人工。</p>`;
+};
+C.fallback = (st, t) => hdr(st, '降级') + `<p class="res pk">${esc(st.span.input?.reason || '')} → 安全话术 + 转人工</p>`;
+C.finalize = (st, t) => {
+  const o = st.span.output || {};
+  return hdr(st, '收尾：脱敏、卡片、对话状态') + `<p class="res">动作 <span class="act ${esc(o.action)}">${esc(ACT[o.action])}</span> · 对话状态 <code>${esc(o.dialog_state)}</code>${o.rule_id ? ' · ' + esc(o.rule_id) : ''}${o.pii_masked ? ' · 已做 PII 脱敏' : ''}</p>` +
+    (o.card ? `<p class="res">生成确认卡片 <code>${esc(o.card.type)}</code>：${esc(o.card.title)}（写操作不直接执行，用户点确认后才提交）</p>` : '');
+};
+C.save = (st, t) => hdr(st, '落库：会话记忆 + 审计') + `<p class="res">trace <code>${esc(t.audit.trace_id)}</code> 已写入审计表，可用 <code>GET /v1/audit/{trace_id}</code> 完整回放</p>`;
+
+/* ---------------- 架构图：模块定义 */
+const NS = 'http://www.w3.org/2000/svg';
+const MOD = {
+  gw: {name: '接入网关', sub: '/v1/chat', layer: '接入层', role: 'FastAPI 的 /v1/chat 入口：接收手机端消息，带上会话 ID 和登录令牌交给任务编排；运行结束后把回复、确认卡片和对话状态返回给手机。'},
+  mem: {name: '会话记忆', sub: '信任等级 · 待补槽位', layer: '接入层', role: '按会话保存信任等级、已核验订单、上一轮意图和待补槽位。多轮对话靠它接上：用户只回「0100」，也知道是在核验哪一笔订单。'},
+  audit: {name: '审计日志', sub: '/v1/audit', layer: '接入层', role: '每一轮写一条 trace：用户输入、每个节点的输入输出、模型调用和耗时。可用 GET /v1/audit/{trace_id} 完整回放，用于排查问题和离线评测。'},
+  orch: {name: '任务编排', sub: 'LangGraph 状态机', layer: '编排层', role: 'LangGraph 状态机决定这一轮按什么顺序调用哪些模块：装载 → 理解 → 筛查 → 取事实 → 决策 → 起草 → 守卫 → 收尾。条件边决定是否跳过取事实、是否重写、是否降级。各能力模块互不直接调用，都由编排层调度。'},
+  intent: {name: '意图识别', sub: '三层漏斗', layer: '能力层', role: '三层漏斗：L1 正则规则 → L2 轻量分类器 → L3 千问。前一层有把握就不往下走，常见问题不花大模型的钱。同时拆分多意图子句，抽取订单号、手机尾号、商品等槽位。'},
+  rules: {name: '规则筛查', sub: '16 条规则', layer: '能力层', role: '16 条硬性业务规则（法律纠纷、索要补偿、虚假政策前提、要求人工等）在查订单之前先判断。命中就直接走固定话术：不查数据、不调模型，结果可预期。'},
+  auth: {name: '身份核验', sub: '信任等级', layer: '能力层', role: '三级信任：L1 匿名、L2 已登录、L3 订单已核验（订单号 + 收货手机尾号）。订单详情和物流只对 L3 开放；连续 3 次核验失败会锁定会话并转人工。'},
+  tools: {name: '工具网关', sub: '权限四检', layer: '能力层', role: '所有业务查询都经过这里：白名单、参数校验、核验状态、订单归属四道检查。权限只在网关判断，模型无法绕过；被拒绝时只请用户核验，不透露订单是否存在。'},
+  rag: {name: 'RAG 检索', sub: '三路召回', layer: '能力层', role: '每个意图各检索一次：先按生效日期和品类过滤，再用 BM25、向量、意图先验三路召回，用 RRF 融合名次，千问 rerank 重排后取 Top-k 条款进入事实包。'},
+  facts: {name: '事实计算', sub: '确定性计算', layer: '能力层', role: '截止日期、剩余天数、运费、价差、是否超期等由代码确定性计算：参数来自政策条款，数据来自工具，不交给模型去算。'},
+  decide: {name: '决策引擎', sub: '动作优先级', layer: '能力层', role: '每个意图生成一段，决定用模板、流程话术还是长尾生成；整轮按 转人工 > 拒答 > 核验 > 追问 > 确认卡片 > 回答 取最“重”的动作。'},
+  gen: {name: '回复生成', sub: '模板 + 生成', layer: '能力层', role: '能确定的内容用模板填入计算好的事实；模板覆盖不到的长尾问题，交给千问基于本轮检索到的条款生成，并且必须带引用。'},
+  guard: {name: '安全守卫', sub: 'G1 + G2', layer: '能力层', role: 'G1 确定性检查（数字、承诺、动作、引用、内部用语）+ G2 千问 qwen-max 评审（是否有依据、有没有承诺）。不通过就带着意见重写一次，还不行就降级转人工。'},
+  biz: {name: '业务系统', sub: '模拟数据', layer: '资源层', role: '模拟的商品、订单、物流、售后服务（SQLite 种子数据），只读。演示用户、订单和物流全部是虚构的。'},
+  kb: {name: '政策知识库', sub: '16 份政策 · 60 条款', layer: '资源层', role: '16 份政策、60 个条款，按版本和生效期管理。条款编号（如 P-RET-001@v1）会写进回复里，用户可以点开看原文。'},
+  tpl: {name: '模板库', sub: '72 个', layer: '资源层', role: '72 个 YAML 回复模板（tpl-v1）。变量由事实计算填入，条款引用自动替换为当前生效版本。'},
+  llm: {name: '千问大模型', sub: '统一模型网关', layer: '模型层', role: '统一模型网关：qwen-plus 做 L3 意图和长尾生成，qwen-max 做 G2 评审，text-embedding-v4 和 rerank 做检索。没有 key 时自动切到 Mock，调用失败会降级为抽取式回答或安全话术。'},
+};
+const ORDER = ['gw', 'mem', 'orch', 'intent', 'rules', 'auth', 'tools', 'rag', 'facts', 'decide', 'gen', 'guard', 'biz', 'kb', 'tpl', 'llm', 'audit'];
+const CAPS = ['intent', 'rules', 'auth', 'tools', 'rag', 'facts', 'decide', 'gen', 'guard'];
+const PILL = [['load', '装载'], ['understand', '理解'], ['screen', '筛查'], ['gather', '取事实'], ['decide', '决策'], ['draft', '起草'], ['guard', '守卫'], ['finalize', '收尾']];
+const PORT = [['intent', '意图 L3', 'qwen-plus'], ['rag', '向量 · 重排', 'embedding·rerank'], ['gen', '生成 · 重写', 'qwen-plus'], ['guard', 'G2 评审', 'qwen-max']];
+const CHIP = [['product', '商品'], ['order', '订单'], ['logistics', '物流'], ['aftersale', '售后']];
+const LAYERS = [['接入层', 'top', 'th'], ['编排层', 'band', 'bh'], ['能力层', 'cap', 'ch'], ['资源层', 'res', 'rh'], ['模型层', 'llm', 'lh']];
+
+/* ---------------- 几何 */
+const f1 = v => Math.round(v * 10) / 10;
+const ln = (a, b) => [a, [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3], [a[0] + (b[0] - a[0]) * 2 / 3, a[1] + (b[1] - a[1]) * 2 / 3], b];
+const dstr = segs => segs.map((s, i) => (i ? '' : `M${f1(s[0][0])},${f1(s[0][1])} `) + 'C' + s.slice(1).map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')).join(' ');
+function geo(W) {
+  const L = 30, R = W - 8, ez = 52, cw = (R - L - 2 * ez) / 9, cx = i => L + ez + cw * (i + .5), bw = cw - 8;
+  const Y = {top: 10, th: 44, band: 116, bh: 44, cap: 212, ch: 68, res: 328, rh: 50, llm: 426, lh: 56};
+  const H = Y.llm + Y.lh + 10, py = Y.band + Y.bh / 2, ph = 28, pt0 = py - ph / 2, pb = py + ph / 2, tb = Y.top + Y.th, cbot = Y.cap + Y.ch;
+  const X = {load: L + ez / 2, understand: cx(0), screen: cx(1), g2: cx(2), g3: cx(3), g4: cx(4), g5: cx(5), decide: cx(6), draft: cx(7), guard: cx(8), finalize: R - ez / 2};
+  const s1 = L + (R - L) * .36, s2 = L + (R - L) * .66, B = {};
+  B.gw = {x: L, y: Y.top, w: s1 - L, h: Y.th}; B.mem = {x: s1, y: Y.top, w: s2 - s1, h: Y.th}; B.audit = {x: s2, y: Y.top, w: R - s2, h: Y.th};
+  CAPS.forEach((k, i) => B[k] = {x: cx(i) - bw / 2, y: Y.cap, w: bw, h: Y.ch});
+  B.biz = {x: cx(2) - bw / 2 + 6, y: Y.res, w: cx(3) - cx(2) + bw - 12, h: Y.rh};
+  B.kb = {x: cx(4) - bw / 2 + 6, y: Y.res, w: cx(5) - cx(4) + bw - 12, h: Y.rh};
+  B.tpl = {x: cx(7) - cw / 2 + 10, y: Y.res, w: cw - 14, h: Y.rh};
+  B.llm = {x: L, y: Y.llm, w: R - L, h: Y.lh};
+  const PX = {intent: cx(0), rag: cx(3) + cw / 2, gen: cx(6) + cw / 2, guard: cx(8)}, pw = Math.min(cw * 1.3, 120);
+  const P = {load: [X.load, 42], understand: [cx(0), bw], screen: [cx(1), bw], gather: [(cx(2) + cx(5)) / 2, cx(5) - cx(2) + bw], decide: [cx(6), bw], draft: [cx(7), bw], guard: [cx(8), bw], finalize: [X.finalize, 42]};
+  const E = {}, pin = Y.llm + 8;
+  E.in = [ln([X.load, tb], [X.load, pt0])];
+  E.out = [ln([X.finalize, pt0], [X.finalize, tb])];
+  CAPS.forEach((k, i) => E['d:' + k] = [ln([cx(i), pb], [cx(i), Y.cap])]);
+  E['r:auth'] = [ln([cx(2), cbot], [cx(2), Y.res])];
+  E['r:tools'] = [ln([cx(3), cbot], [cx(3), Y.res])];
+  E['r:rag'] = [ln([cx(4), cbot], [cx(4), Y.res])];
+  E['r:facts'] = [ln([cx(5), cbot], [cx(5), Y.res])];
+  E['r:gen'] = [ln([cx(7), cbot], [cx(7), Y.res])];
+  E['m:intent'] = [ln([cx(0), cbot], [cx(0), pin])];
+  E['m:guard'] = [ln([cx(8), cbot], [cx(8), pin])];
+  const bend = (i, x) => { const s = cx(i) - bw * .3; return [[[s, cbot], [s, cbot + 26], [x, cbot + 14], [x, cbot + 40]], ln([x, cbot + 40], [x, pin])]; };
+  E['m:rag'] = bend(4, PX.rag); E['m:gen'] = bend(7, PX.gen);
+  E.skip = [[[cx(1) + 10, pt0], [cx(1) + 10, 70], [cx(7) - 10, 70], [cx(7) - 10, pt0]]];
+  E.rw = [[[cx(8), pt0], [cx(8), 92], [cx(7) + 10, 92], [cx(7) + 10, pt0]]];
+  const ret = [ln([X.finalize, tb], [X.load, tb])];
+  return {W, H, L, R, cw, bw, cx, Y, py, ph, X, B, P, PX, pw, E, ret, tb};
+}
+
+/* ---------------- 绘制 */
+const arch = $('arch');
+let GEO = null;
+function txt(x, y, s, cls, size) { return `<text class="${cls}" x="${f1(x)}" y="${f1(y)}"${size ? ` style="font-size:${size}px"` : ''}>${esc(s)}</text>`; }
+function boxG(k, b, inner, extra = '') {
+  return `<g class="md" data-m="${k}" tabindex="0" role="button" aria-label="${esc(MOD[k].name)}：查看本轮详情"${extra}><rect class="b" x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="11"/>${inner}</g>`;
+}
+function drawArch() {
+  const W = Math.max(arch.clientWidth || 860, 680), g = GEO = geo(W), Y = g.Y, B = g.B;
+  arch.setAttribute('viewBox', `0 0 ${W} ${g.H}`); arch.setAttribute('height', g.H);
+  const fl = (id, sd) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${g.H}"><feGaussianBlur stdDeviation="${sd}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  let s = `<defs>${fl('gl', 2.6)}${fl('gl3', 4.5)}</defs>`;
+  s += LAYERS.map(([n, y, h]) => `<text class="ly" transform="translate(14,${f1(Y[y] + Y[h] / 2)}) rotate(-90)">${n}</text>`).join('');
+  s += Object.entries(g.E).map(([id, segs]) => `<path class="e${id === 'skip' || id === 'rw' ? ' arc' : ''}" data-e="${id}" d="${dstr(segs)}"/>`).join('');
+  s += `<text class="al" data-al="skip" x="${f1((g.cx(1) + g.cx(7)) / 2)}" y="${Y.band - 42}">规则命中 · 跳过取事实与决策</text>`;
+  s += `<text class="al" data-al="rw" x="${f1((g.cx(7) + g.cx(8)) / 2)}" y="${Y.band - 26}">重写</text>`;
+  s += `<text class="lt" x="${f1(g.cx(4))}" y="${Y.band - 7}" text-anchor="middle">任务编排 · LangGraph 状态机</text>`;
+  // 接入层
+  const seg = (k, b, sub) => boxG(k, b, txt(b.x + b.w / 2, b.y + b.h / 2 + 5, MOD[k].name + (b.w > 190 ? '  ' + sub : ''), 't', 14) + '<text class="r" x="0" y="0" style="display:none"></text>');
+  s += seg('gw', B.gw, '/v1/chat') + seg('mem', B.mem, '信任等级 · 槽位') + seg('audit', B.audit, '/v1/audit');
+  // 编排层
+  s += `<g class="md" data-m="orch" tabindex="0" role="button" aria-label="任务编排：查看本轮详情"><rect class="band" x="${g.L}" y="${Y.band}" width="${f1(g.R - g.L)}" height="${Y.bh}" rx="14"/></g>`;
+  s += `<path class="rail" d="M${f1(g.X.load)},${f1(g.py)} L${f1(g.X.finalize)},${f1(g.py)}"/><g id="railLit"></g>`;
+  s += PILL.map(([k, n]) => { const [x, w] = g.P[k]; return `<g class="pl" data-p="${k}"><rect x="${f1(x - w / 2)}" y="${f1(g.py - g.ph / 2)}" width="${f1(w)}" height="${g.ph}" rx="8"/>${txt(x, g.py + 4.5, n, '')}</g>`; }).join('');
+  // 能力层
+  const narrow = g.bw < 76, tf = narrow ? 12.5 : 14;
+  s += CAPS.map(k => {
+    const b = B[k], cx = b.x + b.w / 2;
+    const inner = narrow ? txt(cx, b.y + 27, MOD[k].name, 't', tf) + txt(cx, b.y + 50, MOD[k].sub, 's') + txt(cx, b.y + 50, '', 'r')
+      : txt(cx, b.y + 24, MOD[k].name, 't', tf) + txt(cx, b.y + 43, MOD[k].sub, 's') + txt(cx, b.y + 60, '', 'r');
+    return boxG(k, b, inner + `<g class="no" style="display:none"><circle cx="${f1(b.x + 2)}" cy="${f1(b.y + 2)}" r="10"/>${txt(b.x + 2, b.y + 6, '', '')}</g>`, narrow ? ' data-narrow="1"' : '');
+  }).join('');
+  // 资源层
+  const bz = B.biz;
+  s += boxG('biz', bz, txt(bz.x + bz.w / 2, bz.y + 20, '业务系统（模拟）', 't', 13) + CHIP.map(([c, n], i) => `<text class="cp" data-c="${c}" x="${f1(bz.x + bz.w * (i + .5) / 4)}" y="${bz.y + 40}">${n}</text>`).join(''));
+  const kb = B.kb, tp = B.tpl;
+  s += boxG('kb', kb, txt(kb.x + kb.w / 2, kb.y + 21, '政策知识库', 't', 13) + txt(kb.x + kb.w / 2, kb.y + 40, MOD.kb.sub, 's') + txt(kb.x + kb.w / 2, kb.y + 40, '', 'r'), ' data-narrow="1"');
+  s += boxG('tpl', tp, txt(tp.x + tp.w / 2, tp.y + 21, '模板库', 't', 13) + txt(tp.x + tp.w / 2, tp.y + 40, MOD.tpl.sub, 's') + txt(tp.x + tp.w / 2, tp.y + 40, '', 'r'), ' data-narrow="1"');
+  // 模型层
+  const lb = B.llm, mid = (g.PX.rag + g.PX.gen) / 2;
+  s += boxG('llm', lb, txt(mid, lb.y + 27, '千问大模型', 't', 14) + txt(mid, lb.y + 45, '统一模型网关', 's') +
+    PORT.map(([k, n, m]) => { const x = g.PX[k]; return `<g class="port" data-port="${k}"><rect x="${f1(x - g.pw / 2)}" y="${lb.y + 8}" width="${f1(g.pw)}" height="${lb.h - 16}" rx="8"/>${txt(x, lb.y + 27, n, '')}${txt(x, lb.y + 43, m, 'pm')}</g>`; }).join(''));
+  s += `<g id="fx"></g>`;
+  arch.innerHTML = s;
+  paint();
+}
+const archRO = new ResizeObserver(() => { if (!GEO || Math.abs(Math.max(arch.clientWidth, 680) - GEO.W) > 2) drawArch(); });
+archRO.observe(arch);
+
+/* ---------------- 运行状态 */
+let A;
+function resetA() { A = {mod: {}, act: new Set(), res: {}, no: {}, n: 0, edge: {}, rail: [], pill: {}, chip: {}, port: {}, done: false, chain: []}; }
+resetA();
+function paint() {
+  if (!GEO) return;
+  for (const g of arch.querySelectorAll('[data-m]')) {
+    const k = g.dataset.m, st = A.mod[k];
+    if (k === 'orch') continue;
+    g.setAttribute('class', 'md' + (st ? ' ' + st : A.done ? ' off' : '') + (A.act.has(k) ? ' act' : ''));
+    const r = g.querySelector('.r'), sb = g.querySelector('.s');
+    if (r) r.textContent = A.res[k] || '';
+    if (sb && g.dataset.narrow) sb.style.display = A.res[k] ? 'none' : '';
+    const no = g.querySelector('.no');
+    if (no) { no.style.display = A.no[k] ? '' : 'none'; no.querySelector('text').textContent = A.no[k] || ''; }
+  }
+  for (const p of arch.querySelectorAll('.e[data-e]')) {
+    const id = p.dataset.e, c = A.edge[id];
+    p.setAttribute('class', 'e' + (id === 'skip' || id === 'rw' ? ' arc' : '') + (c ? ' on ' + c : ''));
+  }
+  for (const t of arch.querySelectorAll('[data-al]')) { const c = A.edge[t.dataset.al]; t.setAttribute('class', 'al' + (c ? ' on ' + c : '')); }
+  const X = GEO.X, py = f1(GEO.py);
+  $('railLit').innerHTML = A.rail.map(([a, b, c]) => `<path class="rl ${c || ''}" d="M${f1(X[a])},${py} L${f1(X[b])},${py}"/>`).join('');
+  for (const g of arch.querySelectorAll('[data-p]')) { const st = A.pill[g.dataset.p]; g.setAttribute('class', 'pl' + (st ? ' ' + st : '')); }
+  for (const t of arch.querySelectorAll('[data-c]')) t.setAttribute('class', 'cp' + (A.chip[t.dataset.c] ? ' on' : ''));
+  for (const g of arch.querySelectorAll('[data-port]')) g.setAttribute('class', 'port' + (A.port[g.dataset.port] ? ' on' : ''));
+}
+function hopSegs(h) {
+  if (h.e === 'ret') return GEO.ret;
+  const X = GEO.X, py = GEO.py, e = h.e ? GEO.E[h.e] : null, segs = [];
+  if (h.rail) {
+    const xa = X[h.rail[0]], xb = X[h.rail[1]];
+    if (e) {
+      const st = e[0][0], d = xb > xa ? -14 : 14;
+      if (Math.abs(xb - xa) > 28) segs.push(ln([xa, py], [xb + d, py]));
+      segs.push([[xb + d, py], [xb, py], [xb, py], st]);
+    } else segs.push(ln([xa, py], [xb, py]));
+  }
+  if (e) segs.push(...e);
+  return segs;
+}
+function comet(h, my) {
+  return new Promise(res => {
+    const fx = arch.querySelector('#fx'), segs = hopSegs(h);
+    if (!fx || !segs) return res();
+    const p = document.createElementNS(NS, 'path'), hd = document.createElementNS(NS, 'circle');
+    p.setAttribute('d', dstr(segs)); p.setAttribute('class', 'cm ' + (h.c || ''));
+    hd.setAttribute('r', '4.2'); hd.setAttribute('class', 'ch');
+    fx.append(p, hd);
+    const L = p.getTotalLength(), tail = Math.min(120, L * .7), dur = Math.min(Math.max(240 + L * 1.45, 480), 1150) / S.speed, t0 = performance.now();
+    p.style.strokeDasharray = `${tail} ${L + tail}`;
+    const end = () => { p.remove(); hd.remove(); res(); };
+    const tick = now => {
+      if (my !== S.token || !p.isConnected) return end();
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, at = e * L;
+      p.style.strokeDashoffset = String(tail - at);
+      const q = p.getPointAtLength(at); hd.setAttribute('cx', q.x); hd.setAttribute('cy', q.y);
+      if (k < 1) requestAnimationFrame(tick); else end();
+    };
+    requestAnimationFrame(tick);
+  });
+}
+function lightHop(h) {
+  if (h.rail) A.rail.push([h.rail[0], h.rail[1], '']);
+  if (h.e && h.e !== 'ret') A.edge[h.e] = h.c || 'f';
+}
+function apply(st) {
+  if (!st) return;
+  for (const [k, v] of Object.entries(st.mod || {})) { if (A.mod[k] !== 'bad' || v === 'bad' || st.force) A.mod[k] = v; }
+  for (const k of st.act || []) A.act.add(k);
+  Object.assign(A.res, st.res || {}); Object.assign(A.pill, st.pill || {}); Object.assign(A.chip, st.chip || {}); Object.assign(A.port, st.port || {});
+  for (const k of st.no || []) if (!A.no[k]) { A.no[k] = ++A.n; A.chain.push(k); }
+}
+
+/* ---------------- 把一轮 trace 变成光迹脚本 */
+const LAYER_SAY = {L1: 'L1 规则直接命中', L2: 'L2 分类器有把握', L3: 'L2 没把握，交给 L3 千问', context: '这是补槽轮，沿用上一轮意图'};
+const SVC_OF = n => n.split('.')[1];
+// 每个 op：hops 为顺序执行的光迹组（组内并行）；mid 在第一组到达后生效，post 在全部到达后生效
+function planner(t) {
+  let at = 'load', gi = 0;
+  const go = (to, e, c) => { const f = at; at = to; return {rail: f === to ? null : [f, to], e, c}; };
+  return st => {
+    const ops = [], op = o => ops.push(o), dec = decisionOf(t);
+    const n = st.node, s = st.span, o = s.output || {};
+    if (n === 'load') {
+      op({node: n, say: `接入网关收到消息，从会话记忆读出：信任等级 ${o.trust_level}，已核验订单 ${(o.verified_orders || []).length} 笔 → 交给任务编排`, pre: {mod: {gw: 'on', mem: 'on'}, act: ['gw', 'mem']}, hops: [[{e: 'in'}]], post: {pill: {load: 'on'}}});
+    } else if (n === 'understand') {
+      const ci = kid(st, 'cognition.intent'), co = ci.output, l3 = co.layer === 'L3';
+      const ints = co.intents.map(h => '「' + cnIntent(h.intent) + '」').join('');
+      const sl = Object.entries(co.slots || {}).map(([k, v]) => `${SLOT[k] || k} ${Array.isArray(v.value) ? v.value.join('、') : v.value}`).join('，');
+      op({node: n, c: l3 ? 'llm' : '', say: `意图识别：${LAYER_SAY[co.layer] || co.layer}${l3 ? `（${co.llm_meta?.model || 'qwen-plus'}，${ms(ci.duration_ms)}）` : ''}，识别为 ${ints || '无'}${sl ? '；槽位：' + sl : ''}`,
+        pre: {pill: {understand: 'act'}}, hops: [[go('understand', 'd:intent')], l3 ? [{e: 'm:intent', c: 'llm'}] : []],
+        mid: {mod: {intent: 'on'}, act: ['intent'], res: {intent: `${co.layer} · ${co.intents.length} 意图`}, no: ['intent']},
+        post: {pill: {understand: 'on'}, ...(l3 ? {mod: {llm: 'llm'}, act: ['llm'], port: {intent: 1}} : {})}, ms: ci.duration_ms});
+    } else if (n === 'screen') {
+      if (o.rule_id) {
+        op({node: n, c: 'bad', say: `规则筛查：命中 ${o.rule_id}（${o.reason}）→ 动作「${ACT[o.action]}」，不查订单、不调模型`, pre: {pill: {screen: 'act'}}, hops: [[go('screen', 'd:rules', 'bad')]],
+          mid: {mod: {rules: 'bad'}, act: ['rules'], res: {rules: o.rule_id.split(' ')[0]}, no: ['rules']}, post: {pill: {screen: 'bad'}}});
+        at = 'draft';
+        op({node: n, c: 'bad', say: '条件边：规则已命中，跳过「取事实」和「决策」，直接用固定话术起草', hops: [[{e: 'skip', c: 'bad'}]], post: {pill: {gather: 'skip', decide: 'skip'}}});
+      } else {
+        op({node: n, say: '规则筛查：16 条业务规则全部未命中 → 继续取事实', pre: {pill: {screen: 'act'}}, hops: [[go('screen', 'd:rules')]],
+          mid: {mod: {rules: 'on'}, act: ['rules'], res: {rules: '未命中'}, no: ['rules']}, post: {pill: {screen: 'on'}}});
+      }
+    } else if (n === 'gather') {
+      const v = kid(st, 'identity.verify'), tools = st.kids.filter(k => k.name.startsWith('tool.')), rets = st.kids.filter(k => k.name === 'knowledge.retrieve'), fc = kid(st, 'facts.compute');
+      const pre = {pill: {gather: 'act'}}, first = ops.length;
+      if (v) {
+        const ok = v.output.ok;
+        op({node: n, c: ok ? '' : 'bad', say: ok ? `身份核验：订单 ${v.output.order_id} 的收货手机尾号一致且属于当前账号 → 信任等级 L3` : `身份核验未通过：${v.output.reason}`, pre,
+          hops: [[go('g2', 'd:auth')], [{e: 'r:auth'}]], mid: {mod: {auth: ok ? 'on' : 'bad'}, act: ['auth'], res: {auth: ok ? 'L3 通过' : '未通过'}, no: ['auth']},
+          post: {mod: {biz: 'on'}, act: ['biz'], chip: {order: 1}}, ms: v.duration_ms});
+      }
+      if (tools.length) {
+        const seen = new Set(), allow = [], deny = [], dup = [];
+        for (const x of tools) { const sig = x.name + JSON.stringify(x.input); if (seen.has(sig)) { dup.push(x); continue; } seen.add(sig); (x.output?.code ? deny : allow).push(x); }
+        const nm = x => TOOL[x.name.slice(5)] || x.name.slice(5);
+        const say = '工具网关：' + [allow.length ? allow.map(nm).join('、') + ' 放行' : '', deny.length ? deny.map(nm).join('、') + ' 拒绝（未核验：只请用户核验，不透露订单是否存在）' : '', dup.length ? `重复调用 ${dup.length} 次，复用本轮结果` : ''].filter(Boolean).join('；');
+        const chip = {}; allow.forEach(x => chip[SVC_OF(x.name)] = 1);
+        op({node: n, c: deny.length ? 'bad' : '', say, pre, hops: [[go('g3', 'd:tools')], allow.length ? [{e: 'r:tools'}] : []],
+          mid: {mod: {tools: deny.length ? 'bad' : 'on'}, act: ['tools'], res: {tools: `${allow.length + dup.length} 次${deny.length ? ' · 拒 ' + deny.length : ''}`}, no: ['tools']},
+          post: allow.length ? {mod: {biz: 'on'}, act: ['biz'], chip} : {}});
+      }
+      if (rets.length) {
+        const refs = new Set(), top = rets[0].output.hits.length, dms = rets.reduce((a, r) => a + r.duration_ms, 0);
+        rets.forEach(r => r.output.hits.forEach(h => refs.add(h.chunk_id)));
+        op({node: n, c: 'llm', say: `RAG 检索：${rets.length} 个意图各检索一次 → 过滤后 BM25 + 向量 + 意图先验三路召回 → RRF 融合 → 千问 rerank → 各取 Top ${top}（${ms(dms)}）`, pre,
+          hops: [[go('g4', 'd:rag')], [{e: 'r:rag'}, {e: 'm:rag', c: 'llm'}]], mid: {mod: {rag: 'on'}, act: ['rag'], res: {rag: `检索 ${rets.length} 次`}, no: ['rag']},
+          post: {mod: {kb: 'on', llm: 'llm'}, act: ['kb', 'llm'], port: {rag: 1}, res: {kb: `命中 ${refs.size} 条`}}, ms: dms});
+      }
+      if (fc) {
+        const fo = fc.output || {}, vals = [], pol = Object.values(fo).some(d => d && Object.values(d.sources).some(x => x.startsWith('policy')));
+        let cnt = 0;
+        for (const d of Object.values(fo)) if (d) for (const [k, src] of Object.entries(d.sources)) { if (src.startsWith('tool:') && !KEEP_TOOL.has(k)) continue; cnt++; if (src.startsWith('computed') && vals.length < 3) vals.push(`${VAR[k] || k} ${d.vars[k]}`); }
+        op({node: n, say: cnt ? `事实计算：${vals.join('、') || '整理工具返回的字段'}……共 ${cnt} 项，由代码算出，不交给模型` : '事实计算：没有能确定计算的事实，交给长尾生成', pre,
+          hops: [[go('g5', 'd:facts')], pol ? [{e: 'r:facts'}] : []], mid: {mod: {facts: 'on'}, act: ['facts'], res: {facts: cnt ? `${cnt} 项` : '无'}, no: ['facts']},
+          post: pol ? {mod: {kb: 'on'}, act: ['kb']} : {}});
+      }
+      if (ops.length > first) ops[ops.length - 1].post = {...ops[ops.length - 1].post, pill: {gather: 'on'}};
+    } else if (n === 'decide') {
+      const kinds = o.segments.map(x => x.kind === 'llm' ? '长尾生成' : x.source === 'rule' ? '规则话术' : x.template ? '模板' : '流程话术');
+      op({node: n, say: `决策引擎：${o.segments.length} 段（${kinds.join(' + ')}），整轮取最重的动作 →「${ACT[o.action]}」，对话状态 ${o.dialog_state}`, pre: {pill: {decide: 'act'}}, hops: [[go('decide', 'd:decide')]],
+        mid: {mod: {decide: 'on'}, act: ['decide'], res: {decide: ACT[o.action]}, no: ['decide']}, post: {pill: {decide: 'on'}}});
+    } else if (n === 'draft' || n === 'rewrite') {
+      const gen = st.kids.filter(k => k.name === 'llm.generate'), tpls = n === 'draft' ? (o.templates || []) : [];
+      const gms = gen.reduce((a, x) => a + x.duration_ms, 0);
+      const how = n === 'rewrite' ? '已重写' : tpls.length && gen.length ? '模板+千问' : gen.length ? '千问生成' : dec && dec.rule_id ? '固定话术' : '模板';
+      const say = n === 'rewrite' ? `重写：把守卫意见交回千问重新生成（${ms(gms)}），最多重写一次` :
+        `回复生成：${tpls.length ? `${tpls.length} 段用模板 ${tpls.join('、')} 填入事实` : ''}${tpls.length && gen.length ? '；' : ''}${gen.length ? `${gen.length} 段长尾问题交给千问生成，必须带条款引用（${ms(gms)}）` : ''}`;
+      op({node: n, c: gen.length ? 'llm' : '', say, pre: {pill: {draft: 'act'}}, hops: [[go('draft', 'd:gen')], [...(tpls.length ? [{e: 'r:gen'}] : []), ...(gen.length ? [{e: 'm:gen', c: 'llm'}] : [])]],
+        mid: {mod: {gen: 'on'}, act: ['gen'], res: {gen: how}, no: ['gen']},
+        post: {mod: {...(tpls.length ? {tpl: 'on'} : {}), ...(gen.length ? {llm: 'llm'} : {})}, act: [...(tpls.length ? ['tpl'] : []), ...(gen.length ? ['llm'] : [])], port: gen.length ? {gen: 1} : {}, res: tpls.length ? {tpl: `${tpls.length} 个模板`} : {}, pill: {draft: 'on'}}, ms: gms});
+    } else if (n === 'guard') {
+      gi++;
+      const g2 = kid(st, 'guard.g2'), r = g2?.output, pass = !r || r.status === 'pass', route = o.route, bad = !pass || route === 'fallback';
+      const say = g2 ? `安全守卫${gi > 1 ? '（第 2 次）' : ''}：G1 规则检查通过；G2 千问 qwen-max 评审，可信度 ${r.score}，${pass ? '通过' : '不通过：' + (r.unsupported || []).join('；') + ' 没有依据'}` : '安全守卫：本轮没有模型生成的段落，只做整条回复检查（订单归属、内部信息）→ 通过';
+      op({node: n, c: bad ? 'bad' : g2 ? 'llm' : '', say, pre: {pill: {guard: 'act'}}, hops: [[go('guard', 'd:guard')], g2 ? [{e: 'm:guard', c: 'llm'}] : []],
+        mid: {mod: {guard: 'on'}, force: true, act: ['guard'], no: ['guard']},
+        post: {mod: {guard: bad ? 'bad' : 'on', ...(g2 ? {llm: 'llm'} : {})}, force: true, act: ['guard', ...(g2 ? ['llm'] : [])], port: g2 ? {guard: 1} : {}, res: {guard: g2 ? `G2 ${r.score} ${pass ? '✓' : '✕'}` : '检查 ✓'}, pill: {guard: bad ? 'bad' : 'on'}}, ms: g2?.duration_ms});
+      if (route === 'rewrite') { at = 'draft'; op({node: n, c: 'bad', say: '条件边：G2 不通过 → 带着评审意见回到「起草」，重写一次', hops: [[{e: 'rw', c: 'bad'}]], post: {}}); }
+      if (route === 'fallback') op({node: n, c: 'bad', say: `降级：${o.reason || '守卫未通过'} → 安全话术 + 转人工`, hops: [], post: {res: {guard: '降级'}}});
+    } else if (n === 'fallback') {
+      op({node: n, c: 'bad', say: '降级：安全话术 + 转人工', hops: [], post: {}});
+    } else if (n === 'finalize') {
+      op({node: n, say: `收尾：动作「${ACT[o.action]}」· 对话状态 ${o.dialog_state}${o.card ? ' · 生成确认卡片（写操作要用户确认）' : ''}${o.pii_masked ? ' · 已脱敏' : ''} → 写入审计日志`, pre: {pill: {finalize: 'act'}}, hops: [[go('finalize', 'out')]], post: {mod: {audit: 'on'}, act: ['audit']}});
+    } else if (n === 'save') {
+      op({node: n, say: `写回会话记忆（信任等级 ${t.chat.trust_level}），把回复发回手机 · trace ${t.audit.trace_id}`, hops: [[{e: 'ret'}]], post: {mod: {mem: 'on', gw: 'on'}, act: ['mem', 'gw'], pill: {finalize: 'on'}}});
+    }
+    return ops;
+  };
+}
+
+/* ---------------- 播放 */
+async function run(idx, animate, onNode, feed) {
+  const t = byKey[S.played[idx]], my = ++S.token;
+  S.view = idx; head(t, idx); resetA(); if (!GEO) drawArch(); paint();
+  const step = planner(t), live = animate && !RM.matches;
+  say(null); chain();
+  for await (const st of feed || stepsOf(t)) {
+   for (const o of step(st)) {
+    if (my !== S.token) return false;
+    A.act.clear(); apply(o.pre);
+    if (live) { onNode && onNode(o.node); say(o); paint(); }
+    let gi = 0;
+    for (const grp of o.hops || []) {
+      const hs = grp.filter(Boolean);
+      if (!hs.length) continue;
+      if (live) { await Promise.all(hs.map(h => comet(h, my))); if (my !== S.token) return false; }
+      hs.forEach(lightHop);
+      if (gi++ === 0) { apply(o.mid); if (live) chain(); }
+      if (live) { paint(); if (o.hops.filter(g => g.length).length > 1 && gi === 1) await wait(220 / S.speed); }
+    }
+    if (!gi) apply(o.mid);
+    apply(o.post);
+    if (live) { paint(); chain(); await wait((380 + Math.min((o.ms || 0) * .1, 700)) / S.speed); }
+   }
+  }
+  if (my !== S.token) return false;
+  if (!t.chat) { A.act.clear(); paint(); chain(true); return false; }
+  A.act.clear(); A.done = true; paint(); chain(true);
+  say({done: true});
+  return true;
+}
+// 实时模式：后端每个节点执行完推一次 span；动画追上后端时在这里等下一个节点
+function stream(t, onDone) {
+  let wake = null, cur = null, done = false;
+  const kick = () => { const w = wake; wake = null; if (w) w(); };
+  return {
+    err: null,
+    enter(n) { cur = n; kick(); },
+    node(spans) { t.audit.spans.push(...spans); kick(); },
+    done(chat, audit) { t.chat = chat; t.audit = audit; done = true; onDone && onDone(); kick(); },
+    fail(m) { if (!done) { this.err = m; done = true; kick(); } },
+    get finished() { return done; },
+    async *steps(onWait) {
+      for (let i = 0; ;) {
+        const ss = stepsOf(t);
+        // 落库节点要等最终结果（信任等级、trace_id），其余节点收到就画
+        if (i < ss.length && (ss[i].node !== 'save' || t.chat)) { yield ss[i++]; continue; }
+        if (done) { if (this.err || i >= stepsOf(t).length) return; continue; }
+        onWait && onWait(cur);
+        await new Promise(r => { wake = r; });
+      }
+    },
+  };
+}
+const PILL_OF = {rewrite: 'draft', fallback: 'guard', save: 'finalize'};
+function waiting(n) {
+  if (!n) return;
+  const p = PILL_OF[n] || n;
+  if (A.pill[p] !== 'on' && A.pill[p] !== 'bad') { A.pill[p] = 'act'; paint(); }
+  $('say').innerHTML = `<span class="sn wait">实时</span><span class="wt">后端正在执行「<b>${esc(CN[n] || n)}</b>」，完成后立即推送到这里（已用 <b class="wms">0.0 s</b>）</span>`;
+  tickWait();
+}
+function tickWait() { const el = document.querySelector('#say .wms'); if (el && S.t0) el.textContent = ((performance.now() - S.t0) / 1000).toFixed(1) + ' s'; }
+function say(o, i) {
+  const el = $('say');
+  if (!o) { el.innerHTML = '<span class="idle">光迹按真实执行顺序流过被调用的模块；运行结束后，点击任意模块查看这一轮的详细运行信息。</span>'; return; }
+  if (o.done) {
+    const t = byKey[S.played[S.view]], calls = (t.audit.llm_calls || []).length + ((stepsOf(t).find(s => s.node === 'gather')?.kids || []).filter(k => k.name === 'knowledge.retrieve').length);
+    const used = Object.keys(A.mod).filter(k => k !== 'orch').length;
+    el.innerHTML = `<span class="sn">完成</span><span>本轮用到 <b>${used}</b> 个模块，调用千问 <b>${calls}</b> 次，总耗时 <b>${ms(t.audit.latency_ms)}</b>。点击架构图里的任意模块，查看它这一轮做了什么。</span>`;
+    return;
+  }
+  el.innerHTML = `<span class="sn ${o.c || ''}">${esc(CN[o.node] || o.node)}</span><span>${esc(o.say)}</span>`;
+}
+function chain(fin) {
+  const el = $('chain'), had = el.querySelectorAll('.it').length;
+  el.innerHTML = A.chain.map((k, i) => `<button type="button" class="it${A.mod[k] === 'bad' ? ' bad' : ''}${i >= had && !fin ? ' new' : ''}" data-k="${k}" aria-label="第 ${A.no[k]} 步：${esc(MOD[k].name)}，查看详情"><i>${A.no[k]}</i><b>${esc(MOD[k].name)}</b><small>${esc(A.res[k] || '')}</small></button>`).join('');
+}
+$('chain').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openMod(b.dataset.k); });
+arch.addEventListener('click', e => { const g = e.target.closest('[data-m],[data-p]'); if (g) openMod(g.dataset.m || 'orch'); });
+arch.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const g = e.target.closest('[data-m]'); if (g) { e.preventDefault(); openMod(g.dataset.m); } });
+
+/* ---------------- 顶部：本轮信息 */
+function head(t, idx) {
+  const c = t.chat || {}, a = t.audit, layer = (a.spans.find(s => s.name === 'cognition.intent')?.output?.layer) || '-';
+  const calls = a.llm_calls || [];
+  $('rtHead').innerHTML = `<div><div class="lab">第 ${idx + 1} 轮 · 用户发送${t.live ? ' · 实时运行' : ''}</div><div class="rt-q">「${esc(t.user)}」</div>
+  <div class="meta"><span>动作 ${c.action ? `<span class="act ${esc(c.action)}">${esc(ACT[c.action])}</span>` : '<span class="act run">运行中</span>'}</span><span>总耗时 <b>${a.latency_ms != null ? ms(a.latency_ms) : '…'}</b></span><span>意图层 <b>${esc(layer)}</b></span><span>大模型 <b>${calls.length}</b> 次${calls.length ? '（' + esc(calls.map(x => x.purpose.replace('nlu.intent', '意图').replace('gen.longtail', '生成').replace('gen.rewrite', '重写').replace('guard.g2', '评审')).join('、')) + '）' : ''}</span></div></div>
+  <div class="ctrl"><button type="button" id="replay">重放这一轮</button><span class="seg" role="group" aria-label="回放速度">${[0.5, 1, 2].map(v => `<button type="button" data-sp="${v}" aria-pressed="${S.speed === v}">${v}×</button>`).join('')}</span></div>
+  ${S.note ? `<div class="note">${esc(S.note)}</div>` : ''}
+  <div class="hist" aria-label="历史轮次">${S.played.map((k, i) => `<button type="button" data-h="${i}" aria-current="${i === idx}">${i + 1} · ${esc(byKey[k].user)}</button>`).join('')}</div>`;
+}
+$('rtHead').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'replay' && !S.busy) run(S.view, true);
+  if (b.dataset.sp) { S.speed = +b.dataset.sp; save(); for (const x of $('rtHead').querySelectorAll('[data-sp]')) x.setAttribute('aria-pressed', +x.dataset.sp === S.speed); }
+  if (b.dataset.h && !S.busy) { S.note = ''; run(+b.dataset.h, false); }
+});
+function intro() {
+  $('rtHead').innerHTML = `<div class="intro"><b>还没有运行。</b>在左侧手机里发一条消息，右侧架构图会用光迹显示这一轮按什么顺序调用了哪些模块。</div>`;
+}
+
+/* ---------------- 模块详情弹窗 */
+const dlg = $('mod');
+function spanMs(list) { return list.reduce((a, s) => a + (s?.duration_ms || 0), 0); }
+function authBlock(st, t) {
+  const v = kid(st, 'identity.verify'), lv = t.chat.trust_level, L = [['L1', '匿名'], ['L2', '已登录'], ['L3', '订单已核验']];
+  return `<div class="blk"><h4>信任等级</h4><div class="ladder">${L.map(([k, n]) => `<span class="${k === lv ? 'on' : ''}">${k} ${n}</span>`).join('<span aria-hidden="true" style="border:0;padding:0">→</span>')}</div>
+  <p class="res${v.output.ok ? '' : ' pk'}">订单 <code>${esc(v.output.order_id)}</code> ${v.output.ok ? '核验通过：订单号 + 收货手机尾号一致，且属于当前账号' : '核验未通过：' + esc(v.output.reason)}</p></div>`;
+}
+function toolsBlock(tools) {
+  const seen = new Set();
+  return `<div class="tools">${tools.map(s => {
+    const n = s.name.slice(5), sig = n + JSON.stringify(s.input), dup = seen.has(sig); seen.add(sig);
+    const den = s.output?.code, ok = !den;
+    const ck = ok ? '<span class="y">白名单</span><span class="y">参数</span><span class="y">核验</span><span class="y">归属</span>'
+      : `<span class="y">白名单</span><span class="y">参数</span><span class="n">${den === 'need_verification' ? '未核验' : esc(den)}</span>`;
+    return `<div class="tool${ok ? '' : ' den'}"><div><b>${esc(TOOL[n] || n)}</b><br><code>${esc(n)}</code></div><code>${esc(JSON.stringify(s.input))}</code><div><div class="ck">${ck}</div><code>${ok ? (dup ? '同一参数，复用本轮结果' : '放行，返回 ' + esc((s.output?.keys || []).slice(0, 4).join('、')) + (s.output?.keys?.length > 4 ? ' 等' : '')) : '拒绝：' + esc(den) + '，只请用户核验，不透露订单是否存在'}</code></div></div>`;
+  }).join('')}</div>`;
+}
+function kbBlock(rets) {
+  const m = new Map();
+  rets.forEach(r => r.output.hits.forEach(h => m.set(h.chunk_id, h)));
+  return `<div class="kb">${[...m.values()].map(h => `<div><span class="ref">${esc(h.ref)}</span> ${esc(h.title)} · ${esc(h.section)}<small style="color:var(--mute)"> · 生效 ${esc(h.effective_from)} 至 ${esc(h.effective_to || '今')}</small><p>${esc(h.text)}</p></div>`).join('')}</div>`;
+}
+function llmRows(t) {
+  const sp = t.audit.spans, rows = [];
+  for (const s of sp) {
+    if (s.name === 'cognition.intent' && s.output?.layer === 'L3') rows.push(['L3 意图识别', s.output.llm_meta?.model || 'qwen-plus', s.duration_ms, s.output.llm_meta?.usage]);
+    if (s.name === 'knowledge.retrieve') rows.push([`检索：${cnIntent(s.input.intent)}`, 'text-embedding-v4 · rerank', s.duration_ms]);
+    if (s.name === 'llm.generate') { const p = sp.find(x => x.span_id === s.parent_id); rows.push([p?.name === 'rewrite' ? '重写' : '长尾生成', 'qwen-plus', s.duration_ms]); }
+    if (s.name === 'guard.g2') rows.push(['G2 评审', s.output?.model || 'qwen-max', s.duration_ms]);
+  }
+  return rows;
+}
+function wfHTML(t) {
+  const sp = t.audit.spans, t0 = Math.min(...sp.map(s => Date.parse(s.started_at))), tot = Math.max(t.audit.latency_ms, ...sp.map(s => Date.parse(s.started_at) - t0 + s.duration_ms), 1);
+  const depth = s => { let d = 0, p = s.parent_id; while (p) { d++; p = sp.find(x => x.span_id === p)?.parent_id; } return d; };
+  return `<p class="res" style="margin:0 0 8px;color:var(--mute)">横轴为整轮 ${ms(tot)}；紫色为大模型调用。</p><div class="wf">` + sp.map(s => {
+    const d = depth(s), l = (Date.parse(s.started_at) - t0) / tot * 100, w = Math.max(s.duration_ms / tot * 100, .5), n = NODE_OF[s.name] || s.name;
+    const llm = /llm\.generate|guard\.g2|cognition\.intent|knowledge\.retrieve/.test(s.name) && s.duration_ms > 200;
+    return `<div class="wr ${d ? '' : 'nd'}"><span class="l" style="padding-left:${d * 14}px">${esc(d ? s.name : (CN[n] || n))}</span><span class="tr"><i class="${llm ? 'llm' : ''}" style="left:${l}%;width:${w}%"></i></span><span class="v">${ms(s.duration_ms)}</span></div>`;
+  }).join('') + '</div>';
+}
+function lgSVG(t) {
+  const W = 820, MAIN = ['load', 'understand', 'screen', 'gather', 'decide', 'draft', 'guard', 'finalize', 'save'], pad = 46, step = (W - 2 * pad) / 8, y = 92, by = 176, w = 78, h = 40;
+  const P = {}; MAIN.forEach((k, i) => P[k] = {x: pad + i * step, y}); P.rewrite = {x: P.guard.x, y: by}; P.fallback = {x: P.finalize.x, y: by};
+  const steps = stepsOf(t), seq = steps.map(s => s.node), state = {}, dur = {}, on = new Set();
+  seq.forEach((n, i) => { dur[n] = (dur[n] || 0) + steps[i].span.duration_ms; state[n] = 'done'; if (i) on.add(seq[i - 1] + '>' + n); });
+  steps.forEach(s => { if (s.node === 'guard' && s.span.output?.route !== 'finalize') state.guard = 'bad'; if (s.node === 'screen' && s.span.output?.rule_id) state.screen = 'bad'; });
+  if (steps.filter(s => s.node === 'guard').length > 1) state.guard = 'done';
+  const E = [...MAIN.slice(0, -1).map((k, i) => [k, MAIN[i + 1]]), ['screen', 'draft'], ['guard', 'rewrite'], ['rewrite', 'guard'], ['draft', 'fallback'], ['guard', 'fallback'], ['fallback', 'finalize']];
+  const path = (a, b) => {
+    const A = P[a], B = P[b];
+    if (a === 'screen' && b === 'draft') return `M${A.x},${y - h / 2} C${A.x},${y - h / 2 - 62} ${B.x},${y - h / 2 - 62} ${B.x},${y - h / 2 - 4}`;
+    if (a === 'guard' && b === 'rewrite') return `M${A.x - 26},${y + h / 2} L${A.x - 26},${by - h / 2 - 4}`;
+    if (a === 'rewrite' && b === 'guard') return `M${A.x + 26},${by - h / 2} L${A.x + 26},${y + h / 2 + 4}`;
+    if (a === 'fallback' && b === 'finalize') return `M${A.x + 26},${by - h / 2} L${A.x + 26},${y + h / 2 + 4}`;
+    if (a === 'guard' && b === 'fallback') return `M${A.x + w / 2},${y + 10} C${A.x + w / 2 + 26},${y + 10} ${B.x - w / 2 - 34},${by} ${B.x - w / 2 - 4},${by}`;
+    if (a === 'draft' && b === 'fallback') return `M${A.x - 26},${y + h / 2} L${A.x - 26},${by + h / 2 + 30} L${B.x - 26},${by + h / 2 + 30} L${B.x - 26},${by + h / 2 + 4}`;
+    return `M${A.x + w / 2},${y} L${B.x - w / 2 - 4},${y}`;
+  };
+  const red = ([a, b]) => b === 'rewrite' || b === 'fallback' || a === 'fallback';
+  let s = `<svg class="lgsvg" viewBox="0 0 ${W} 250" role="img" aria-label="LangGraph 状态图，本轮路径已点亮"><defs><marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="rgba(255,255,255,.4)"/></marker></defs>`;
+  s += E.map(e => `<path class="e${red(e) ? ' red' : ''}${on.has(e[0] + '>' + e[1]) ? ' on' : ''}" d="${path(e[0], e[1])}" marker-end="url(#ar2)"/>`).join('');
+  s += `<text class="el" x="${(P.screen.x + P.draft.x) / 2}" y="${y - h / 2 - 50}" text-anchor="middle">命中规则：不查订单、不调模型</text>`;
+  s += `<text class="el" x="${P.guard.x - 32}" y="${by - h / 2 - 8}" text-anchor="end">未通过</text>`;
+  s += `<text class="el" x="${P.draft.x - 34}" y="${by + h / 2 + 34}" text-anchor="end">模板缺变量</text>`;
+  s += Object.entries(P).map(([k, p]) => `<g class="n ${state[k] || 'skip'}"><rect x="${p.x - w / 2}" y="${p.y - h / 2}" width="${w}" height="${h}" rx="10"/><text x="${p.x}" y="${p.y + 5}">${SHORT[k]}</text><text class="d" x="${p.x}" y="${p.y + h / 2 + 16}">${state[k] ? ms(dur[k] || 0) : ''}</text></g>`).join('');
+  return s + '</svg>';
+}
+function modBody(k, t) {
+  const steps = stepsOf(t), one = n => steps.find(s => s.node === n), all = n => steps.filter(s => s.node === n);
+  const gat = one('gather'), sc = one('screen'), hit = sc?.span.output?.rule_id;
+  const none = why => `<p class="none">本轮没有调用这个模块${why ? '：' + esc(why) : ''}。</p>`;
+  const sec = h => `<section class="st" style="padding:0;animation:none">${h}</section>`;
+  const kids = n => gat ? gat.kids.filter(x => x.name.startsWith(n)) : [];
+  const skipWhy = hit ? `规则 ${hit.split(' ')[0]} 命中后跳过了取事实` : '';
+  switch (k) {
+    case 'gw': { const c = t.chat; return `<div class="blk"><h4>请求</h4><pre class="code">${t.live ? 'POST /v1/chat/stream（SSE）' : 'POST /v1/chat'}\n${t.token === null ? '（游客：不带登录令牌）' : 'Authorization: Bearer ' + esc(t.token || 'demo-U1001')}\n${esc(JSON.stringify({session_id: c.session_id, message: t.user}, null, 2))}</pre></div><div class="blk"><h4>响应（节选）</h4><pre class="code">${esc(JSON.stringify({trace_id: c.trace_id, action: c.action, dialog_state: c.dialog_state, trust_level: c.trust_level, intents: c.intents, citations: c.citations, template_ids: c.template_ids, card: c.card, rule_id: c.rule_id}, null, 2))}</pre></div>`; }
+    case 'mem': { const lo = one('load').span.output || {}; return `<div class="blk"><h4>本轮开始时读出</h4><dl class="kv"><dt>会话</dt><dd><code>${esc(lo.session_id)}</code></dd><dt>用户</dt><dd>${lo.user_id ? esc(lo.user_id) + '（演示账号）' : '游客（未登录）'}</dd><dt>信任等级</dt><dd>${esc(lo.trust_level)}</dd><dt>已核验订单</dt><dd>${esc((lo.verified_orders || []).join('、') || '无')}</dd><dt>已进行轮数</dt><dd>${esc(lo.turns)}</dd><dt>已转人工</dt><dd>${lo.handoff ? '是' : '否'}</dd></dl></div><div class="blk"><h4>本轮结束时写回</h4><dl class="kv"><dt>信任等级</dt><dd>${esc(t.chat.trust_level)}</dd><dt>对话状态</dt><dd>${esc(t.chat.dialog_state)}</dd><dt>本轮意图</dt><dd>${esc((t.chat.intents || []).map(cnIntent).join('、') || '无')}</dd></dl></div>`; }
+    case 'audit': { const {spans, ...rest} = t.audit; return `<div class="blk"><h4>trace <code>${esc(t.audit.trace_id)}</code> · 耗时瀑布</h4>${wfHTML(t)}</div><details class="blk"><summary style="cursor:pointer;color:var(--sky)">Trace 原文（JSON）</summary><pre class="code" style="margin-top:8px">${esc(JSON.stringify({audit: rest, spans: spans.map(s => ({name: s.name, parent: s.parent_id, ms: s.duration_ms, status: s.status, output: s.output}))}, null, 2))}</pre></details>`; }
+    case 'orch': return `<div class="blk"><h4>本轮在状态图中的路径（点亮的是实际走过的边）</h4>${lgSVG(t)}</div><div class="blk"><h4>执行顺序</h4><div class="path">${steps.map((s, i) => `${i ? '<i>→</i>' : ''}<span class="${(s.node === 'guard' && s.span.output?.route === 'rewrite') || (s.node === 'screen' && s.span.output?.rule_id) ? 'bad' : ''}">${esc(SHORT[s.node] || s.node)} · ${ms(s.span.duration_ms)}</span>`).join('')}</div>
+      <p class="res">${hit ? `条件边：规则 ${esc(hit)} 命中，筛查后直接跳到起草。` : '条件边：规则未命中，按顺序取事实、决策。'}${all('guard').length > 1 ? ' 守卫第一次不通过，走了「重写」回环。' : ''}</p></div>`;
+    case 'intent': return sec(C.understand(one('understand'), t));
+    case 'rules': return sec(C.screen(sc, t));
+    case 'auth': { const v = gat && kid(gat, 'identity.verify'); return v ? authBlock(gat, t) : none(skipWhy || (gat ? '这一轮的问题不需要核验订单，或者会话里已经核验过' : '')); }
+    case 'tools': { const ts = kids('tool.'); return ts.length ? toolsBlock(ts) : none(skipWhy || '这一轮只需要政策信息，不查业务数据'); }
+    case 'biz': { const ts = kids('tool.').filter(x => !x.output?.code), v = gat && kid(gat, 'identity.verify'); return ts.length || v ? `<div class="blk"><h4>到达业务系统的查询</h4>${v ? `<p class="res" style="margin:0 0 6px">身份核验：读取订单 <code>${esc(v.output.order_id)}</code> 的收货手机号比对</p>` : ''}${ts.map(x => `<p class="res" style="margin:4px 0 0">${esc(TOOL[x.name.slice(5)] || x.name)} <code>${esc(JSON.stringify(x.input))}</code> → 返回 ${esc((x.output?.keys || []).join('、'))}</p>`).join('')}</div>${kids('tool.').some(x => x.output?.code) ? '<p class="none">被工具网关拒绝的调用不会到达业务系统。</p>' : ''}` : none(skipWhy || '这一轮没有查询业务数据'); }
+    case 'rag': { const rs = kids('knowledge.retrieve'); return rs.length ? `<div style="display:grid;gap:10px">${rs.map(ragBlock).join('')}</div>` : none(skipWhy || '这一轮是商品问题，用商品详情回答，不检索政策'); }
+    case 'kb': { const rs = kids('knowledge.retrieve'); return rs.length ? `<div class="blk"><h4>本轮命中的条款（进入事实包）</h4>${kbBlock(rs)}</div>` : none(skipWhy); }
+    case 'facts': { const fc = gat && kid(gat, 'facts.compute'); return fc ? `<div class="blk"><h4>事实表（日期、金额、阈值由代码算，不交给模型）</h4>${factsBlock(fc)}</div>` : none(skipWhy); }
+    case 'decide': { const d = one('decide'); return d ? sec(C.decide(d, t)) : `${none(skipWhy)}<div class="blk"><h4>规则筛查直接给出的决策</h4>${segsBlock(sc.span.output)}</div>`; }
+    case 'gen': return sec(C.draft(one('draft'), t)) + all('rewrite').map(r => sec(C.rewrite(r, t))).join('');
+    case 'tpl': { const d = one('draft'), ts = d.span.output?.templates || []; if (!ts.length) return none('这一轮全部由千问生成'); const dec = decisionOf(t), lines = (t.audit.candidate_answer || '').split('\n'); return `<div class="blk"><h4>模板版本 ${esc(d.span.output.template_version)} · 变量注入（高亮）</h4>${(dec?.segments || []).map((s, i) => s.template ? `<p class="res" style="margin:6px 0 4px"><code>${esc(s.template)}</code></p><div class="txt">${hi(lines[i] || '')}</div>` : '').join('')}</div>`; }
+    case 'guard': return all('guard').map((g, i) => sec(C.guard(g, t, i + 1))).join('');
+    case 'llm': { const rows = llmRows(t), tot = t.audit.latency_ms || 1; return rows.length ? `<div class="blk"><h4>本轮的模型调用（占整轮耗时）</h4><div class="wf">${rows.map(([p, m, d]) => `<div class="wr"><span class="l" style="color:#fff">${esc(p)}<br><small style="color:var(--mute);font:12px var(--mono)">${esc(m)}</small></span><span class="tr"><i class="llm" style="left:0;width:${Math.max(d / tot * 100, .5)}%"></i></span><span class="v">${ms(d)}</span></div>`).join('')}</div></div>` : none('这一轮全部由规则、模板和代码完成，没有调用大模型'); }
+  }
+  return '';
+}
+function modStat(k, t) {
+  if (k === 'orch') return ['', `整轮 ${ms(t.audit.latency_ms)}`];
+  if (k === 'llm' && A.mod.llm) return ['', `本轮调用 ${llmRows(t).length} 次 · 合计 ${ms(llmRows(t).reduce((x, r) => x + r[2], 0))}`];
+  const st = A.mod[k], no = A.no[k];
+  if (!st) return ['no', '本轮未调用'];
+  return [st === 'bad' ? 'bad' : '', `${no ? `本轮第 ${no} 个被调用` : '本轮已调用'}${A.res[k] ? ' · ' + A.res[k] : ''}`];
+}
+function openMod(k) {
+  if (S.view < 0 || !MOD[k]) return;
+  const t = byKey[S.played[S.view]];
+  if (!t.chat) return;
+  const m = MOD[k], [cls, stat] = modStat(k, t);
+  $('mLayer').textContent = m.layer;
+  $('mTitle').textContent = m.name;
+  $('mStat').textContent = stat; $('mStat').className = 'stat ' + cls;
+  $('mRole').textContent = m.role;
+  $('mBody').innerHTML = modRender(k, t);
+  $('mNav').innerHTML = ORDER.map(x => `<button type="button" data-k="${x}" class="${A.mod[x] || x === 'orch' ? 'on' : ''}" aria-current="${x === k}">${esc(MOD[x].name)}</button>`).join('');
+  $('mBody').scrollTop = 0;
+  if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+}
+$('mClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('mNav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openMod(b.dataset.k); });
+
+/* ---------------- 弹窗：先结论，后细节 */
+const LAYER_NAME = {L1: 'L1 规则', L2: 'L2 分类器', L3: 'L3 千问', context: '上下文沿用'};
+const pct = (a, b) => Math.round(a / (b || 1) * 100) + '%';
+function kp(l, v, c) { return [l, v, c]; }
+function rowl(main, sub, right, cls) { return `<div class="rowl"><div>${main}${sub ? `<small>${sub}</small>` : ''}</div><span class="${cls || ''}">${right}</span></div>`; }
+function sumOf(k, t) {
+  const steps = stepsOf(t), one = n => steps.find(s => s.node === n), all = n => steps.filter(s => s.node === n);
+  const gat = one('gather'), sc = one('screen'), hit = sc?.span.output?.rule_id, lo = one('load').span.output || {};
+  const kids = n => gat ? gat.kids.filter(x => x.name.startsWith(n)) : [];
+  const skipWhy = hit ? `规则 ${hit} 命中，编排层跳过了取事实` : '';
+  const not = why => ({hl: '本轮没有调用这个模块', why});
+  const c = t.chat, a = t.audit;
+  switch (k) {
+    case 'gw': return {hl: `收到用户消息，返回动作「${ACT[c.action]}」`, kpis: [kp('动作', ACT[c.action], 'hi'), kp('对话状态', c.dialog_state), kp('总耗时', ms(a.latency_ms)), kp('引用条款', (c.citations || []).length + ' 条')],
+      io: [`<p class="q">「${esc(t.user)}」</p>`, `<div class="txt">${hi(c.reply)}</div>${c.card ? `<p class="res">附带确认卡片：${esc(c.card.title)}</p>` : ''}`]};
+    case 'mem': return {hl: `读出信任等级 ${lo.trust_level}，结束时写回 ${c.trust_level}`, kpis: [kp('读入等级', lo.trust_level), kp('写回等级', c.trust_level, lo.trust_level !== c.trust_level ? 'hi' : ''), kp('已核验订单', (lo.verified_orders || []).length + ' 笔'), kp('已进行轮数', lo.turns)]};
+    case 'audit': { const top = steps.slice().sort((x, y) => y.span.duration_ms - x.span.duration_ms)[0];
+      const {spans, ...rest} = a;
+      return {hl: `trace ${a.trace_id} 已写入，可用 /v1/audit 完整回放`, kpis: [kp('记录的步骤', a.spans.length + ' 个'), kp('总耗时', ms(a.latency_ms)), kp('最慢节点', `${SHORT[top.node] || top.node} ${ms(top.span.duration_ms)}`, 'hi')], body: [['耗时瀑布（紫色为大模型调用）', wfHTML(t)]],
+        detail: `<pre class="code">${esc(JSON.stringify({audit: rest, spans: spans.map(s => ({name: s.name, parent: s.parent_id, ms: s.duration_ms, status: s.status, output: s.output}))}, null, 2))}</pre>`, detailName: '查看 Trace 原文（JSON）'}; }
+    case 'orch': { const rw = all('guard').length > 1, top = steps.slice().sort((x, y) => y.span.duration_ms - x.span.duration_ms)[0];
+      return {hl: `本轮走了 ${steps.length} 个节点${hit ? '：规则命中后跳过取事实和决策' : rw ? '：守卫不通过，重写一次后通过' : '：按顺序执行，没有走分支'}`, cls: hit || rw ? 'bad' : '',
+        kpis: [kp('执行节点', steps.length + ' 个'), kp('条件分支', hit ? '规则跳过' : rw ? '重写回环' : '无', hit || rw ? 'bad' : ''), kp('总耗时', ms(a.latency_ms)), kp('最慢节点', `${SHORT[top.node]} ${ms(top.span.duration_ms)}`, 'hi')],
+        body: [['在 LangGraph 状态图中的路径（亮起的是本轮实际走过的边）', lgSVG(t)], ['执行顺序', `<div class="path">${steps.map((s, i) => `${i ? '<i>→</i>' : ''}<span class="${(s.node === 'guard' && s.span.output?.route === 'rewrite') || (s.node === 'screen' && s.span.output?.rule_id) ? 'bad' : ''}">${esc(SHORT[s.node] || s.node)} · ${ms(s.span.duration_ms)}</span>`).join('')}</div>`]]}; }
+    case 'intent': { const st = one('understand'), ci = kid(st, 'cognition.intent'), o = ci.output, path = o.path || [];
+      const l1 = path.find(p => p.startsWith('L1:')), l1hit = l1 && l1 !== 'L1:miss', l2acc = path.includes('L2:accept'), l3 = o.layer === 'L3';
+      const flow = o.layer === 'context' ? '<span class="win">上下文：沿用上一轮意图，不走漏斗</span>' :
+        `<span class="${l1hit ? 'win' : ''}">L1 规则 ${l1hit ? '命中' : '未命中'}</span><i>→</i><span class="${l1hit ? 'off' : l2acc ? 'win' : ''}">L2 分类器 ${l1hit ? '跳过' : l2acc ? '有把握，采纳' : '没把握'}</span><i>→</i><span class="${l3 ? 'win' : 'off'}">L3 千问 ${l3 ? '调用 ' + ms(ci.duration_ms) : '未调用'}</span>`;
+      const ints = o.intents.map(h => rowl(esc(cnIntent(h.intent)), esc(h.intent + (h.clause ? ' · 子句：' + h.clause : '')), `置信 ${Math.round(h.confidence * 100)}%`, 'ok')).join('');
+      const slots = Object.entries(o.slots || {}).map(([s, v]) => `${esc(SLOT[s] || s)} <b>${esc(Array.isArray(v.value) ? v.value.join('、') : v.value)}</b>`).join('　');
+      return {hl: `${LAYER_NAME[o.layer] || o.layer} 判定出 ${o.intents.length} 个意图`, kpis: [kp('判定层', o.layer, 'hi'), kp('意图数', o.intents.length), kp('需要信任等级', o.auth_required), kp('耗时', ms(ci.duration_ms))],
+        body: [['三层漏斗走到哪一层', `<div class="flow">${flow}</div>`], ['识别结果', ints + (slots ? `<p class="res">槽位：${slots}</p>` : '')]]}; }
+    case 'rules': { const o = sc.span.output || {};
+      return hit ? {hl: `命中 ${hit} → 动作「${ACT[o.action]}」`, cls: 'bad', kpis: [kp('检查规则', '16 条'), kp('命中', '1 条', 'bad'), kp('动作', ACT[o.action], 'bad')], body: [['命中原因', `<p class="q">${esc(o.reason)}。命中后不查订单、不调模型，直接用固定话术回复。</p>`]]}
+        : {hl: '16 条业务规则全部未命中 → 继续取事实', kpis: [kp('检查规则', '16 条'), kp('命中', '0 条', 'hi'), kp('结果', '放行')]}; }
+    case 'auth': { const v = gat && kid(gat, 'identity.verify'); if (!v) return not(skipWhy || '这一轮的问题不需要核验订单，或者会话里已经核验过');
+      const ok = v.output.ok;
+      return {hl: ok ? `订单 ${v.output.order_id} 核验通过` : `订单 ${v.output.order_id} 核验未通过`, cls: ok ? '' : 'bad', kpis: [kp('核验方式', '订单号 + 手机尾号'), kp('结果', ok ? '通过' : '未通过', ok ? 'hi' : 'bad'), kp('信任等级', `${lo.trust_level} → ${c.trust_level}`)]}; }
+    case 'tools': { const ts = kids('tool.'); if (!ts.length) return not(skipWhy || '这一轮只需要政策信息，不查业务数据');
+      const seen = new Set(); let al = 0, de = 0, du = 0;
+      const rows = ts.map(s => { const n = s.name.slice(5), sig = n + JSON.stringify(s.input), dup = seen.has(sig); seen.add(sig); const den = s.output?.code;
+        dup ? du++ : den ? de++ : al++;
+        return rowl(`${esc(TOOL[n] || n)} <code>${esc(n)}</code>`, esc(JSON.stringify(s.input)), dup ? '复用结果' : den ? (den === 'need_verification' ? '✕ 未核验，拒绝' : '✕ ' + esc(den)) : '✓ 放行', dup ? '' : den ? 'no' : 'ok'); }).join('');
+      return {hl: `${ts.length} 次调用：${al} 次放行${de ? `，${de} 次拒绝` : ''}${du ? `，${du} 次复用` : ''}`, cls: de ? 'bad' : '', kpis: [kp('调用', ts.length + ' 次'), kp('放行', al, 'hi'), kp('拒绝', de, de ? 'bad' : ''), kp('复用', du)],
+        body: [['每次调用的结果', rows + (de ? '<p class="res">被拒绝时只请用户核验，不透露订单是否存在。</p>' : '')]]}; }
+    case 'biz': { const ts = kids('tool.').filter(x => !x.output?.code), v = gat && kid(gat, 'identity.verify'); if (!ts.length && !v) return not(skipWhy || '这一轮没有查询业务数据');
+      const svc = [...new Set([...(v ? ['order'] : []), ...ts.map(x => x.name.split('.')[1])])].map(x => (CHIP.find(y => y[0] === x) || [0, x])[1]);
+      return {hl: `查询了${svc.join('、')}服务`, kpis: [kp('到达的查询', (ts.length + (v ? 1 : 0)) + ' 次'), kp('涉及服务', svc.join('、'), 'hi')],
+        body: [['查询明细', (v ? rowl('身份核验', '读取订单 ' + esc(v.output.order_id) + ' 的收货手机号比对', '✓', 'ok') : '') + ts.map(x => rowl(esc(TOOL[x.name.slice(5)] || x.name), esc(JSON.stringify(x.input)), '返回 ' + esc((x.output?.keys || []).slice(0, 3).join('、')), 'ok')).join('')]], detail: ''}; }
+    case 'rag': { const rs = kids('knowledge.retrieve'); if (!rs.length) return not(skipWhy || '这一轮是商品问题，用商品详情回答，不检索政策');
+      const refs = new Set(), dms = rs.reduce((x, r) => x + r.duration_ms, 0); let mx = 0;
+      rs.forEach(r => r.output.hits.forEach(h => { refs.add(h.chunk_id); mx = Math.max(mx, h.rerank_score ?? 0); }));
+      const per = rs.map(r => `<h5 class="sub5">${esc(cnIntent(r.input.intent))}<small>查询「${esc(r.input.query)}」</small></h5>` + r.output.hits.map(h => rowl(`<span class="ref">${esc(h.ref)}</span> ${esc(h.title)} · ${esc(h.section)}`, '', `重排 ${h.rerank_score ?? '-'}`, 'ok')).join('')).join('');
+      const f0 = rs[0].output;
+      return {hl: `${rs.length} 个意图各检索 1 次，共命中 ${refs.size} 条条款`, kpis: [kp('检索次数', rs.length), kp('命中条款', refs.size, 'hi'), kp('最高重排分', mx), kp('耗时', ms(dms))],
+        body: [['检索流程', `<div class="flow"><span>${D.meta.chunks} 条款</span><i>→</i><span>过滤 −${f0.filtered_out}</span><i>→</i><span>BM25 / 向量 / 意图先验</span><i>→</i><span>RRF 融合</span><i>→</i><span>千问 rerank</span><i>→</i><span class="win">Top ${f0.hits.length}</span></div>`], ['每个意图拿到的条款', per]],
+        detail: `<div style="display:grid;gap:10px">${rs.map(ragBlock).join('')}</div>`}; }
+    case 'kb': { const rs = kids('knowledge.retrieve'); if (!rs.length) return not(skipWhy || '这一轮没有检索政策');
+      const m = new Map(); rs.forEach(r => r.output.hits.forEach(h => m.set(h.chunk_id, h)));
+      const pols = new Set([...m.values()].map(h => h.ref));
+      return {hl: `命中 ${m.size} 条条款，来自 ${pols.size} 份政策`, kpis: [kp('命中条款', m.size, 'hi'), kp('涉及政策', pols.size), kp('条款库', `${D.meta.policies} 份 · ${D.meta.chunks} 条`)],
+        body: [['命中的条款', [...m.values()].map(h => rowl(`<span class="ref">${esc(h.ref)}</span> ${esc(h.title)} · ${esc(h.section)}`, `生效 ${esc(h.effective_from)} 至 ${esc(h.effective_to || '今')}`, '', '')).join('')]], detail: kbBlock(rs), detailName: '查看条款原文'}; }
+    case 'facts': { const fc = gat && kid(gat, 'facts.compute'); if (!fc) return not(skipWhy);
+      const fo = fc.output || {}; let cp = 0, po = 0, to = 0; const rows = [];
+      for (const [intent, d] of Object.entries(fo)) if (d) for (const [v, src] of Object.entries(d.sources)) {
+        if (src.startsWith('tool:') && !KEEP_TOOL.has(v)) continue;
+        const kind = src.split(':')[0], rest = src.split(':').slice(1).join(':');
+        if (kind === 'computed') { cp++; rows.push(rowl(`${esc(VAR[v] || v)} <b>${esc(d.vars[v])}</b>`, esc(FORMULA[rest] || rest), '代码计算', 'ok')); } else if (kind === 'policy') { po++; rows.push(rowl(`${esc(VAR[v] || v)} <b>${esc(d.vars[v])}</b>`, esc(rest), '来自政策', '')); } else to++;
+      }
+      if (!cp && !po && !to) return {hl: '没有能确定计算的事实，交给长尾生成', kpis: [kp('事实', 0)], detail: factsBlock(fc)};
+      return {hl: `整理出 ${cp + po + to} 项事实，其中 ${cp} 项由代码计算`, kpis: [kp('事实', cp + po + to), kp('代码计算', cp, 'hi'), kp('来自政策', po), kp('来自工具', to)],
+        body: [['计算出的事实和政策参数', rows.sort((x, y) => y.includes('代码计算') - x.includes('代码计算')).join('')]], detail: factsBlock(fc)}; }
+    case 'decide': { const d = one('decide'), o = d ? d.span.output : sc.span.output;
+      return {hl: `${o.segments.length} 段回复 → 整轮动作「${ACT[o.action]}」`, cls: hit ? 'bad' : '', why: d ? '' : skipWhy + '，决策直接来自规则筛查', kpis: [kp('分段', o.segments.length), kp('整轮动作', ACT[o.action], 'hi'), kp('对话状态', o.dialog_state)],
+        body: [['每段怎么回、整轮取最重的动作', segsBlock(o)]], detail: ''}; }
+    case 'gen': { const d = one('draft'), gen = d.kids.filter(x => x.name === 'llm.generate'), tp = d.span.output?.templates || [], rw = all('rewrite');
+      const gms = gen.reduce((x, s) => x + s.duration_ms, 0) + rw.reduce((x, s) => x + s.span.duration_ms, 0);
+      return {hl: [tp.length ? `${tp.length} 段模板` : '', gen.length ? `${gen.length} 段千问生成` : '', rw.length ? '重写 1 次' : ''].filter(Boolean).join(' + ') || '固定话术', kpis: [kp('模板段', tp.length), kp('生成段', gen.length, gen.length ? 'hi' : ''), kp('生成耗时', ms(gms)), kp('重写', rw.length ? '1 次' : '无', rw.length ? 'bad' : '')],
+        body: [['最终回复（高亮为注入的事实和引用）', `<div class="txt">${hi(c.reply)}</div>`]], detail: sec(C.draft(d, t)) + rw.map(r => sec(C.rewrite(r, t))).join('')}; }
+    case 'tpl': { const d = one('draft'), ts = d.span.output?.templates || []; if (!ts.length) return not('这一轮全部由千问生成');
+      return {hl: `使用 ${ts.length} 个模板：${ts.join('、')}`, kpis: [kp('模板数', ts.length, 'hi'), kp('模板版本', d.span.output.template_version)], body: [['模板渲染结果', modBody('tpl', t)]]}; }
+    case 'guard': { const gs = all('guard'), g2s = gs.map(g => kid(g, 'guard.g2')).filter(Boolean), last = g2s[g2s.length - 1]?.output, rw = gs.length > 1;
+      const runs = gs.map((g, i) => { const r = kid(g, 'guard.g2')?.output, ok = !r || r.status === 'pass'; return rowl(`第 ${i + 1} 次：${r ? `G2 可信度 ${r.score}` : '整条回复检查'}`, r && !ok ? '没有依据：' + esc((r.unsupported || []).join('；')) : '', ok ? '✓ 通过' : '✕ 不通过 → 重写', ok ? 'ok' : 'no'); }).join('');
+      const gms = gs.reduce((x, g) => x + g.span.duration_ms, 0);
+      return {hl: rw ? '第 1 次 G2 不通过 → 重写后第 2 次通过' : last ? `G2 评审通过，可信度 ${last.score}` : '没有模型生成的段落，整条回复检查通过', cls: rw ? 'bad' : '',
+        kpis: [kp('G1 规则', '通过', 'hi'), kp('G2 可信度', last ? last.score : '未调用'), kp('重写', rw ? '1 次' : '无', rw ? 'bad' : ''), kp('耗时', ms(gms))], body: [['每次检查', runs]], detail: gs.map((g, i) => sec(C.guard(g, t, i + 1))).join('')}; }
+    case 'llm': { const rows = llmRows(t); if (!rows.length) return not('这一轮全部由规则、模板和代码完成');
+      const sum = rows.reduce((x, r) => x + r[2], 0);
+      return {hl: `调用千问 ${rows.length} 次，合计 ${ms(sum)}`, kpis: [kp('调用次数', rows.length, 'hi'), kp('合计耗时', ms(sum)), kp('占整轮', pct(sum, a.latency_ms))],
+        body: [['每次调用（条长 = 占整轮耗时）', `<div class="wf">${rows.map(([p, m, d]) => `<div class="wr"><span class="l" style="color:#fff">${esc(p)}<br><small style="color:var(--mute);font:12px var(--mono)">${esc(m)}</small></span><span class="tr"><i class="llm" style="left:0;width:${Math.max(d / a.latency_ms * 100, .5)}%"></i></span><span class="v">${ms(d)}</span></div>`).join('')}</div>`]]}; }
+  }
+  return {hl: ''};
+}
+function sec(h) { return `<section class="st" style="padding:0;animation:none">${h}</section>`; }
+function modRender(k, t) {
+  const s = sumOf(k, t);
+  let h = `<div class="hl ${s.cls || ''}">${esc(s.hl)}</div>`;
+  if (s.why) h += `<p class="none">${esc(s.why)}。</p>`;
+  if (s.kpis) h += `<div class="kpis">${s.kpis.map(([l, v, c]) => `<div class="${c || ''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+  if (s.io) h += `<div class="io"><div><h4 class="sec">输入</h4>${s.io[0]}</div><div><h4 class="sec">输出</h4>${s.io[1]}</div></div>`;
+  for (const [title, body] of s.body || []) h += `<section class="bx"><h4 class="sec">${esc(title)}</h4>${body}</section>`;
+  const det = s.detail !== undefined ? s.detail : (s.kpis ? modBody(k, t) : '');
+  if (det && k !== 'orch' && k !== 'llm' && k !== 'tpl') h += `<details class="more"><summary>${esc(s.detailName || '查看完整技术数据')}</summary><div class="mb2">${det}</div></details>`;
+  return h;
+}
+
+/* ---------------- 手机 */
+const chat = $('chat');
+function fmt(text) {
+  return text.split('\n').map(p => `<p>${esc(p).replace(/【(P-[A-Z]{3}-\d{3}@v\d+)】/g, (m, r) => `<button type="button" class="cite" data-ref="${r}" aria-label="查看政策 ${r}">${r.replace('@', ' ')}</button>`).replace(/(PO-086-\d{11})/g, '<span class="oid">$1</span>')}</p>`).join('');
+}
+const avatar = `<span class="av" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0116 0v2"/><path d="M4 14h3v5H4zM17 14h3v5h-3z"/></svg></span>`;
+function add(html, cls) {
+  const d = document.createElement('div'); d.className = cls; d.innerHTML = html; chat.append(d);
+  chat.scrollTop = chat.scrollHeight; return d;
+}
+function botReply(t) {
+  const c = t.chat, gens = (c.guard?.g1 || []).length;
+  const how = c.rule_id && !c.tools_called.length && !gens ? '规则直接回复' : gens ? `千问生成 + 模板 · 已过 G1/G2${c.guard?.rewrites ? ' · 重写 1 次' : ''}` : '确定性模板';
+  add(avatar + `<div class="bub">${fmt(c.reply)}</div>`, 'm b');
+  add(`<span class="tag">${esc(how)}</span>`, '');
+  if (c.action === 'verify') {
+    const w = add(`<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>订单核验</h4><label for="pin${S.played.length}" style="font-size:13px;color:var(--appmute)">收货手机号后四位</label><input class="pin" id="pin${S.played.length}" inputmode="numeric" maxlength="4" placeholder="····"><small class="hint">${esc(API.hint)}</small><div class="row"><button class="btn pri" type="button">提交核验</button></div>`, 'card');
+    const inp = w.querySelector('input'), b = w.querySelector('button');
+    b.addEventListener('click', () => { const v = (inp.value || '0100').replace(/\D/g, '') || '0100'; b.disabled = true; inp.disabled = true; send(v); });
+  }
+  if (c.action === 'confirm_card' && c.card) {
+    const k = c.card;
+    const w = add(`<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>${esc(k.title)}</h4><dl><dt>订单</dt><dd class="oid">${esc(k.order_id)}</dd>${k.deadline ? `<dt>截止日期</dt><dd>${esc(k.deadline)}</dd>` : ''}${k.return_fee ? `<dt>退货运费</dt><dd>${esc(k.return_fee)}</dd>` : ''}${k.total ? `<dt>金额</dt><dd>${esc(k.total)}</dd>` : ''}</dl><div class="row"><button class="btn" type="button" data-c="no">暂不需要</button><button class="btn pri" type="button" data-c="ok">确认提交</button></div>`, 'card');
+    w.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      w.querySelectorAll('button').forEach(x => x.disabled = true);
+      if (b.dataset.c !== 'ok') return add('已取消，本次不提交', 'sys');
+      if (!t.live) return add(`已记录您对订单 ${esc(k.order_id)} 的${k.type === 'return_request' ? '退货申请' : k.type === 'cancel_order' ? '取消申请' : '申请'}（演示环境，未真实执行）`, 'sys');
+      try {
+        const r = await fetch(`/v1/cards/${encodeURIComponent(k.card_id)}/confirm`, {method: 'POST', headers: hdrs(), body: JSON.stringify({session_id: c.session_id})});
+        const j = await r.json().catch(() => ({}));
+        add(esc(r.ok ? j.message : (typeof j.detail === 'string' ? j.detail : '提交失败，请稍后再试')), 'sys');
+      } catch (err) { add('提交失败：连接不上服务', 'sys'); }
+    });
+  }
+  if (c.action === 'handoff') add('已转接人工客服', 'sys');
+  ctxBar(c.trust_level, t.token);
+}
+function ctxBar(lv, token) {
+  const guest = token === null;
+  $('ctxLv').textContent = lv;
+  $('ctxText').textContent = (guest ? '游客' : '演示账号 U1001') + (lv === 'L3' ? ' · 已核验订单' : guest ? ' · 未登录' : ' · 已登录');
+}
+const hdrs = () => ({'Content-Type': 'application/json', ...(API.token ? {Authorization: 'Bearer ' + API.token} : {})});
+chat.addEventListener('click', e => { const b = e.target.closest('.cite'); if (b) openSheet(b.dataset.ref); });
+function openSheet(ref) {
+  const p = D.policies[ref];
+  if (!p) {
+    if (API.live) fetch('/v1/policies/' + encodeURIComponent(ref)).then(r => r.ok ? r.json() : null).then(j => { if (j) { D.policies[ref] = j; openSheet(ref); } }).catch(() => {});
+    return;
+  }
+  closeCat();
+  $('shTitle').textContent = `${ref} · ${p.title}`;
+  $('shSub').textContent = `生效 ${p.from} 至 ${p.to || '今'}`;
+  $('shBody').innerHTML = p.sections.map(s => `<h5>${esc(s.section)}</h5><pre>${esc(s.text)}</pre>`).join('');
+  $('sheet').classList.add('open'); $('shClose').focus({preventScroll: true});
+}
+$('shClose').addEventListener('click', () => $('sheet').classList.remove('open'));
+
+function catList() {
+  if (API.live) return API.cats.map(c => ({key: c.key, name: c.name, qs: c.questions.map(text => ({text}))}));
+  return CATS.map(([key, name, ks]) => ({key, name, qs: ks.map(k => ({text: byKey[k].user}))}));
+}
+const asked = text => S.played.some(k => byKey[k].user === text);
+function sugs() {
+  $('sugs').innerHTML = catList().map(c => `<button type="button" data-cat="${c.key}" aria-expanded="false" aria-controls="qsheet">${esc(c.name)}</button>`).join('');
+}
+function openCat(k) {
+  const c = catList().find(x => x.key === k); if (!c || S.busy) return;
+  const qs = $('qsheet');
+  if (qs.classList.contains('open') && qs.dataset.cat === k) return closeCat();
+  $('sheet').classList.remove('open');
+  qs.dataset.cat = k;
+  $('qTitle').textContent = c.name + ' · 您可能想问';
+  $('qList').innerHTML = c.qs.map((q, i) => `<button type="button" data-i="${i}"><span>${esc(q.text)}</span>${asked(q.text) ? '<small>问过</small>' : ''}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('') + `<p class="qtip">${API.live ? '建议问题按意图分类，由后端接口返回；也可以直接输入任何问题。' : '回放模式只录制了这些问题；连上后端后可以问任何问题。'}</p>`;
+  for (const b of $('sugs').querySelectorAll('button')) b.setAttribute('aria-expanded', b.dataset.cat === k);
+  qs.classList.add('open'); $('qList').querySelector('button')?.focus({preventScroll: true});
+}
+function closeCat() {
+  $('qsheet').classList.remove('open');
+  for (const b of $('sugs').querySelectorAll('button')) b.setAttribute('aria-expanded', 'false');
+}
+$('sugs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openCat(b.dataset.cat); });
+$('qList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = catList().find(x => x.key === $('qsheet').dataset.cat), q = c && c.qs[+b.dataset.i];
+  closeCat(); if (q) send(q.text);
+});
+$('qClose').addEventListener('click', closeCat);
+$('qsheet').addEventListener('keydown', e => { if (e.key === 'Escape') { closeCat(); $('msg').focus({preventScroll: true}); } });
+$('humBtn').addEventListener('click', () => send('我要人工客服'));
+
+function grams(s) { const t = s.replace(/[\s，。？！?!,.]/g, ''), g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; }
+function match(text) {
+  const exact = D.turns.find(t => t.user === text.trim());
+  if (exact) return [exact, true];
+  if (/^\D*\d{4}\D*$/.test(text.trim())) return [byKey.parka_verify, false];
+  const a = grams(text); let best = D.turns[0], sc = -1;
+  for (const t of D.turns) { const b = grams(t.user), i = [...a].filter(x => b.has(x)).length, s = i / (a.size + b.size - i || 1); if (s > sc) { sc = s; best = t; } }
+  return [best, false];
+}
+async function send(text) {
+  text = text.trim(); if (!text || S.busy) return;
+  closeCat(); S.busy = true; $('sendBtn').disabled = true; for (const b of $('sugs').querySelectorAll('button')) b.disabled = true; $('sheet').classList.remove('open');
+  if (API.live) { await sendLive(text); S.busy = false; $('sendBtn').disabled = false; sugs(); return; }
+  const [t, exact] = match(text);
+  sessDiv(t);
+  add(`<div class="bub">${esc(text)}</div>`, 'm u');
+  S.note = exact ? '' : `设计稿只录制了示例对话：已回放最接近的一条「${t.user}」。正式版会实时运行您输入的内容。`;
+  S.played.push(t.key); save();
+  const ty = add(avatar + `<div class="bub"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="tyl">正在理解您的问题</span></div>`, 'm b typing');
+  await run(S.played.length - 1, true, n => { const l = ty.querySelector('#tyl'); if (l) l.textContent = TYPING[n] || ''; });
+  ty.remove(); botReply(t);
+  S.busy = false; $('sendBtn').disabled = false; sugs();
+}
+async function sendLive(text) {
+  add(`<div class="bub">${esc(text)}</div>`, 'm u');
+  const key = 'live_' + (S.played.length + 1);
+  const t = {key, user: text, live: true, token: API.token, chat: null, audit: {spans: [], user_input: text}};
+  byKey[key] = t; S.note = ''; S.played.push(key);
+  const idx = S.played.length - 1;
+  const ty = add(avatar + `<div class="bub"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="tyl">正在理解您的问题</span></div>`, 'm b typing');
+  const label = n => { const l = ty.querySelector('#tyl'); if (l && TYPING[n]) l.textContent = TYPING[n]; };
+  const ctl = stream(t, () => { if (S.view === idx) head(t, idx); });
+  S.t0 = performance.now();
+  const tick = setInterval(tickWait, 100);
+  post(text, ctl);
+  await run(idx, true, label, ctl.steps(n => { label(n); waiting(n); }));
+  clearInterval(tick); S.t0 = 0; ty.remove();
+  if (t.chat) { botReply(t); return; }
+  add(avatar + `<div class="bub">${esc(ctl.err || '服务暂时不可用，请稍后再试')}</div>`, 'm b err');
+  S.played.pop(); delete byKey[key];
+  if (S.played.length) await run(S.played.length - 1, false); else { resetA(); paint(); chain(); intro(); }
+  $('say').innerHTML = `<span class="sn bad">出错</span><span>${esc(ctl.err || '服务暂时不可用')}</span>`;
+}
+async function post(text, ctl) {
+  try {
+    const r = await fetch('/v1/chat/stream', {method: 'POST', headers: hdrs(), body: JSON.stringify({message: text, session_id: API.sid})});
+    if (!r.ok || !r.body) {
+      const j = await r.json().catch(() => ({}));
+      return ctl.fail(typeof j.detail === 'string' ? j.detail : r.status === 422 ? '消息不符合要求（1 到 2000 字）' : `请求失败（HTTP ${r.status}）`);
+    }
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const {value, done} = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      for (let i; (i = buf.indexOf('\n\n')) >= 0;) {
+        const raw = buf.slice(0, i); buf = buf.slice(i + 2);
+        let ev = 'message', data = '';
+        for (const line of raw.split('\n')) { if (line.startsWith('event:')) ev = line.slice(6).trim(); else if (line.startsWith('data:')) data += line.slice(5).trim(); }
+        const d = data ? JSON.parse(data) : {};
+        if (ev === 'start') API.sid = d.session_id;
+        else if (ev === 'enter') ctl.enter(d.node);
+        else if (ev === 'node') ctl.node(d.spans || []);
+        else if (ev === 'done') ctl.done(d.chat, d.audit);
+        else if (ev === 'error') ctl.fail(d.message || '服务暂时不可用');
+      }
+    }
+    if (!ctl.finished) ctl.fail('连接中断，请重试');
+  } catch (e) {
+    ctl.fail('连接不上服务，请确认后端仍在运行');
+  }
+}
+$('composer').addEventListener('submit', e => { e.preventDefault(); const v = $('msg').value; $('msg').value = ''; send(v); });
+
+function sessDiv(t) {
+  if (API.live) return;
+  const sid = t.audit.session_id;
+  S.home = S.home || sid;
+  if (S.sess && sid !== S.sess) add(sid === S.home ? '回到原会话' : '下面这轮录制自另一会话', 'sys');
+  S.sess = sid;
+}
+function save() { if (API.live) return; try { window.claude?.hot?.snapshot?.(() => ({played: S.played, speed: S.speed})); } catch (e) {} }
+function start(data) {
+  add(`<div class="welcome"><p>您好，我是英国站购物助手，可以帮您查商品、订单物流、退货退款和平台政策。</p><div class="quick">${QUICK.map(([n, k, d]) => `<button type="button" data-k="${k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c2500c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('')}</div></div>`, '');
+  chat.querySelector('.quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CAT_OF_QUICK[b.dataset.k] ? openCat(CAT_OF_QUICK[b.dataset.k]) : send('我要人工客服'); });
+  modeLine();
+  if (API.live) { $('ptools').hidden = false; $('phoneCol').classList.add('live'); ctxBar('L2', API.token); intro(); say(null); sugs(); return; }
+  for (const t of D.turns) byKey[t.key] = t;
+  const played = (data && data.played && data.played.length) ? data.played : ['parka_ask', 'parka_verify'];
+  if (data?.speed) S.speed = data.speed;
+  for (const k of played) {
+    if (!byKey[k]) continue;
+    sessDiv(byKey[k]);
+    add(`<div class="bub">${esc(byKey[k].user)}</div>`, 'm u');
+    S.played.push(k); botReply(byKey[k]);
+  }
+  chat.querySelectorAll('.card button, .card input').forEach(x => x.disabled = true);
+  if (S.played.length) run(S.played.length - 1, false); else intro();
+  sugs(); save();
+}
+function modeLine() {
+  const m = API.meta;
+  $('modeLine').innerHTML = API.live
+    ? `<span class="mode">实时</span>每条消息都由后端真实运行（${m.llm_provider === 'mock' ? '没有配置 LLM_API_KEY，当前用 Mock 离线模型' : `千问 ${esc(m.models.main)} 生成 · ${esc(m.models.judge)} 评审`}），右侧随后端逐节点推送实时绘制`
+    : `<span class="mode rp">回放</span>没有连接后端：回放用真实千问录制的 8 轮运行（scripts/record_web_demo.py）。在项目里启动 <code>uvicorn app.gateway.api:app</code> 后打开 http://localhost:8000 即为实时模式`;
+}
+// 身份栏：切换演示账号 / 游客，或开始新会话（只在实时模式显示）
+$('ptools').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || S.busy) return;
+  if (b.dataset.u !== undefined) {
+    const tok = b.dataset.u || null; if (tok === API.token) return;
+    API.token = tok;
+    for (const x of $('ptools').querySelectorAll('[data-u]')) x.setAttribute('aria-pressed', x === b);
+  }
+  API.sid = null; ctxBar(API.token ? 'L2' : 'L1', API.token);
+  add(`新会话 · ${API.token ? '演示账号 U1001（已登录）' : '游客（未登录）'}`, 'sys');
+});
+// 后端提供页面时，/v1/ui/bootstrap 能拿到意图分类和建议问题，就进入实时模式
+async function probe() {
+  try {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 3000);
+    const r = await fetch('/v1/ui/bootstrap', {signal: ac.signal, headers: {Accept: 'application/json'}});
+    clearTimeout(tm);
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
+    const b = await r.json();
+    if (!b || !b.meta || !Array.isArray(b.categories)) return;
+    API.live = true; API.meta = b.meta; API.cats = b.categories; API.hint = b.verify_hint || API.hint;
+    D = {meta: b.meta, intents: b.intents || {}, policies: {}, turns: []};
+  } catch (e) {}
+}
+const go = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+if (window.claude?.hot || !/^https?:$/.test(location.protocol)) go(); else probe().then(go);
+}
+</script>
+</body>
+</html>

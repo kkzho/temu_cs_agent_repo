@@ -23,9 +23,11 @@ def spans(client, trace_id):
     return client.get(f"/v1/audit/{trace_id}").json()
 
 
-def test_root_redirects_to_docs(client):
+def test_root_serves_web_page(client):
+    # CP6 起根路径是演示网页（CP4 时是跳转到 /docs），接口文档仍在 /docs
     r = client.get("/", follow_redirects=False)
-    assert r.status_code in (302, 307) and r.headers["location"] == "/docs"
+    assert r.status_code == 200 and "客服智能体" in r.text
+    assert client.get("/docs").status_code == 200
 
 
 def test_verify_then_answer_with_order_date_policy(client):

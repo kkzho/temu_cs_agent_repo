@@ -42,7 +42,7 @@
 | `aftersale.price_adjust` | 降价补差价 | order_id | L3 | `order.get_detail`、`product.get_detail` | P-PRC |
 | `aftersale.late_compensation` | 延迟到货补偿 | order_id | L3 | `order.get_detail`、`aftersale.list` | P-SHP |
 | `aftersale.not_received` | 显示签收但没收到 | order_id | L3 | `order.get_detail`、`logistics.track` | P-SHP、P-SVC |
-| `policy.*` | 政策解释（return、cancel_14d、non_returnable、refund、shipping、late_delivery、price_adjust、vat_invoice、customs、privacy、quality） | — | L1 | — | 对应政策 |
+| `policy.*` | 政策解释（return、cancel_14d、non_returnable、refund、shipping、late_delivery、not_received、price_adjust、vat_invoice、customs、privacy、quality） | — | L1 | — | 对应政策 |
 | `service.human` | 要求人工 | — | L1 | — | P-SVC |
 | `service.complaint` | 投诉、情绪激动 | — | L1 | — | P-SVC |
 | `chitchat` | 寒暄 | — | L1 | — | — |

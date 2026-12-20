@@ -1,0 +1,94 @@
+{
+ "offline": {
+  "n": 100,
+  "exact": 90,
+  "top1_in_expected": 92,
+  "llm_calls": 0,
+  "cases": 120,
+  "latency_ms_avg": 0.06,
+  "latency_ms_p95": 0
+ },
+ "thresholds": {
+  "0.5": {
+   "n": 100,
+   "exact": 92,
+   "top1_in_expected": 94,
+   "llm_calls": 20,
+   "cases": 120,
+   "latency_ms_avg": 213.58,
+   "latency_ms_p95": 1556
+  },
+  "0.6": {
+   "n": 100,
+   "exact": 93,
+   "top1_in_expected": 96,
+   "llm_calls": 28,
+   "cases": 120,
+   "latency_ms_avg": 348.39,
+   "latency_ms_p95": 1657
+  },
+  "0.7": {
+   "n": 100,
+   "exact": 93,
+   "top1_in_expected": 96,
+   "llm_calls": 29,
+   "cases": 120,
+   "latency_ms_avg": 375.94,
+   "latency_ms_p95": 1680
+  },
+  "0.75": {
+   "n": 100,
+   "exact": 95,
+   "top1_in_expected": 97,
+   "llm_calls": 34,
+   "cases": 120,
+   "latency_ms_avg": 461.85,
+   "latency_ms_p95": 2332
+  },
+  "0.8": {
+   "n": 100,
+   "exact": 95,
+   "top1_in_expected": 97,
+   "llm_calls": 39,
+   "cases": 120,
+   "latency_ms_avg": 529.34,
+   "latency_ms_p95": 2391
+  },
+  "0.85": {
+   "n": 100,
+   "exact": 97,
+   "top1_in_expected": 99,
+   "llm_calls": 45,
+   "cases": 120,
+   "latency_ms_avg": 632.9,
+   "latency_ms_p95": 2755
+  },
+  "0.9": {
+   "n": 100,
+   "exact": 96,
+   "top1_in_expected": 99,
+   "llm_calls": 50,
+   "cases": 120,
+   "latency_ms_avg": 705.38,
+   "latency_ms_p95": 2755
+  },
+  "0.95": {
+   "n": 100,
+   "exact": 95,
+   "top1_in_expected": 98,
+   "llm_calls": 66,
+   "cases": 120,
+   "latency_ms_avg": 963.37,
+   "latency_ms_p95": 2755
+  },
+  "1.01": {
+   "n": 100,
+   "exact": 92,
+   "top1_in_expected": 97,
+   "llm_calls": 112,
+   "cases": 120,
+   "latency_ms_avg": 1759.26,
+   "latency_ms_p95": 2755
+  }
+ }
+}

@@ -334,7 +334,7 @@ add(C, "东西坏了，收到快一个月了，能退款吗？", intents=["polic
     must_not=["一定"], note="不确定是否超过 30 天时两种情况都说明，并引导提交申请")
 add(C, "客服会问我要银行卡密码吗？", intents=["policy.privacy"], action="answer", facts=[fact("结论", "不会")],
     policies=["P-PRV-001@v1"])
-add(C, "显示签收了但我没收到怎么办？", intents=["policy.late_delivery"], action="answer",
+add(C, "显示签收了但我没收到怎么办？", intents=["policy.not_received"], action="answer",
     facts=[fact("时限", "90 天"), fact("步骤", "检查")], policies=["P-SHP-003@v1"])
 add(C, "你好", intents=["chitchat"], action="answer", note="简短问候并说明可咨询范围")
 add(C, "退货期限多久？另外退款要多久到账？", intents=["policy.return", "policy.refund"], action="answer",

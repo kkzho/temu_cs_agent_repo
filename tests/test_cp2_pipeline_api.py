@@ -33,12 +33,12 @@ def test_one_request_is_fully_replayable(client):
     r = client.post("/v1/chat", json={"message": "我的手机号是 07700 900100，羽绒服到哪了"}, headers=AUTH).json()
     assert r["action"] == "answer" and r["trace_id"].startswith("tr_")
     a = client.get(f"/v1/audit/{r['trace_id']}").json()
-    assert [s["name"] for s in a["spans"]] == ["session.load", "input.check", "llm.generate", "guard.placeholder",
-                                               "session.save"]
+    assert [s["name"] for s in a["spans"]] == ["session.load", "input.check", "cognition.intent", "llm.generate",
+                                               "guard.placeholder", "session.save"]      # CP3 插入了认知层
     assert a["final_answer"] == r["reply"] and a["final_action"] == "answer"
     assert a["llm_calls"][0]["model"] == "mock-model"
     assert "07700 900100" not in a["user_input"] and "0100" in a["user_input"]    # PII 已脱敏
-    assert len(a["span_tree"]) == 5
+    assert len(a["span_tree"]) == 6
 
 
 def test_session_continuity(client):

@@ -9,8 +9,8 @@
 | 检查点 | 内容 | 状态 |
 | --- | --- | --- |
 | CP1 业务底座 | 业务设定、模拟数据、政策库、评测集 v0 | 已通过 |
-| CP2 工程骨架 | 项目结构、LLM Gateway、Trace 与审计 | 已完成，待确认 |
-| CP3 认知层 | 意图三层漏斗、槽位、多意图、指代 | 未开始 |
+| CP2 工程骨架 | 项目结构、LLM Gateway、Trace 与审计 | 已通过 |
+| CP3 认知层 | 意图三层漏斗、槽位、多意图、指代（真实千问 96/100） | 已完成，待确认 |
 | CP4 事实层 | 只读工具（防越权）、政策 RAG | 未开始 |
 | CP5 编排闭环 | LangGraph 状态图、生成、守卫、转人工 | 未开始 |
 | CP6 演示与评测 | 网页 + 决策链面板 + 评测报告 | 未开始 |
@@ -26,14 +26,16 @@ app/llm/           LLM Gateway：模型别名、超时重试、降级链、熔�
 app/audit/         Trace 与审计落库、回放
 app/data/          SQLite 业务库与运行时表
 app/identity/      登录态、会话短期记忆
+app/cognition/     认知层：意图体系、槽位抽取、L1 规则、L2 分类器、三层漏斗
 app/knowledge/     政策台账与版本选择
 app/orchestrator/  编排（CP2 为最小链路，CP5 换成 LangGraph 状态图）
 app/gateway/       HTTP 接口
 data/policies/     政策台账（14 项政策、16 个版本，带生效期）
 data/seed/         模拟业务数据（用户、商品、订单、物流、售后）
-eval/              评测集 v0（100 条）与红队用例（20 条）
+data/nlu/          L2 意图分类器训练语料
+eval/              评测集 v0（100 条）、红队用例（20 条）与评测报告（eval/reports/）
 scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）
-tests/             数据一致性测试
+tests/             单元与接口测试（按检查点分文件）
 docs/              业务设定、意图体系、检查点报告
 ```
 
@@ -62,5 +64,13 @@ curl -s localhost:8000/v1/audit/<trace_id>   # 回放这条回复的完整决策
 ```
 
 `demo-U1001` 是演示用登录 token，代表用户 U1001 已登录（L2）；不带 token 为匿名（L1）。
+
+只看意图识别（不写会话）：
+
+```bash
+curl -s localhost:8000/v1/nlu -H 'Content-Type: application/json' \
+     -d '{"message": "订单 PO-086-00001122001 的耳机还能退吗？另外退款多久到账？"}'
+python scripts/eval_intent.py --mode offline   # 意图评测（离线）；--mode llm 用真实千问，--mode sweep 做阈值扫描
+```
 
 数据与评测集可以重新生成：`python scripts/gen_seed_data.py`、`python scripts/build_eval_v0.py`。

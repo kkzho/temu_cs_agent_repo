@@ -3,4 +3,5 @@ uvicorn[standard]>=0.30
 httpx>=0.27
 pydantic>=2.7
 PyYAML>=6
+numpy>=2.0               # 政策检索的向量相似度（CP4 起使用，之前漏写）
 langgraph>=1.0

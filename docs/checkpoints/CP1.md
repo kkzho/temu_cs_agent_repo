@@ -18,7 +18,7 @@
 ## 2 你怎么验证
 
 ```bash
-git checkout cp1
+git checkout checkpoint/cp1
 pip install -r requirements-dev.txt
 python -m pytest -q          # 预期：29 passed
 ```

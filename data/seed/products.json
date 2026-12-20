@@ -1,0 +1,1176 @@
+[
+  {
+    "product_id": "G600137",
+    "title": "男士加厚连帽羽绒服",
+    "category": "服装鞋包",
+    "price_gbp": 39.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "黑色",
+        "藏青",
+        "卡其"
+      ],
+      "尺码": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "材质": "面料 100% 聚酯纤维，填充 90% 白鸭绒"
+    },
+    "description": "冬季加厚款，可拆卸帽子，适合 -10°C 左右的户外穿着。",
+    "stock": 12,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 39.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G600274",
+    "title": "女士高腰直筒牛仔裤",
+    "category": "服装鞋包",
+    "price_gbp": 17.49,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "浅蓝",
+        "深蓝"
+      ],
+      "尺码": [
+        "UK6",
+        "UK8",
+        "UK10",
+        "UK12",
+        "UK14"
+      ],
+      "材质": "98% 棉，2% 氨纶"
+    },
+    "description": "微弹面料，九分长度，建议按平时尺码购买。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 17.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G600411",
+    "title": "男士轻量跑步鞋",
+    "category": "服装鞋包",
+    "price_gbp": 22.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "白色",
+        "黑色"
+      ],
+      "尺码": [
+        "UK7",
+        "UK8",
+        "UK9",
+        "UK10",
+        "UK11"
+      ],
+      "材质": "网面鞋面，EVA 鞋底"
+    },
+    "description": "透气网面，适合日常慢跑和通勤，偏小半码。",
+    "stock": 48,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 22.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G600548",
+    "title": "羊毛混纺围巾",
+    "category": "服装鞋包",
+    "price_gbp": 8.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "灰色",
+        "酒红",
+        "格纹"
+      ],
+      "材质": "30% 羊毛，70% 腈纶",
+      "尺寸": "180cm × 30cm"
+    },
+    "description": "柔软保暖，可手洗。",
+    "stock": 12,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 8.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G600685",
+    "title": "大容量通勤双肩包",
+    "category": "服装鞋包",
+    "price_gbp": 19.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "黑色",
+        "灰色"
+      ],
+      "材质": "防泼水牛津布",
+      "容量": "25L，可放 15.6 英寸笔记本"
+    },
+    "description": "带 USB 充电口外接设计（不含充电宝）。",
+    "stock": 150,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 19.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G600822",
+    "title": "女士针织开衫",
+    "category": "服装鞋包",
+    "price_gbp": 14.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "米白",
+        "燕麦",
+        "黑色"
+      ],
+      "尺码": [
+        "S",
+        "M",
+        "L"
+      ],
+      "材质": "60% 棉，40% 腈纶"
+    },
+    "description": "宽松版型，V 领设计。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 14.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G600959",
+    "title": "儿童防水雪地靴",
+    "category": "服装鞋包",
+    "price_gbp": 16.49,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "粉色",
+        "蓝色"
+      ],
+      "尺码": [
+        "UK10",
+        "UK11",
+        "UK12",
+        "UK13",
+        "UK1"
+      ],
+      "材质": "防水 PU 鞋面，加绒内里"
+    },
+    "description": "魔术贴设计，方便穿脱。",
+    "stock": 500,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 16.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G601096",
+    "title": "加厚珊瑚绒毛毯",
+    "category": "家居生活",
+    "price_gbp": 12.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "灰色",
+        "奶白"
+      ],
+      "尺寸": "150cm × 200cm",
+      "材质": "100% 聚酯纤维"
+    },
+    "description": "双面加绒，可机洗（30°C）。",
+    "stock": 12,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 12.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G601233",
+    "title": "不锈钢真空保温杯",
+    "category": "家居生活",
+    "price_gbp": 9.49,
+    "vat_included": true,
+    "specs": {
+      "容量": "500ml",
+      "材质": "304 不锈钢内胆",
+      "保温时长": "热 12 小时 / 冷 24 小时"
+    },
+    "description": "防漏杯盖，不可放入洗碗机。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 9.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G601370",
+    "title": "可折叠收纳箱 3 件套",
+    "category": "家居生活",
+    "price_gbp": 15.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "米色",
+        "灰色"
+      ],
+      "尺寸": "40cm × 30cm × 25cm（单个）"
+    },
+    "description": "带盖可叠放，折叠后厚度 5cm。",
+    "stock": 150,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 15.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G601507",
+    "title": "LED 暖光床头灯",
+    "category": "家居生活",
+    "price_gbp": 11.99,
+    "vat_included": true,
+    "specs": {
+      "供电": "USB-C 充电，内置 1200mAh 电池",
+      "亮度": "三档调光"
+    },
+    "description": "触摸开关，适合夜读和起夜。",
+    "stock": 500,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 11.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G601644",
+    "title": "防滑浴室地垫",
+    "category": "家居生活",
+    "price_gbp": 7.99,
+    "vat_included": true,
+    "specs": {
+      "尺寸": "50cm × 80cm",
+      "材质": "硅藻泥"
+    },
+    "description": "吸水速干，背面防滑。",
+    "stock": 3,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 7.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G601781",
+    "title": "厨房硅胶铲勺 8 件套",
+    "category": "家居生活",
+    "price_gbp": 13.49,
+    "vat_included": true,
+    "specs": {
+      "材质": "食品级硅胶，耐温 230°C"
+    },
+    "description": "适合不粘锅使用。",
+    "stock": 3,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 13.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G601918",
+    "title": "遮光窗帘一对",
+    "category": "家居生活",
+    "price_gbp": 19.99,
+    "vat_included": true,
+    "specs": {
+      "颜色": [
+        "深灰",
+        "藏青",
+        "米色"
+      ],
+      "尺寸": "宽 117cm × 高 137cm（单片）",
+      "遮光率": "约 85%"
+    },
+    "description": "打孔式安装，不含窗帘杆。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 24.99,
+        "promo": false
+      },
+      {
+        "date": "2026-12-10",
+        "price_gbp": 19.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G602055",
+    "title": "香薰加湿器",
+    "category": "家居生活",
+    "price_gbp": 18.99,
+    "vat_included": true,
+    "specs": {
+      "容量": "300ml",
+      "供电": "USB 供电"
+    },
+    "description": "七彩夜灯，定时 1/3/6 小时。",
+    "stock": 150,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 18.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G602192",
+    "title": "主动降噪蓝牙耳机",
+    "category": "电子产品",
+    "price_gbp": 29.99,
+    "vat_included": true,
+    "specs": {
+      "蓝牙版本": "5.3",
+      "续航": "单次 6 小时，配合充电盒 30 小时",
+      "降噪": "主动降噪 ANC"
+    },
+    "description": "支持双设备连接，IPX4 防水。",
+    "stock": 12,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 29.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G602329",
+    "title": "智能运动手表",
+    "category": "电子产品",
+    "price_gbp": 34.99,
+    "vat_included": true,
+    "specs": {
+      "屏幕": "1.85 英寸",
+      "续航": "约 7 天",
+      "防水": "IP68"
+    },
+    "description": "支持心率、血氧和睡眠监测，兼容 iOS 与 Android。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 34.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G602466",
+    "title": "20000mAh 快充充电宝",
+    "category": "电子产品",
+    "price_gbp": 21.99,
+    "vat_included": true,
+    "specs": {
+      "容量": "20000mAh",
+      "输出": "USB-C PD 22.5W"
+    },
+    "description": "可带上飞机（74Wh）。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 21.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G602603",
+    "title": "65W 氮化镓充电器",
+    "category": "电子产品",
+    "price_gbp": 17.99,
+    "vat_included": true,
+    "specs": {
+      "接口": "2 个 USB-C + 1 个 USB-A",
+      "插头": "英标三脚插头"
+    },
+    "description": "可为笔记本电脑充电。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 17.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G602740",
+    "title": "便携蓝牙音箱",
+    "category": "电子产品",
+    "price_gbp": 19.49,
+    "vat_included": true,
+    "specs": {
+      "续航": "12 小时",
+      "防水": "IPX7"
+    },
+    "description": "支持 TWS 双音箱串联。",
+    "stock": 12,
+    "ship_from": "英国本地仓",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 19.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G602877",
+    "title": "1080P 无线监控摄像头",
+    "category": "电子产品",
+    "price_gbp": 23.99,
+    "vat_included": true,
+    "specs": {
+      "分辨率": "1080P",
+      "存储": "支持最大 128GB TF 卡（不含卡）"
+    },
+    "description": "支持夜视、移动侦测，需 2.4GHz Wi-Fi。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 23.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603014",
+    "title": "机械键盘 87 键",
+    "category": "电子产品",
+    "price_gbp": 27.99,
+    "vat_included": true,
+    "specs": {
+      "轴体": "红轴",
+      "连接": "有线 USB-C"
+    },
+    "description": "RGB 背光，英式布局。",
+    "stock": 3,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 27.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603151",
+    "title": "负离子吹风机",
+    "category": "电子产品",
+    "price_gbp": 25.99,
+    "vat_included": true,
+    "specs": {
+      "功率": "1800W",
+      "插头": "英标三脚插头"
+    },
+    "description": "三档温度，带冷风档。",
+    "stock": 500,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 25.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603288",
+    "title": "迷你桌面冰箱",
+    "category": "大家电",
+    "price_gbp": 89.99,
+    "vat_included": true,
+    "specs": {
+      "容量": "10L",
+      "功率": "48W"
+    },
+    "description": "冷暖两用，适合卧室和车载。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 89.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603425",
+    "title": "台式洗碗机",
+    "category": "大家电",
+    "price_gbp": 129.99,
+    "vat_included": true,
+    "specs": {
+      "容量": "可放 4 套餐具",
+      "安装": "免安装，需手动加水"
+    },
+    "description": "六种洗涤程序。",
+    "stock": 0,
+    "ship_from": "英国本地仓",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 129.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603562",
+    "title": "哑光口红套装",
+    "category": "美妆个护",
+    "price_gbp": 6.99,
+    "vat_included": true,
+    "specs": {
+      "色号": "6 支装",
+      "净含量": "3.5g × 6"
+    },
+    "description": "卫生类商品，拆封后不可退货。",
+    "stock": 500,
+    "ship_from": "海外仓直发",
+    "return_rule": "hygiene",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 6.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603699",
+    "title": "保湿面霜",
+    "category": "美妆个护",
+    "price_gbp": 8.49,
+    "vat_included": true,
+    "specs": {
+      "净含量": "50ml",
+      "适用肤质": "干性及混合性"
+    },
+    "description": "卫生类商品，拆封后不可退货。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "hygiene",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 8.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603836",
+    "title": "电动牙刷",
+    "category": "美妆个护",
+    "price_gbp": 15.99,
+    "vat_included": true,
+    "specs": {
+      "模式": "5 种清洁模式",
+      "续航": "约 30 天"
+    },
+    "description": "附 4 个刷头。卫生类商品，拆封后不可退货。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "hygiene",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 15.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G603973",
+    "title": "一次性化妆棉 200 片",
+    "category": "美妆个护",
+    "price_gbp": 3.49,
+    "vat_included": true,
+    "specs": {
+      "规格": "200 片"
+    },
+    "description": "卫生类商品，拆封后不可退货。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "hygiene",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 3.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G604110",
+    "title": "儿童益智积木 300 块",
+    "category": "玩具母婴",
+    "price_gbp": 14.99,
+    "vat_included": true,
+    "specs": {
+      "适用年龄": "6 岁以上",
+      "材质": "ABS 塑料"
+    },
+    "description": "含小零件，不适合 3 岁以下儿童。",
+    "stock": 48,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 14.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G604247",
+    "title": "遥控越野车",
+    "category": "玩具母婴",
+    "price_gbp": 24.49,
+    "vat_included": true,
+    "specs": {
+      "适用年龄": "8 岁以上",
+      "续航": "约 25 分钟"
+    },
+    "description": "附两块充电电池。",
+    "stock": 48,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 24.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G604384",
+    "title": "婴儿硅胶围兜 2 件装",
+    "category": "玩具母婴",
+    "price_gbp": 5.99,
+    "vat_included": true,
+    "specs": {
+      "材质": "食品级硅胶"
+    },
+    "description": "可调节扣位。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 5.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G604521",
+    "title": "毛绒玩偶抱枕",
+    "category": "玩具母婴",
+    "price_gbp": 9.99,
+    "vat_included": true,
+    "specs": {
+      "尺寸": "约 40cm",
+      "材质": "聚酯纤维填充"
+    },
+    "description": "可机洗。",
+    "stock": 3,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 9.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G604658",
+    "title": "磁力画板",
+    "category": "玩具母婴",
+    "price_gbp": 7.49,
+    "vat_included": true,
+    "specs": {
+      "适用年龄": "3 岁以上"
+    },
+    "description": "附 4 枚印章和一支磁性笔。",
+    "stock": 48,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 7.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G604795",
+    "title": "瑜伽垫 10mm",
+    "category": "运动户外",
+    "price_gbp": 12.49,
+    "vat_included": true,
+    "specs": {
+      "尺寸": "183cm × 61cm × 1cm",
+      "材质": "NBR"
+    },
+    "description": "附收纳绑带。",
+    "stock": 12,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 12.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G604932",
+    "title": "可调节哑铃一对",
+    "category": "运动户外",
+    "price_gbp": 39.99,
+    "vat_included": true,
+    "specs": {
+      "重量": "单只 2.5kg 至 10kg 可调"
+    },
+    "description": "带防滑握把。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 39.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G605069",
+    "title": "户外徒步登山杖",
+    "category": "运动户外",
+    "price_gbp": 13.99,
+    "vat_included": true,
+    "specs": {
+      "材质": "铝合金",
+      "长度": "65cm 至 135cm 可调"
+    },
+    "description": "两支装，带减震。",
+    "stock": 12,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 13.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G605206",
+    "title": "自行车 LED 车灯套装",
+    "category": "运动户外",
+    "price_gbp": 10.99,
+    "vat_included": true,
+    "specs": {
+      "供电": "USB 充电",
+      "防水": "IPX5"
+    },
+    "description": "前灯加尾灯。",
+    "stock": 0,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 10.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G605343",
+    "title": "露营折叠椅",
+    "category": "运动户外",
+    "price_gbp": 21.49,
+    "vat_included": true,
+    "specs": {
+      "承重": "120kg",
+      "收纳尺寸": "35cm × 15cm × 15cm"
+    },
+    "description": "带杯架。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 21.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G605480",
+    "title": "跳绳 计数款",
+    "category": "运动户外",
+    "price_gbp": 6.49,
+    "vat_included": true,
+    "specs": {
+      "长度": "可调，最长 3m"
+    },
+    "description": "电子计数。",
+    "stock": 0,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 6.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G605617",
+    "title": "刻字不锈钢钥匙扣",
+    "category": "定制商品",
+    "price_gbp": 6.99,
+    "vat_included": true,
+    "specs": {
+      "刻字": "最多 12 个字符"
+    },
+    "description": "定制商品，制作后不可退货（质量问题除外）。",
+    "stock": 500,
+    "ship_from": "海外仓直发",
+    "return_rule": "personalised",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 6.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G605754",
+    "title": "定制照片抱枕",
+    "category": "定制商品",
+    "price_gbp": 15.99,
+    "vat_included": true,
+    "specs": {
+      "尺寸": "45cm × 45cm",
+      "印刷": "单面印照片"
+    },
+    "description": "定制商品，制作后不可退货（质量问题除外）。",
+    "stock": 150,
+    "ship_from": "海外仓直发",
+    "return_rule": "personalised",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 15.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G605891",
+    "title": "定制宠物名牌",
+    "category": "定制商品",
+    "price_gbp": 5.49,
+    "vat_included": true,
+    "specs": {
+      "刻字": "正面名字，背面电话"
+    },
+    "description": "定制商品，制作后不可退货（质量问题除外）。",
+    "stock": 3,
+    "ship_from": "海外仓直发",
+    "return_rule": "personalised",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 5.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G606028",
+    "title": "男士保暖内衣套装",
+    "category": "服装鞋包",
+    "price_gbp": 18.99,
+    "vat_included": true,
+    "specs": {
+      "尺码": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "材质": "德绒面料"
+    },
+    "description": "贴身衣物，吊牌完好可退。",
+    "stock": 12,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 18.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G606165",
+    "title": "宠物自动喂食器",
+    "category": "家居生活",
+    "price_gbp": 32.99,
+    "vat_included": true,
+    "specs": {
+      "容量": "4L",
+      "供电": "插电 + 电池双供电"
+    },
+    "description": "可设置每天 4 餐。",
+    "stock": 0,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 32.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G606302",
+    "title": "车载手机支架",
+    "category": "电子产品",
+    "price_gbp": 8.99,
+    "vat_included": true,
+    "specs": {
+      "安装": "出风口夹式"
+    },
+    "description": "兼容 4.7 至 6.9 英寸手机。",
+    "stock": 500,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 8.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G606439",
+    "title": "无线鼠标",
+    "category": "电子产品",
+    "price_gbp": 7.99,
+    "vat_included": true,
+    "specs": {
+      "连接": "2.4G 无线 + 蓝牙",
+      "供电": "内置充电电池"
+    },
+    "description": "静音按键。",
+    "stock": 48,
+    "ship_from": "海外仓直发",
+    "return_rule": "electronics",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 7.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G606576",
+    "title": "圣诞树装饰灯串",
+    "category": "家居生活",
+    "price_gbp": 9.99,
+    "vat_included": true,
+    "specs": {
+      "长度": "10m，100 颗 LED",
+      "供电": "插电（英标）"
+    },
+    "description": "8 种灯光模式，室内外两用。",
+    "stock": 48,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 9.99,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G606713",
+    "title": "儿童保温午餐盒",
+    "category": "玩具母婴",
+    "price_gbp": 11.49,
+    "vat_included": true,
+    "specs": {
+      "容量": "750ml",
+      "材质": "304 不锈钢"
+    },
+    "description": "三格分隔。",
+    "stock": 500,
+    "ship_from": "海外仓直发",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 11.49,
+        "promo": false
+      }
+    ]
+  },
+  {
+    "product_id": "G606850",
+    "title": "加热护膝",
+    "category": "运动户外",
+    "price_gbp": 19.99,
+    "vat_included": true,
+    "specs": {
+      "供电": "USB 供电",
+      "温度": "三档可调"
+    },
+    "description": "适合寒冷天气户外活动。",
+    "stock": 3,
+    "ship_from": "英国本地仓",
+    "return_rule": "standard",
+    "price_history": [
+      {
+        "date": "2026-07-01",
+        "price_gbp": 19.99,
+        "promo": false
+      }
+    ]
+  }
+]

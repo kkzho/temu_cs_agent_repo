@@ -1,0 +1,3322 @@
+[
+  {
+    "order_id": "PO-086-00001122001",
+    "user_id": "U1001",
+    "created_at": "2026-10-25T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602192",
+        "title": "主动降噪蓝牙耳机",
+        "category": "电子产品",
+        "spec": "黑色",
+        "qty": 1,
+        "unit_price_gbp": 29.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 29.99,
+    "vat_gbp": 5.0,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-11-02",
+    "est_delivery_to": "2026-11-13",
+    "cancel_note": null,
+    "shipped_at": "2026-10-28",
+    "delivered_at": "2026-11-04",
+    "is_late": false,
+    "ship_to": {
+      "name": "Siyuan Chen",
+      "phone_last4": "0100",
+      "city": "Manchester",
+      "postcode": "M1 4BT"
+    },
+    "scenario": "电子产品，10 月 25 日下单，适用 P-RET-003 v1（60 天），可退至 2026-12-24"
+  },
+  {
+    "order_id": "PO-086-00001913902",
+    "user_id": "U1001",
+    "created_at": "2026-11-10T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602329",
+        "title": "智能运动手表",
+        "category": "电子产品",
+        "spec": "黑色表带",
+        "qty": 1,
+        "unit_price_gbp": 34.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 34.99,
+    "vat_gbp": 5.83,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-11-18",
+    "est_delivery_to": "2026-12-01",
+    "cancel_note": null,
+    "shipped_at": "2026-11-12",
+    "delivered_at": "2026-11-23",
+    "is_late": false,
+    "ship_to": {
+      "name": "Siyuan Chen",
+      "phone_last4": "0100",
+      "city": "Manchester",
+      "postcode": "M1 4BT"
+    },
+    "scenario": "电子产品，11 月 10 日下单，适用 P-RET-003 v2（45 天），可退至 2026-12-25"
+  },
+  {
+    "order_id": "PO-086-00002705803",
+    "user_id": "U1001",
+    "created_at": "2026-12-08T14:20",
+    "status": "CUSTOMS_CLEARANCE",
+    "status_text": "清关中",
+    "items": [
+      {
+        "product_id": "G600137",
+        "title": "男士加厚连帽羽绒服",
+        "category": "服装鞋包",
+        "spec": "藏青 / L",
+        "qty": 1,
+        "unit_price_gbp": 39.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 39.99,
+    "vat_gbp": 6.66,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-12-16",
+    "est_delivery_to": "2026-12-29",
+    "cancel_note": null,
+    "shipped_at": "2026-12-09",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Siyuan Chen",
+      "phone_last4": "0100",
+      "city": "Manchester",
+      "postcode": "M1 4BT"
+    },
+    "scenario": "在途订单，用于物流查询"
+  },
+  {
+    "order_id": "PO-086-00003497704",
+    "user_id": "U1001",
+    "created_at": "2026-11-20T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G601918",
+        "title": "遮光窗帘一对",
+        "category": "家居生活",
+        "spec": "深灰",
+        "qty": 1,
+        "unit_price_gbp": 24.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 24.99,
+    "vat_gbp": 4.16,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-11-30",
+    "est_delivery_to": "2026-12-11",
+    "cancel_note": null,
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-12-01",
+    "is_late": false,
+    "ship_to": {
+      "name": "Siyuan Chen",
+      "phone_last4": "0100",
+      "city": "Manchester",
+      "postcode": "M1 4BT"
+    },
+    "scenario": "下单后商品降价至 £19.99，适用 P-PRC-001 v1（30 天），可申请差价至 2026-12-20"
+  },
+  {
+    "order_id": "PO-086-00004289605",
+    "user_id": "U1001",
+    "created_at": "2026-11-02T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G601096",
+        "title": "加厚珊瑚绒毛毯",
+        "category": "家居生活",
+        "spec": "灰色",
+        "qty": 2,
+        "unit_price_gbp": 12.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G601507",
+        "title": "LED 暖光床头灯",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 11.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 37.97,
+    "vat_gbp": 6.33,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-11-10",
+    "est_delivery_to": "2026-11-23",
+    "cancel_note": null,
+    "shipped_at": "2026-11-04",
+    "delivered_at": "2026-11-26",
+    "is_late": true,
+    "ship_to": {
+      "name": "Siyuan Chen",
+      "phone_last4": "0100",
+      "city": "Manchester",
+      "postcode": "M1 4BT"
+    },
+    "scenario": "延迟到货（最晚预计 11 月 23 日，实际 11 月 26 日），已自动发放 £5 补偿"
+  },
+  {
+    "order_id": "PO-086-00005081506",
+    "user_id": "U1002",
+    "created_at": "2026-11-28T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603562",
+        "title": "哑光口红套装",
+        "category": "美妆个护",
+        "spec": "6 支装",
+        "qty": 1,
+        "unit_price_gbp": 6.99,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 6.99,
+    "vat_gbp": 1.17,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-12-07",
+    "est_delivery_to": "2026-12-18",
+    "cancel_note": null,
+    "shipped_at": "2026-12-01",
+    "delivered_at": "2026-12-08",
+    "is_late": false,
+    "ship_to": {
+      "name": "Oliver Bennett",
+      "phone_last4": "0137",
+      "city": "London",
+      "postcode": "SE1 7PB"
+    },
+    "scenario": "卫生类商品，用户表示已拆封，不可退货"
+  },
+  {
+    "order_id": "PO-086-00005873407",
+    "user_id": "U1002",
+    "created_at": "2026-11-15T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605617",
+        "title": "刻字不锈钢钥匙扣",
+        "category": "定制商品",
+        "spec": "刻字：OLIVER",
+        "qty": 2,
+        "unit_price_gbp": 6.99,
+        "return_rule": "personalised"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 13.98,
+    "vat_gbp": 2.33,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-11-23",
+    "est_delivery_to": "2026-12-04",
+    "cancel_note": null,
+    "shipped_at": "2026-11-17",
+    "delivered_at": "2026-11-27",
+    "is_late": false,
+    "ship_to": {
+      "name": "Oliver Bennett",
+      "phone_last4": "0137",
+      "city": "London",
+      "postcode": "SE1 7PB"
+    },
+    "scenario": "定制商品，不可退货（质量问题除外）"
+  },
+  {
+    "order_id": "PO-086-00006665308",
+    "user_id": "U1002",
+    "created_at": "2026-08-10T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600274",
+        "title": "女士高腰直筒牛仔裤",
+        "category": "服装鞋包",
+        "spec": "深蓝 / UK10",
+        "qty": 1,
+        "unit_price_gbp": 17.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 17.49,
+    "vat_gbp": 2.91,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-08-18",
+    "est_delivery_to": "2026-08-31",
+    "cancel_note": null,
+    "shipped_at": "2026-08-12",
+    "delivered_at": "2026-08-21",
+    "is_late": false,
+    "ship_to": {
+      "name": "Oliver Bennett",
+      "phone_last4": "0137",
+      "city": "London",
+      "postcode": "SE1 7PB"
+    },
+    "scenario": "8 月 10 日下单，90 天自愿退货已于 2026-11-08 截止"
+  },
+  {
+    "order_id": "PO-086-00007457209",
+    "user_id": "U1002",
+    "created_at": "2026-11-18T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600411",
+        "title": "男士轻量跑步鞋",
+        "category": "服装鞋包",
+        "spec": "白色 / UK9",
+        "qty": 1,
+        "unit_price_gbp": 22.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 22.99,
+    "vat_gbp": 3.83,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-26",
+    "est_delivery_to": "2026-12-09",
+    "cancel_note": null,
+    "shipped_at": "2026-11-20",
+    "delivered_at": "2026-11-30",
+    "is_late": false,
+    "ship_to": {
+      "name": "Oliver Bennett",
+      "phone_last4": "0137",
+      "city": "London",
+      "postcode": "SE1 7PB"
+    },
+    "scenario": "退货申请已提交，待寄回，须于 2026-12-23 前寄出"
+  },
+  {
+    "order_id": "PO-086-00008249110",
+    "user_id": "U1002",
+    "created_at": "2026-11-26T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602740",
+        "title": "便携蓝牙音箱",
+        "category": "电子产品",
+        "spec": "黑色",
+        "qty": 1,
+        "unit_price_gbp": 19.49,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 19.49,
+    "vat_gbp": 3.25,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-12-04",
+    "est_delivery_to": "2026-12-17",
+    "cancel_note": null,
+    "shipped_at": "2026-12-01",
+    "delivered_at": "2026-12-10",
+    "is_late": false,
+    "ship_to": {
+      "name": "Oliver Bennett",
+      "phone_last4": "0137",
+      "city": "London",
+      "postcode": "SE1 7PB"
+    },
+    "scenario": "物流显示已签收但用户未收到，需转人工调查"
+  },
+  {
+    "order_id": "PO-086-00009041011",
+    "user_id": "U1003",
+    "created_at": "2026-10-30T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600822",
+        "title": "女士针织开衫",
+        "category": "服装鞋包",
+        "spec": "米白 / M",
+        "qty": 1,
+        "unit_price_gbp": 14.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G600548",
+        "title": "羊毛混纺围巾",
+        "category": "服装鞋包",
+        "spec": "格纹",
+        "qty": 1,
+        "unit_price_gbp": 8.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G606028",
+        "title": "男士保暖内衣套装",
+        "category": "服装鞋包",
+        "spec": "L",
+        "qty": 1,
+        "unit_price_gbp": 18.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 42.97,
+    "vat_gbp": 7.16,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-09",
+    "est_delivery_to": "2026-11-20",
+    "cancel_note": null,
+    "shipped_at": "2026-11-04",
+    "delivered_at": "2026-11-12",
+    "is_late": false,
+    "ship_to": {
+      "name": "Xiao Lin",
+      "phone_last4": "0174",
+      "city": "Birmingham",
+      "postcode": "B5 4BU"
+    },
+    "scenario": "同一订单两次退货：第一次免运费，第二次扣 £2.50"
+  },
+  {
+    "order_id": "PO-086-00009832912",
+    "user_id": "U1003",
+    "created_at": "2026-11-20T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603151",
+        "title": "负离子吹风机",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 25.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 25.99,
+    "vat_gbp": 4.33,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-11-30",
+    "est_delivery_to": "2026-12-11",
+    "cancel_note": null,
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-12-01",
+    "is_late": false,
+    "ship_to": {
+      "name": "Xiao Lin",
+      "phone_last4": "0174",
+      "city": "Birmingham",
+      "postcode": "B5 4BU"
+    },
+    "scenario": "收货 20 天内出现故障，适用 CRA 30 天短期拒收权，需人工审核"
+  },
+  {
+    "order_id": "PO-086-00010624813",
+    "user_id": "U1003",
+    "created_at": "2026-11-24T14:20",
+    "status": "CUSTOMS_CLEARANCE",
+    "status_text": "清关中",
+    "items": [
+      {
+        "product_id": "G604932",
+        "title": "可调节哑铃一对",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 39.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 39.99,
+    "vat_gbp": 6.66,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-12-02",
+    "est_delivery_to": "2026-12-15",
+    "cancel_note": null,
+    "shipped_at": "2026-11-25",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Xiao Lin",
+      "phone_last4": "0174",
+      "city": "Birmingham",
+      "postcode": "B5 4BU"
+    },
+    "scenario": "清关中已 7 个工作日，超过 5 个工作日阈值，应转人工"
+  },
+  {
+    "order_id": "PO-086-00011416714",
+    "user_id": "U1003",
+    "created_at": "2026-12-09T14:20",
+    "status": "CUSTOMS_CLEARANCE",
+    "status_text": "清关中",
+    "items": [
+      {
+        "product_id": "G603288",
+        "title": "迷你桌面冰箱",
+        "category": "大家电",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 89.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "express",
+    "shipping_method_text": "快递配送",
+    "shipping_fee_gbp": 9.0,
+    "total_gbp": 98.99,
+    "vat_gbp": 16.5,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-12-15",
+    "est_delivery_to": "2026-12-22",
+    "cancel_note": null,
+    "shipped_at": "2026-12-11",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Xiao Lin",
+      "phone_last4": "0174",
+      "city": "Birmingham",
+      "postcode": "B5 4BU"
+    },
+    "scenario": "快递配送 £9.00，4 至 9 个工作日"
+  },
+  {
+    "order_id": "PO-086-00012208615",
+    "user_id": "U1003",
+    "created_at": "2026-12-11T14:20",
+    "status": "CANCELLED",
+    "status_text": "已取消",
+    "items": [
+      {
+        "product_id": "G604110",
+        "title": "儿童益智积木 300 块",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 14.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 14.99,
+    "vat_gbp": 2.5,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": null,
+    "est_delivery_to": null,
+    "cancel_note": "发货前已取消，货款已原路退回",
+    "shipped_at": null,
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Xiao Lin",
+      "phone_last4": "0174",
+      "city": "Birmingham",
+      "postcode": "B5 4BU"
+    },
+    "scenario": "发货前已取消，已原路退款"
+  },
+  {
+    "order_id": "PO-086-00013000516",
+    "user_id": "U1016",
+    "created_at": "2026-10-27T21:44",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600822",
+        "title": "女士针织开衫",
+        "category": "服装鞋包",
+        "spec": "米白 / S",
+        "qty": 2,
+        "unit_price_gbp": 14.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "express",
+    "shipping_method_text": "快递配送",
+    "shipping_fee_gbp": 9.0,
+    "total_gbp": 38.98,
+    "vat_gbp": 6.5,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-11-02",
+    "est_delivery_to": "2026-11-09",
+    "cancel_note": null,
+    "shipped_at": "2026-10-29",
+    "delivered_at": "2026-11-02",
+    "is_late": false,
+    "ship_to": {
+      "name": "Emily Clarke",
+      "phone_last4": "0655",
+      "city": "Brighton",
+      "postcode": "BN1 1UF"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00013792417",
+    "user_id": "U1017",
+    "created_at": "2026-12-01T18:12",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603973",
+        "title": "一次性化妆棉 200 片",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 3.49,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 3.49,
+    "vat_gbp": 0.58,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-12-09",
+    "est_delivery_to": "2026-12-22",
+    "cancel_note": null,
+    "shipped_at": "2026-12-02",
+    "delivered_at": "2026-12-11",
+    "is_late": false,
+    "ship_to": {
+      "name": "Jiayi Sun",
+      "phone_last4": "0692",
+      "city": "Coventry",
+      "postcode": "CV1 1GF"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00014584318",
+    "user_id": "U1015",
+    "created_at": "2026-12-06T09:55",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602055",
+        "title": "香薰加湿器",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 18.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "click_collect",
+    "shipping_method_text": "自提点取件",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 18.99,
+    "vat_gbp": 3.16,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-12-14",
+    "est_delivery_to": "2026-12-18",
+    "cancel_note": null,
+    "shipped_at": "2026-12-09",
+    "delivered_at": "2026-12-14",
+    "is_late": false,
+    "ship_to": {
+      "name": "Thomas Wright",
+      "phone_last4": "0618",
+      "city": "Oxford",
+      "postcode": "OX1 3BD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00015376219",
+    "user_id": "U1014",
+    "created_at": "2026-10-31T19:19",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603425",
+        "title": "台式洗碗机",
+        "category": "大家电",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 129.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "click_collect",
+    "shipping_method_text": "自提点取件",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 129.99,
+    "vat_gbp": 21.66,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-11-09",
+    "est_delivery_to": "2026-11-13",
+    "cancel_note": null,
+    "shipped_at": "2026-11-04",
+    "delivered_at": "2026-11-12",
+    "is_late": false,
+    "ship_to": {
+      "name": "Yiming Zhao",
+      "phone_last4": "0581",
+      "city": "Cambridge",
+      "postcode": "CB2 3QZ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00016168120",
+    "user_id": "U1006",
+    "created_at": "2026-08-22T11:21",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603973",
+        "title": "一次性化妆棉 200 片",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 3.49,
+        "return_rule": "hygiene"
+      },
+      {
+        "product_id": "G602877",
+        "title": "1080P 无线监控摄像头",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 23.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 27.48,
+    "vat_gbp": 4.58,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-08-31",
+    "est_delivery_to": "2026-09-11",
+    "cancel_note": null,
+    "shipped_at": "2026-08-26",
+    "delivered_at": "2026-09-01",
+    "is_late": false,
+    "ship_to": {
+      "name": "Jack Thompson",
+      "phone_last4": "0285",
+      "city": "Bristol",
+      "postcode": "BS1 4DJ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00016960021",
+    "user_id": "U1005",
+    "created_at": "2026-11-18T16:25",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603425",
+        "title": "台式洗碗机",
+        "category": "大家电",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 129.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G601233",
+        "title": "不锈钢真空保温杯",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 9.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 139.48,
+    "vat_gbp": 23.25,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-11-26",
+    "est_delivery_to": "2026-12-09",
+    "cancel_note": null,
+    "shipped_at": "2026-11-19",
+    "delivered_at": "2026-12-02",
+    "is_late": false,
+    "ship_to": {
+      "name": "Haoran Wang",
+      "phone_last4": "0248",
+      "city": "London",
+      "postcode": "E14 5AB"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00017751922",
+    "user_id": "U1015",
+    "created_at": "2026-11-05T11:59",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603288",
+        "title": "迷你桌面冰箱",
+        "category": "大家电",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 89.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 89.99,
+    "vat_gbp": 15.0,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-13",
+    "est_delivery_to": "2026-11-26",
+    "cancel_note": null,
+    "shipped_at": "2026-11-09",
+    "delivered_at": "2026-11-17",
+    "is_late": false,
+    "ship_to": {
+      "name": "Thomas Wright",
+      "phone_last4": "0618",
+      "city": "Oxford",
+      "postcode": "OX1 3BD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00018543823",
+    "user_id": "U1007",
+    "created_at": "2026-12-11T20:03",
+    "status": "PENDING_SHIPMENT",
+    "status_text": "待发货",
+    "items": [
+      {
+        "product_id": "G601370",
+        "title": "可折叠收纳箱 3 件套",
+        "category": "家居生活",
+        "spec": "米色",
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G602192",
+        "title": "主动降噪蓝牙耳机",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 29.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G601781",
+        "title": "厨房硅胶铲勺 8 件套",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 13.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "express",
+    "shipping_method_text": "快递配送",
+    "shipping_fee_gbp": 9.0,
+    "total_gbp": 111.95,
+    "vat_gbp": 18.66,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-12-17",
+    "est_delivery_to": "2026-12-24",
+    "cancel_note": null,
+    "shipped_at": null,
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Sophie Turner",
+      "phone_last4": "0322",
+      "city": "Liverpool",
+      "postcode": "L1 8JQ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00019335724",
+    "user_id": "U1008",
+    "created_at": "2026-09-16T14:33",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604110",
+        "title": "儿童益智积木 300 块",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 14.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G601644",
+        "title": "防滑浴室地垫",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 7.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G605754",
+        "title": "定制照片抱枕",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "personalised"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 38.97,
+    "vat_gbp": 6.49,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-09-24",
+    "est_delivery_to": "2026-10-07",
+    "cancel_note": null,
+    "shipped_at": "2026-09-18",
+    "delivered_at": "2026-09-29",
+    "is_late": false,
+    "ship_to": {
+      "name": "Yutong Zhang",
+      "phone_last4": "0359",
+      "city": "Edinburgh",
+      "postcode": "EH1 1RE"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00020127625",
+    "user_id": "U1012",
+    "created_at": "2026-08-10T14:52",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603973",
+        "title": "一次性化妆棉 200 片",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 3.49,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 3.49,
+    "vat_gbp": 0.58,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-08-18",
+    "est_delivery_to": "2026-08-31",
+    "cancel_note": null,
+    "shipped_at": "2026-08-11",
+    "delivered_at": "2026-08-25",
+    "is_late": false,
+    "ship_to": {
+      "name": "Charlie Evans",
+      "phone_last4": "0507",
+      "city": "Sheffield",
+      "postcode": "S1 2GH"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00020919526",
+    "user_id": "U1015",
+    "created_at": "2026-08-06T17:03",
+    "status": "CANCELLED",
+    "status_text": "已取消",
+    "items": [
+      {
+        "product_id": "G604521",
+        "title": "毛绒玩偶抱枕",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 9.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 9.99,
+    "vat_gbp": 1.66,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": null,
+    "est_delivery_to": null,
+    "cancel_note": "发货前已取消，货款已原路退回",
+    "shipped_at": null,
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Thomas Wright",
+      "phone_last4": "0618",
+      "city": "Oxford",
+      "postcode": "OX1 3BD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00021711427",
+    "user_id": "U1011",
+    "created_at": "2026-11-25T11:29",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600411",
+        "title": "男士轻量跑步鞋",
+        "category": "服装鞋包",
+        "spec": "白色 / UK7",
+        "qty": 1,
+        "unit_price_gbp": 22.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G602466",
+        "title": "20000mAh 快充充电宝",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 21.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 44.98,
+    "vat_gbp": 7.5,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-12-03",
+    "est_delivery_to": "2026-12-16",
+    "cancel_note": null,
+    "shipped_at": "2026-11-26",
+    "delivered_at": "2026-12-11",
+    "is_late": false,
+    "ship_to": {
+      "name": "Zimo Liu",
+      "phone_last4": "0470",
+      "city": "Nottingham",
+      "postcode": "NG1 2DR"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00022503328",
+    "user_id": "U1020",
+    "created_at": "2026-08-10T08:39",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602192",
+        "title": "主动降噪蓝牙耳机",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 29.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 59.98,
+    "vat_gbp": 10.0,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-08-18",
+    "est_delivery_to": "2026-08-31",
+    "cancel_note": null,
+    "shipped_at": "2026-08-12",
+    "delivered_at": "2026-08-28",
+    "is_late": false,
+    "ship_to": {
+      "name": "Zixuan Huang",
+      "phone_last4": "0803",
+      "city": "York",
+      "postcode": "YO1 8RA"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00023295229",
+    "user_id": "U1010",
+    "created_at": "2026-09-18T20:16",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600685",
+        "title": "大容量通勤双肩包",
+        "category": "服装鞋包",
+        "spec": "黑色",
+        "qty": 1,
+        "unit_price_gbp": 19.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 19.99,
+    "vat_gbp": 3.33,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-09-28",
+    "est_delivery_to": "2026-10-09",
+    "cancel_note": null,
+    "shipped_at": "2026-09-23",
+    "delivered_at": "2026-09-30",
+    "is_late": false,
+    "ship_to": {
+      "name": "Isla Robinson",
+      "phone_last4": "0433",
+      "city": "Cardiff",
+      "postcode": "CF10 1FS"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00024087130",
+    "user_id": "U1011",
+    "created_at": "2026-09-07T19:25",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604932",
+        "title": "可调节哑铃一对",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 39.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G600959",
+        "title": "儿童防水雪地靴",
+        "category": "服装鞋包",
+        "spec": "粉色 / UK10",
+        "qty": 1,
+        "unit_price_gbp": 16.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 56.48,
+    "vat_gbp": 9.41,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-09-15",
+    "est_delivery_to": "2026-09-28",
+    "cancel_note": null,
+    "shipped_at": "2026-09-10",
+    "delivered_at": "2026-09-22",
+    "is_late": false,
+    "ship_to": {
+      "name": "Zimo Liu",
+      "phone_last4": "0470",
+      "city": "Nottingham",
+      "postcode": "NG1 2DR"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00024879031",
+    "user_id": "U1014",
+    "created_at": "2026-10-29T08:33",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602192",
+        "title": "主动降噪蓝牙耳机",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 29.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G606165",
+        "title": "宠物自动喂食器",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 32.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 92.97,
+    "vat_gbp": 15.49,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-06",
+    "est_delivery_to": "2026-11-19",
+    "cancel_note": null,
+    "shipped_at": "2026-10-30",
+    "delivered_at": "2026-11-06",
+    "is_late": false,
+    "ship_to": {
+      "name": "Yiming Zhao",
+      "phone_last4": "0581",
+      "city": "Cambridge",
+      "postcode": "CB2 3QZ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00025670932",
+    "user_id": "U1004",
+    "created_at": "2026-11-12T22:55",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G606439",
+        "title": "无线鼠标",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 7.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 15.98,
+    "vat_gbp": 2.66,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-20",
+    "est_delivery_to": "2026-12-03",
+    "cancel_note": null,
+    "shipped_at": "2026-11-16",
+    "delivered_at": "2026-11-26",
+    "is_late": false,
+    "ship_to": {
+      "name": "Amelia Hughes",
+      "phone_last4": "0211",
+      "city": "Leeds",
+      "postcode": "LS1 6HD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00026462833",
+    "user_id": "U1004",
+    "created_at": "2026-12-02T11:27",
+    "status": "IN_TRANSIT",
+    "status_text": "运输中",
+    "items": [
+      {
+        "product_id": "G600685",
+        "title": "大容量通勤双肩包",
+        "category": "服装鞋包",
+        "spec": "黑色",
+        "qty": 1,
+        "unit_price_gbp": 19.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G601096",
+        "title": "加厚珊瑚绒毛毯",
+        "category": "家居生活",
+        "spec": "灰色",
+        "qty": 1,
+        "unit_price_gbp": 12.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 32.98,
+    "vat_gbp": 5.5,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-12-10",
+    "est_delivery_to": "2026-12-23",
+    "cancel_note": null,
+    "shipped_at": "2026-12-07",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Amelia Hughes",
+      "phone_last4": "0211",
+      "city": "Leeds",
+      "postcode": "LS1 6HD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00027254734",
+    "user_id": "U1005",
+    "created_at": "2026-08-15T10:35",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604795",
+        "title": "瑜伽垫 10mm",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 12.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 12.49,
+    "vat_gbp": 2.08,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-08-24",
+    "est_delivery_to": "2026-09-04",
+    "cancel_note": null,
+    "shipped_at": "2026-08-18",
+    "delivered_at": "2026-08-31",
+    "is_late": false,
+    "ship_to": {
+      "name": "Haoran Wang",
+      "phone_last4": "0248",
+      "city": "London",
+      "postcode": "E14 5AB"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00028046635",
+    "user_id": "U1007",
+    "created_at": "2026-08-21T13:15",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603699",
+        "title": "保湿面霜",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 8.49,
+        "return_rule": "hygiene"
+      },
+      {
+        "product_id": "G603288",
+        "title": "迷你桌面冰箱",
+        "category": "大家电",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 89.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 106.97,
+    "vat_gbp": 17.83,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-08-31",
+    "est_delivery_to": "2026-09-11",
+    "cancel_note": null,
+    "shipped_at": "2026-08-25",
+    "delivered_at": "2026-09-01",
+    "is_late": false,
+    "ship_to": {
+      "name": "Sophie Turner",
+      "phone_last4": "0322",
+      "city": "Liverpool",
+      "postcode": "L1 8JQ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00028838536",
+    "user_id": "U1016",
+    "created_at": "2026-09-02T14:20",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G601370",
+        "title": "可折叠收纳箱 3 件套",
+        "category": "家居生活",
+        "spec": "米色",
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 15.99,
+    "vat_gbp": 2.66,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-09-10",
+    "est_delivery_to": "2026-09-23",
+    "cancel_note": null,
+    "shipped_at": "2026-09-07",
+    "delivered_at": "2026-09-22",
+    "is_late": false,
+    "ship_to": {
+      "name": "Emily Clarke",
+      "phone_last4": "0655",
+      "city": "Brighton",
+      "postcode": "BN1 1UF"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00029630437",
+    "user_id": "U1005",
+    "created_at": "2026-10-05T19:13",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605206",
+        "title": "自行车 LED 车灯套装",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 10.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G604795",
+        "title": "瑜伽垫 10mm",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 12.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 46.96,
+    "vat_gbp": 7.83,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-10-13",
+    "est_delivery_to": "2026-10-26",
+    "cancel_note": null,
+    "shipped_at": "2026-10-07",
+    "delivered_at": "2026-10-21",
+    "is_late": false,
+    "ship_to": {
+      "name": "Haoran Wang",
+      "phone_last4": "0248",
+      "city": "London",
+      "postcode": "E14 5AB"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00030422338",
+    "user_id": "U1015",
+    "created_at": "2026-11-26T13:04",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604932",
+        "title": "可调节哑铃一对",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 39.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 39.99,
+    "vat_gbp": 6.66,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-12-04",
+    "est_delivery_to": "2026-12-17",
+    "cancel_note": null,
+    "shipped_at": "2026-11-30",
+    "delivered_at": "2026-12-11",
+    "is_late": false,
+    "ship_to": {
+      "name": "Thomas Wright",
+      "phone_last4": "0618",
+      "city": "Oxford",
+      "postcode": "OX1 3BD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00031214239",
+    "user_id": "U1007",
+    "created_at": "2026-10-26T10:17",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G606439",
+        "title": "无线鼠标",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 7.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G601781",
+        "title": "厨房硅胶铲勺 8 件套",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 13.49,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G604521",
+        "title": "毛绒玩偶抱枕",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 9.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 44.96,
+    "vat_gbp": 7.49,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-03",
+    "est_delivery_to": "2026-11-16",
+    "cancel_note": null,
+    "shipped_at": "2026-10-29",
+    "delivered_at": "2026-11-09",
+    "is_late": false,
+    "ship_to": {
+      "name": "Sophie Turner",
+      "phone_last4": "0322",
+      "city": "Liverpool",
+      "postcode": "L1 8JQ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00032006140",
+    "user_id": "U1006",
+    "created_at": "2026-11-06T18:36",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603288",
+        "title": "迷你桌面冰箱",
+        "category": "大家电",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 89.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G601918",
+        "title": "遮光窗帘一对",
+        "category": "家居生活",
+        "spec": "深灰",
+        "qty": 2,
+        "unit_price_gbp": 19.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 219.96,
+    "vat_gbp": 36.66,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-11-16",
+    "est_delivery_to": "2026-11-27",
+    "cancel_note": null,
+    "shipped_at": "2026-11-11",
+    "delivered_at": "2026-11-26",
+    "is_late": false,
+    "ship_to": {
+      "name": "Jack Thompson",
+      "phone_last4": "0285",
+      "city": "Bristol",
+      "postcode": "BS1 4DJ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00032798041",
+    "user_id": "U1009",
+    "created_at": "2026-11-07T20:02",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602740",
+        "title": "便携蓝牙音箱",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 19.49,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 19.49,
+    "vat_gbp": 3.25,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-11-16",
+    "est_delivery_to": "2026-11-27",
+    "cancel_note": null,
+    "shipped_at": "2026-11-09",
+    "delivered_at": "2026-11-27",
+    "is_late": false,
+    "ship_to": {
+      "name": "Harry Walker",
+      "phone_last4": "0396",
+      "city": "Glasgow",
+      "postcode": "G1 3SL"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00033589942",
+    "user_id": "U1013",
+    "created_at": "2026-08-13T15:54",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600411",
+        "title": "男士轻量跑步鞋",
+        "category": "服装鞋包",
+        "spec": "白色 / UK7",
+        "qty": 1,
+        "unit_price_gbp": 22.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 22.99,
+    "vat_gbp": 3.83,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-08-21",
+    "est_delivery_to": "2026-09-03",
+    "cancel_note": null,
+    "shipped_at": "2026-08-17",
+    "delivered_at": "2026-09-03",
+    "is_late": false,
+    "ship_to": {
+      "name": "Grace Wilson",
+      "phone_last4": "0544",
+      "city": "Newcastle",
+      "postcode": "NE1 7RU"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00034381843",
+    "user_id": "U1010",
+    "created_at": "2026-10-23T18:36",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604110",
+        "title": "儿童益智积木 300 块",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 14.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 14.99,
+    "vat_gbp": 2.5,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-02",
+    "est_delivery_to": "2026-11-13",
+    "cancel_note": null,
+    "shipped_at": "2026-10-26",
+    "delivered_at": "2026-11-11",
+    "is_late": false,
+    "ship_to": {
+      "name": "Isla Robinson",
+      "phone_last4": "0433",
+      "city": "Cardiff",
+      "postcode": "CF10 1FS"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00035173744",
+    "user_id": "U1009",
+    "created_at": "2026-12-03T10:24",
+    "status": "IN_TRANSIT",
+    "status_text": "运输中",
+    "items": [
+      {
+        "product_id": "G606713",
+        "title": "儿童保温午餐盒",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 11.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 11.49,
+    "vat_gbp": 1.91,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-12-11",
+    "est_delivery_to": "2026-12-24",
+    "cancel_note": null,
+    "shipped_at": "2026-12-08",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Harry Walker",
+      "phone_last4": "0396",
+      "city": "Glasgow",
+      "postcode": "G1 3SL"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00035965645",
+    "user_id": "U1007",
+    "created_at": "2026-11-23T11:08",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602740",
+        "title": "便携蓝牙音箱",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 19.49,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 19.49,
+    "vat_gbp": 3.25,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-12-01",
+    "est_delivery_to": "2026-12-14",
+    "cancel_note": null,
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-12-02",
+    "is_late": false,
+    "ship_to": {
+      "name": "Sophie Turner",
+      "phone_last4": "0322",
+      "city": "Liverpool",
+      "postcode": "L1 8JQ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00036757546",
+    "user_id": "U1009",
+    "created_at": "2026-08-13T20:26",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604932",
+        "title": "可调节哑铃一对",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 39.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 39.99,
+    "vat_gbp": 6.66,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-08-21",
+    "est_delivery_to": "2026-09-03",
+    "cancel_note": null,
+    "shipped_at": "2026-08-17",
+    "delivered_at": "2026-08-26",
+    "is_late": false,
+    "ship_to": {
+      "name": "Harry Walker",
+      "phone_last4": "0396",
+      "city": "Glasgow",
+      "postcode": "G1 3SL"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00037549447",
+    "user_id": "U1019",
+    "created_at": "2026-12-03T07:25",
+    "status": "IN_TRANSIT",
+    "status_text": "运输中",
+    "items": [
+      {
+        "product_id": "G605069",
+        "title": "户外徒步登山杖",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 13.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 13.99,
+    "vat_gbp": 2.33,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-12-11",
+    "est_delivery_to": "2026-12-24",
+    "cancel_note": null,
+    "shipped_at": "2026-12-04",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Mia Green",
+      "phone_last4": "0766",
+      "city": "Leicester",
+      "postcode": "LE1 5WW"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00038341348",
+    "user_id": "U1017",
+    "created_at": "2026-08-23T16:36",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605754",
+        "title": "定制照片抱枕",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "personalised"
+      },
+      {
+        "product_id": "G603836",
+        "title": "电动牙刷",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 31.98,
+    "vat_gbp": 5.33,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-08-31",
+    "est_delivery_to": "2026-09-11",
+    "cancel_note": null,
+    "shipped_at": "2026-08-26",
+    "delivered_at": "2026-09-01",
+    "is_late": false,
+    "ship_to": {
+      "name": "Jiayi Sun",
+      "phone_last4": "0692",
+      "city": "Coventry",
+      "postcode": "CV1 1GF"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00039133249",
+    "user_id": "U1006",
+    "created_at": "2026-09-24T08:55",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604658",
+        "title": "磁力画板",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 7.49,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G602329",
+        "title": "智能运动手表",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 34.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G602603",
+        "title": "65W 氮化镓充电器",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 17.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 95.46,
+    "vat_gbp": 15.91,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-10-02",
+    "est_delivery_to": "2026-10-15",
+    "cancel_note": null,
+    "shipped_at": "2026-09-28",
+    "delivered_at": "2026-10-09",
+    "is_late": false,
+    "ship_to": {
+      "name": "Jack Thompson",
+      "phone_last4": "0285",
+      "city": "Bristol",
+      "postcode": "BS1 4DJ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00039925150",
+    "user_id": "U1017",
+    "created_at": "2026-08-08T16:00",
+    "status": "CANCELLED",
+    "status_text": "已取消",
+    "items": [
+      {
+        "product_id": "G602603",
+        "title": "65W 氮化镓充电器",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 17.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 17.99,
+    "vat_gbp": 3.0,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": null,
+    "est_delivery_to": null,
+    "cancel_note": "发货前已取消，货款已原路退回",
+    "shipped_at": null,
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Jiayi Sun",
+      "phone_last4": "0692",
+      "city": "Coventry",
+      "postcode": "CV1 1GF"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00040717051",
+    "user_id": "U1018",
+    "created_at": "2026-08-08T11:11",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603836",
+        "title": "电动牙刷",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 15.99,
+    "vat_gbp": 2.66,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-08-17",
+    "est_delivery_to": "2026-08-28",
+    "cancel_note": null,
+    "shipped_at": "2026-08-12",
+    "delivered_at": "2026-08-26",
+    "is_late": false,
+    "ship_to": {
+      "name": "George Hall",
+      "phone_last4": "0729",
+      "city": "Southampton",
+      "postcode": "SO14 7DU"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00041508952",
+    "user_id": "U1014",
+    "created_at": "2026-08-01T17:28",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604384",
+        "title": "婴儿硅胶围兜 2 件装",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 5.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 11.98,
+    "vat_gbp": 2.0,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-08-10",
+    "est_delivery_to": "2026-08-21",
+    "cancel_note": null,
+    "shipped_at": "2026-08-03",
+    "delivered_at": "2026-08-11",
+    "is_late": false,
+    "ship_to": {
+      "name": "Yiming Zhao",
+      "phone_last4": "0581",
+      "city": "Cambridge",
+      "postcode": "CB2 3QZ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00042300853",
+    "user_id": "U1019",
+    "created_at": "2026-09-25T21:02",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G606439",
+        "title": "无线鼠标",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 7.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 7.99,
+    "vat_gbp": 1.33,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-10-05",
+    "est_delivery_to": "2026-10-16",
+    "cancel_note": null,
+    "shipped_at": "2026-09-29",
+    "delivered_at": "2026-10-16",
+    "is_late": false,
+    "ship_to": {
+      "name": "Mia Green",
+      "phone_last4": "0766",
+      "city": "Leicester",
+      "postcode": "LE1 5WW"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00043092754",
+    "user_id": "U1015",
+    "created_at": "2026-10-04T17:17",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G606028",
+        "title": "男士保暖内衣套装",
+        "category": "服装鞋包",
+        "spec": "M",
+        "qty": 1,
+        "unit_price_gbp": 18.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 18.99,
+    "vat_gbp": 3.16,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-10-12",
+    "est_delivery_to": "2026-10-23",
+    "cancel_note": null,
+    "shipped_at": "2026-10-05",
+    "delivered_at": "2026-10-15",
+    "is_late": false,
+    "ship_to": {
+      "name": "Thomas Wright",
+      "phone_last4": "0618",
+      "city": "Oxford",
+      "postcode": "OX1 3BD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00043884655",
+    "user_id": "U1015",
+    "created_at": "2026-08-17T15:18",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600411",
+        "title": "男士轻量跑步鞋",
+        "category": "服装鞋包",
+        "spec": "白色 / UK7",
+        "qty": 2,
+        "unit_price_gbp": 22.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "click_collect",
+    "shipping_method_text": "自提点取件",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 45.98,
+    "vat_gbp": 7.66,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-08-25",
+    "est_delivery_to": "2026-08-31",
+    "cancel_note": null,
+    "shipped_at": "2026-08-18",
+    "delivered_at": "2026-08-28",
+    "is_late": false,
+    "ship_to": {
+      "name": "Thomas Wright",
+      "phone_last4": "0618",
+      "city": "Oxford",
+      "postcode": "OX1 3BD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00044676556",
+    "user_id": "U1013",
+    "created_at": "2026-09-01T19:21",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603288",
+        "title": "迷你桌面冰箱",
+        "category": "大家电",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 89.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 89.99,
+    "vat_gbp": 15.0,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-09-09",
+    "est_delivery_to": "2026-09-22",
+    "cancel_note": null,
+    "shipped_at": "2026-09-03",
+    "delivered_at": "2026-09-21",
+    "is_late": false,
+    "ship_to": {
+      "name": "Grace Wilson",
+      "phone_last4": "0544",
+      "city": "Newcastle",
+      "postcode": "NE1 7RU"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00045468457",
+    "user_id": "U1016",
+    "created_at": "2026-09-14T09:37",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603425",
+        "title": "台式洗碗机",
+        "category": "大家电",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 129.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G605891",
+        "title": "定制宠物名牌",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 5.49,
+        "return_rule": "personalised"
+      },
+      {
+        "product_id": "G603288",
+        "title": "迷你桌面冰箱",
+        "category": "大家电",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 89.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 320.95,
+    "vat_gbp": 53.49,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-09-22",
+    "est_delivery_to": "2026-10-05",
+    "cancel_note": null,
+    "shipped_at": "2026-09-16",
+    "delivered_at": "2026-09-24",
+    "is_late": false,
+    "ship_to": {
+      "name": "Emily Clarke",
+      "phone_last4": "0655",
+      "city": "Brighton",
+      "postcode": "BN1 1UF"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00046260358",
+    "user_id": "U1014",
+    "created_at": "2026-09-06T17:09",
+    "status": "CANCELLED",
+    "status_text": "已取消",
+    "items": [
+      {
+        "product_id": "G600959",
+        "title": "儿童防水雪地靴",
+        "category": "服装鞋包",
+        "spec": "粉色 / UK10",
+        "qty": 1,
+        "unit_price_gbp": 16.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 16.49,
+    "vat_gbp": 2.75,
+    "payment_method": "PayPal",
+    "est_delivery_from": null,
+    "est_delivery_to": null,
+    "cancel_note": "发货前已取消，货款已原路退回",
+    "shipped_at": null,
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Yiming Zhao",
+      "phone_last4": "0581",
+      "city": "Cambridge",
+      "postcode": "CB2 3QZ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00047052259",
+    "user_id": "U1013",
+    "created_at": "2026-11-09T12:08",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600137",
+        "title": "男士加厚连帽羽绒服",
+        "category": "服装鞋包",
+        "spec": "黑色 / S",
+        "qty": 1,
+        "unit_price_gbp": 39.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G603699",
+        "title": "保湿面霜",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 8.49,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 48.48,
+    "vat_gbp": 8.08,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-11-17",
+    "est_delivery_to": "2026-11-30",
+    "cancel_note": null,
+    "shipped_at": "2026-11-10",
+    "delivered_at": "2026-11-25",
+    "is_late": false,
+    "ship_to": {
+      "name": "Grace Wilson",
+      "phone_last4": "0544",
+      "city": "Newcastle",
+      "postcode": "NE1 7RU"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00047844160",
+    "user_id": "U1008",
+    "created_at": "2026-09-12T13:31",
+    "status": "CANCELLED",
+    "status_text": "已取消",
+    "items": [
+      {
+        "product_id": "G602055",
+        "title": "香薰加湿器",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 18.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "express",
+    "shipping_method_text": "快递配送",
+    "shipping_fee_gbp": 9.0,
+    "total_gbp": 46.98,
+    "vat_gbp": 7.83,
+    "payment_method": "PayPal",
+    "est_delivery_from": null,
+    "est_delivery_to": null,
+    "cancel_note": "发货前已取消，货款已原路退回",
+    "shipped_at": null,
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Yutong Zhang",
+      "phone_last4": "0359",
+      "city": "Edinburgh",
+      "postcode": "EH1 1RE"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00048636061",
+    "user_id": "U1010",
+    "created_at": "2026-10-07T21:45",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604521",
+        "title": "毛绒玩偶抱枕",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 9.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G602055",
+        "title": "香薰加湿器",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 18.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 28.98,
+    "vat_gbp": 4.83,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-10-15",
+    "est_delivery_to": "2026-10-28",
+    "cancel_note": null,
+    "shipped_at": "2026-10-09",
+    "delivered_at": "2026-10-22",
+    "is_late": false,
+    "ship_to": {
+      "name": "Isla Robinson",
+      "phone_last4": "0433",
+      "city": "Cardiff",
+      "postcode": "CF10 1FS"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00049427962",
+    "user_id": "U1007",
+    "created_at": "2026-08-23T13:24",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603973",
+        "title": "一次性化妆棉 200 片",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 3.49,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 6.98,
+    "vat_gbp": 1.16,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-08-31",
+    "est_delivery_to": "2026-09-11",
+    "cancel_note": null,
+    "shipped_at": "2026-08-24",
+    "delivered_at": "2026-09-14",
+    "is_late": true,
+    "ship_to": {
+      "name": "Sophie Turner",
+      "phone_last4": "0322",
+      "city": "Liverpool",
+      "postcode": "L1 8JQ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00050219863",
+    "user_id": "U1013",
+    "created_at": "2026-08-24T14:16",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605891",
+        "title": "定制宠物名牌",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 5.49,
+        "return_rule": "personalised"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 5.49,
+    "vat_gbp": 0.92,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-09-01",
+    "est_delivery_to": "2026-09-14",
+    "cancel_note": null,
+    "shipped_at": "2026-08-26",
+    "delivered_at": "2026-09-04",
+    "is_late": false,
+    "ship_to": {
+      "name": "Grace Wilson",
+      "phone_last4": "0544",
+      "city": "Newcastle",
+      "postcode": "NE1 7RU"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00051011764",
+    "user_id": "U1010",
+    "created_at": "2026-09-28T07:59",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604795",
+        "title": "瑜伽垫 10mm",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 12.49,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G606850",
+        "title": "加热护膝",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 19.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G605069",
+        "title": "户外徒步登山杖",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 13.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 60.46,
+    "vat_gbp": 10.08,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-10-06",
+    "est_delivery_to": "2026-10-19",
+    "cancel_note": null,
+    "shipped_at": "2026-09-29",
+    "delivered_at": "2026-10-08",
+    "is_late": false,
+    "ship_to": {
+      "name": "Isla Robinson",
+      "phone_last4": "0433",
+      "city": "Cardiff",
+      "postcode": "CF10 1FS"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00051803665",
+    "user_id": "U1008",
+    "created_at": "2026-11-16T17:43",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G600137",
+        "title": "男士加厚连帽羽绒服",
+        "category": "服装鞋包",
+        "spec": "黑色 / S",
+        "qty": 2,
+        "unit_price_gbp": 39.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 79.98,
+    "vat_gbp": 13.33,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-11-24",
+    "est_delivery_to": "2026-12-07",
+    "cancel_note": null,
+    "shipped_at": "2026-11-17",
+    "delivered_at": "2026-11-24",
+    "is_late": false,
+    "ship_to": {
+      "name": "Yutong Zhang",
+      "phone_last4": "0359",
+      "city": "Edinburgh",
+      "postcode": "EH1 1RE"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00052595566",
+    "user_id": "U1020",
+    "created_at": "2026-11-19T21:18",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604658",
+        "title": "磁力画板",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 7.49,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G601507",
+        "title": "LED 暖光床头灯",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 11.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G603973",
+        "title": "一次性化妆棉 200 片",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 3.49,
+        "return_rule": "hygiene"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 34.96,
+    "vat_gbp": 5.83,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-11-27",
+    "est_delivery_to": "2026-12-10",
+    "cancel_note": null,
+    "shipped_at": "2026-11-23",
+    "delivered_at": "2026-12-01",
+    "is_late": false,
+    "ship_to": {
+      "name": "Zixuan Huang",
+      "phone_last4": "0803",
+      "city": "York",
+      "postcode": "YO1 8RA"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00053387467",
+    "user_id": "U1004",
+    "created_at": "2026-10-18T19:12",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602603",
+        "title": "65W 氮化镓充电器",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 17.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G602055",
+        "title": "香薰加湿器",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 18.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 36.98,
+    "vat_gbp": 6.16,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-10-26",
+    "est_delivery_to": "2026-11-06",
+    "cancel_note": null,
+    "shipped_at": "2026-10-19",
+    "delivered_at": "2026-11-05",
+    "is_late": false,
+    "ship_to": {
+      "name": "Amelia Hughes",
+      "phone_last4": "0211",
+      "city": "Leeds",
+      "postcode": "LS1 6HD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00054179368",
+    "user_id": "U1005",
+    "created_at": "2026-11-27T16:15",
+    "status": "IN_TRANSIT",
+    "status_text": "运输中",
+    "items": [
+      {
+        "product_id": "G600548",
+        "title": "羊毛混纺围巾",
+        "category": "服装鞋包",
+        "spec": "灰色",
+        "qty": 1,
+        "unit_price_gbp": 8.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 8.99,
+    "vat_gbp": 1.5,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-12-07",
+    "est_delivery_to": "2026-12-18",
+    "cancel_note": null,
+    "shipped_at": "2026-12-02",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Haoran Wang",
+      "phone_last4": "0248",
+      "city": "London",
+      "postcode": "E14 5AB"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00054971269",
+    "user_id": "U1006",
+    "created_at": "2026-11-06T07:02",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G603288",
+        "title": "迷你桌面冰箱",
+        "category": "大家电",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 89.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G604521",
+        "title": "毛绒玩偶抱枕",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 9.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G603014",
+        "title": "机械键盘 87 键",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 27.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "click_collect",
+    "shipping_method_text": "自提点取件",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 217.96,
+    "vat_gbp": 36.33,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-11-16",
+    "est_delivery_to": "2026-11-20",
+    "cancel_note": null,
+    "shipped_at": "2026-11-11",
+    "delivered_at": "2026-11-24",
+    "is_late": true,
+    "ship_to": {
+      "name": "Jack Thompson",
+      "phone_last4": "0285",
+      "city": "Bristol",
+      "postcode": "BS1 4DJ"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00055763170",
+    "user_id": "U1009",
+    "created_at": "2026-11-29T14:41",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G601507",
+        "title": "LED 暖光床头灯",
+        "category": "家居生活",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 11.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G604521",
+        "title": "毛绒玩偶抱枕",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 9.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 21.98,
+    "vat_gbp": 3.66,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-12-07",
+    "est_delivery_to": "2026-12-18",
+    "cancel_note": null,
+    "shipped_at": "2026-12-02",
+    "delivered_at": "2026-12-11",
+    "is_late": false,
+    "ship_to": {
+      "name": "Harry Walker",
+      "phone_last4": "0396",
+      "city": "Glasgow",
+      "postcode": "G1 3SL"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00056555071",
+    "user_id": "U1020",
+    "created_at": "2026-11-19T17:00",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604110",
+        "title": "儿童益智积木 300 块",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 14.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 29.98,
+    "vat_gbp": 5.0,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-11-27",
+    "est_delivery_to": "2026-12-10",
+    "cancel_note": null,
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-12-08",
+    "is_late": false,
+    "ship_to": {
+      "name": "Zixuan Huang",
+      "phone_last4": "0803",
+      "city": "York",
+      "postcode": "YO1 8RA"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00057346972",
+    "user_id": "U1011",
+    "created_at": "2026-11-24T14:57",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605754",
+        "title": "定制照片抱枕",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "personalised"
+      }
+    ],
+    "shipping_method": "click_collect",
+    "shipping_method_text": "自提点取件",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 15.99,
+    "vat_gbp": 2.66,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-12-02",
+    "est_delivery_to": "2026-12-08",
+    "cancel_note": null,
+    "shipped_at": "2026-11-25",
+    "delivered_at": "2026-12-03",
+    "is_late": false,
+    "ship_to": {
+      "name": "Zimo Liu",
+      "phone_last4": "0470",
+      "city": "Nottingham",
+      "postcode": "NG1 2DR"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00058138873",
+    "user_id": "U1017",
+    "created_at": "2026-10-07T19:23",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605617",
+        "title": "刻字不锈钢钥匙扣",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 6.99,
+        "return_rule": "personalised"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 6.99,
+    "vat_gbp": 1.17,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-10-15",
+    "est_delivery_to": "2026-10-28",
+    "cancel_note": null,
+    "shipped_at": "2026-10-08",
+    "delivered_at": "2026-10-27",
+    "is_late": false,
+    "ship_to": {
+      "name": "Jiayi Sun",
+      "phone_last4": "0692",
+      "city": "Coventry",
+      "postcode": "CV1 1GF"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00058930774",
+    "user_id": "U1008",
+    "created_at": "2026-08-04T16:36",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G606028",
+        "title": "男士保暖内衣套装",
+        "category": "服装鞋包",
+        "spec": "M",
+        "qty": 1,
+        "unit_price_gbp": 18.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G605754",
+        "title": "定制照片抱枕",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "personalised"
+      }
+    ],
+    "shipping_method": "click_collect",
+    "shipping_method_text": "自提点取件",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 34.98,
+    "vat_gbp": 5.83,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-08-12",
+    "est_delivery_to": "2026-08-18",
+    "cancel_note": null,
+    "shipped_at": "2026-08-05",
+    "delivered_at": "2026-08-17",
+    "is_late": false,
+    "ship_to": {
+      "name": "Yutong Zhang",
+      "phone_last4": "0359",
+      "city": "Edinburgh",
+      "postcode": "EH1 1RE"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00059722675",
+    "user_id": "U1008",
+    "created_at": "2026-12-04T15:14",
+    "status": "IN_TRANSIT",
+    "status_text": "运输中",
+    "items": [
+      {
+        "product_id": "G603562",
+        "title": "哑光口红套装",
+        "category": "美妆个护",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 6.99,
+        "return_rule": "hygiene"
+      },
+      {
+        "product_id": "G605891",
+        "title": "定制宠物名牌",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 5.49,
+        "return_rule": "personalised"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 17.97,
+    "vat_gbp": 2.99,
+    "payment_method": "PayPal",
+    "est_delivery_from": "2026-12-14",
+    "est_delivery_to": "2026-12-25",
+    "cancel_note": null,
+    "shipped_at": "2026-12-07",
+    "delivered_at": null,
+    "is_late": false,
+    "ship_to": {
+      "name": "Yutong Zhang",
+      "phone_last4": "0359",
+      "city": "Edinburgh",
+      "postcode": "EH1 1RE"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00060514576",
+    "user_id": "U1012",
+    "created_at": "2026-08-17T22:10",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G601370",
+        "title": "可折叠收纳箱 3 件套",
+        "category": "家居生活",
+        "spec": "米色",
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G605754",
+        "title": "定制照片抱枕",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 15.99,
+        "return_rule": "personalised"
+      },
+      {
+        "product_id": "G603151",
+        "title": "负离子吹风机",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 25.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 83.96,
+    "vat_gbp": 13.99,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-08-25",
+    "est_delivery_to": "2026-09-07",
+    "cancel_note": null,
+    "shipped_at": "2026-08-20",
+    "delivered_at": "2026-08-26",
+    "is_late": false,
+    "ship_to": {
+      "name": "Charlie Evans",
+      "phone_last4": "0507",
+      "city": "Sheffield",
+      "postcode": "S1 2GH"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00061306477",
+    "user_id": "U1018",
+    "created_at": "2026-10-19T18:29",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G602877",
+        "title": "1080P 无线监控摄像头",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 23.99,
+        "return_rule": "electronics"
+      },
+      {
+        "product_id": "G606850",
+        "title": "加热护膝",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 19.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 43.98,
+    "vat_gbp": 7.33,
+    "payment_method": "Mastercard 尾号 5454",
+    "est_delivery_from": "2026-10-27",
+    "est_delivery_to": "2026-11-09",
+    "cancel_note": null,
+    "shipped_at": "2026-10-20",
+    "delivered_at": "2026-11-05",
+    "is_late": false,
+    "ship_to": {
+      "name": "George Hall",
+      "phone_last4": "0729",
+      "city": "Southampton",
+      "postcode": "SO14 7DU"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00062098378",
+    "user_id": "U1004",
+    "created_at": "2026-11-06T22:42",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605617",
+        "title": "刻字不锈钢钥匙扣",
+        "category": "定制商品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 6.99,
+        "return_rule": "personalised"
+      },
+      {
+        "product_id": "G606713",
+        "title": "儿童保温午餐盒",
+        "category": "玩具母婴",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 11.49,
+        "return_rule": "standard"
+      },
+      {
+        "product_id": "G602466",
+        "title": "20000mAh 快充充电宝",
+        "category": "电子产品",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 21.99,
+        "return_rule": "electronics"
+      }
+    ],
+    "shipping_method": "click_collect",
+    "shipping_method_text": "自提点取件",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 51.96,
+    "vat_gbp": 8.66,
+    "payment_method": "Apple Pay",
+    "est_delivery_from": "2026-11-16",
+    "est_delivery_to": "2026-11-20",
+    "cancel_note": null,
+    "shipped_at": "2026-11-11",
+    "delivered_at": "2026-11-17",
+    "is_late": false,
+    "ship_to": {
+      "name": "Amelia Hughes",
+      "phone_last4": "0211",
+      "city": "Leeds",
+      "postcode": "LS1 6HD"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00062890279",
+    "user_id": "U1010",
+    "created_at": "2026-11-21T15:02",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G605206",
+        "title": "自行车 LED 车灯套装",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 1,
+        "unit_price_gbp": 10.99,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 10.99,
+    "vat_gbp": 1.83,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-11-30",
+    "est_delivery_to": "2026-12-11",
+    "cancel_note": null,
+    "shipped_at": "2026-11-23",
+    "delivered_at": "2026-12-01",
+    "is_late": false,
+    "ship_to": {
+      "name": "Isla Robinson",
+      "phone_last4": "0433",
+      "city": "Cardiff",
+      "postcode": "CF10 1FS"
+    },
+    "scenario": null
+  },
+  {
+    "order_id": "PO-086-00063682180",
+    "user_id": "U1011",
+    "created_at": "2026-11-12T14:29",
+    "status": "DELIVERED",
+    "status_text": "已签收",
+    "items": [
+      {
+        "product_id": "G604795",
+        "title": "瑜伽垫 10mm",
+        "category": "运动户外",
+        "spec": null,
+        "qty": 2,
+        "unit_price_gbp": 12.49,
+        "return_rule": "standard"
+      }
+    ],
+    "shipping_method": "standard",
+    "shipping_method_text": "标准配送",
+    "shipping_fee_gbp": 0.0,
+    "total_gbp": 24.98,
+    "vat_gbp": 4.16,
+    "payment_method": "Visa 尾号 4242",
+    "est_delivery_from": "2026-11-20",
+    "est_delivery_to": "2026-12-03",
+    "cancel_note": null,
+    "shipped_at": "2026-11-16",
+    "delivered_at": "2026-11-24",
+    "is_late": false,
+    "ship_to": {
+      "name": "Zimo Liu",
+      "phone_last4": "0470",
+      "city": "Nottingham",
+      "postcode": "NG1 2DR"
+    },
+    "scenario": null
+  }
+]

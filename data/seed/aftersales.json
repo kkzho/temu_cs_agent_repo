@@ -1,0 +1,386 @@
+[
+  {
+    "aftersale_id": "AS-202600001",
+    "order_id": "PO-086-00004289605",
+    "user_id": "U1001",
+    "type": "LATE_COMPENSATION",
+    "type_text": "延迟到货补偿",
+    "status": "ISSUED",
+    "status_text": "已发放",
+    "items": [
+      "加厚珊瑚绒毛毯"
+    ],
+    "reason": "超过最晚预计送达日仍未送达",
+    "created_at": "2026-11-25",
+    "return_ship_by": null,
+    "refund_gbp": 5.0,
+    "refund_method": "Temu 余额",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-11-25",
+        "desc": "系统判定延迟，自动发放 £5 余额"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600002",
+    "order_id": "PO-086-00007457209",
+    "user_id": "U1002",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "AWAITING_RETURN",
+    "status_text": "待寄回",
+    "items": [
+      "男士轻量跑步鞋"
+    ],
+    "reason": "尺码偏小",
+    "created_at": "2026-12-09",
+    "return_ship_by": "2026-12-23",
+    "refund_gbp": 22.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-12-09",
+        "desc": "用户提交退货申请"
+      },
+      {
+        "date": "2026-12-09",
+        "desc": "系统生成免费退货标签（本订单首次退货）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600003",
+    "order_id": "PO-086-00009041011",
+    "user_id": "U1003",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "REFUNDED",
+    "status_text": "已退款",
+    "items": [
+      "女士针织开衫"
+    ],
+    "reason": "颜色与预期不符",
+    "created_at": "2026-11-16",
+    "return_ship_by": null,
+    "refund_gbp": 14.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-11-16",
+        "desc": "提交退货申请（首次退货，免运费）"
+      },
+      {
+        "date": "2026-11-19",
+        "desc": "已寄回"
+      },
+      {
+        "date": "2026-11-27",
+        "desc": "质检通过，退款 £14.99 已原路退回"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600004",
+    "order_id": "PO-086-00009041011",
+    "user_id": "U1003",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "REFUNDING",
+    "status_text": "退款处理中",
+    "items": [
+      "羊毛混纺围巾"
+    ],
+    "reason": "不喜欢",
+    "created_at": "2026-12-01",
+    "return_ship_by": null,
+    "refund_gbp": 6.49,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 2.5,
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "desc": "提交退货申请（本订单第二次退货，收取 £2.50 运费）"
+      },
+      {
+        "date": "2026-12-03",
+        "desc": "已寄回"
+      },
+      {
+        "date": "2026-12-08",
+        "desc": "质检通过，退款 £6.49（£8.99 扣除 £2.50）处理中"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600005",
+    "order_id": "PO-086-00009832912",
+    "user_id": "U1003",
+    "type": "REFUND_ONLY",
+    "type_text": "仅退款",
+    "status": "UNDER_REVIEW",
+    "status_text": "人工审核中",
+    "items": [
+      "负离子吹风机"
+    ],
+    "reason": "使用一周后无法开机（质量问题）",
+    "created_at": "2026-12-12",
+    "return_ship_by": null,
+    "refund_gbp": null,
+    "refund_method": null,
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-12-12",
+        "desc": "用户上传故障视频，提交质量问题申请"
+      },
+      {
+        "date": "2026-12-12",
+        "desc": "转售后专员审核"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600006",
+    "order_id": "PO-086-00013792417",
+    "user_id": "U1017",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "EXPIRED",
+    "status_text": "超时未寄回",
+    "items": [
+      "一次性化妆棉 200 片"
+    ],
+    "reason": "与图片有色差",
+    "created_at": "2026-12-12",
+    "return_ship_by": "2026-12-26",
+    "refund_gbp": 3.49,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-12-12",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600007",
+    "order_id": "PO-086-00015376219",
+    "user_id": "U1014",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "REFUNDING",
+    "status_text": "退款处理中",
+    "items": [
+      "台式洗碗机"
+    ],
+    "reason": "尺码不合适",
+    "created_at": "2026-11-22",
+    "return_ship_by": "2026-12-06",
+    "refund_gbp": 129.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-11-22",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600008",
+    "order_id": "PO-086-00022503328",
+    "user_id": "U1020",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "EXPIRED",
+    "status_text": "超时未寄回",
+    "items": [
+      "主动降噪蓝牙耳机"
+    ],
+    "reason": "尺码不合适",
+    "created_at": "2026-09-03",
+    "return_ship_by": "2026-09-17",
+    "refund_gbp": 29.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-09-03",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600009",
+    "order_id": "PO-086-00029630437",
+    "user_id": "U1005",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "REFUNDING",
+    "status_text": "退款处理中",
+    "items": [
+      "自行车 LED 车灯套装"
+    ],
+    "reason": "与图片有色差",
+    "created_at": "2026-10-31",
+    "return_ship_by": "2026-11-14",
+    "refund_gbp": 10.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-10-31",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600010",
+    "order_id": "PO-086-00038341348",
+    "user_id": "U1017",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "REFUNDING",
+    "status_text": "退款处理中",
+    "items": [
+      "定制照片抱枕"
+    ],
+    "reason": "尺码不合适",
+    "created_at": "2026-09-09",
+    "return_ship_by": "2026-09-23",
+    "refund_gbp": 15.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-09-09",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600011",
+    "order_id": "PO-086-00049427962",
+    "user_id": "U1007",
+    "type": "LATE_COMPENSATION",
+    "type_text": "延迟到货补偿",
+    "status": "ISSUED",
+    "status_text": "已发放",
+    "items": [
+      "一次性化妆棉 200 片"
+    ],
+    "reason": "超过最晚预计送达日仍未送达",
+    "created_at": "2026-09-13",
+    "return_ship_by": null,
+    "refund_gbp": 5.0,
+    "refund_method": "Temu 余额",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-09-13",
+        "desc": "系统判定延迟，自动发放 £5 余额"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600012",
+    "order_id": "PO-086-00051803665",
+    "user_id": "U1008",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "RETURN_IN_TRANSIT",
+    "status_text": "已寄回待质检",
+    "items": [
+      "男士加厚连帽羽绒服"
+    ],
+    "reason": "尺码不合适",
+    "created_at": "2026-11-25",
+    "return_ship_by": "2026-12-09",
+    "refund_gbp": 39.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-11-25",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600013",
+    "order_id": "PO-086-00054971269",
+    "user_id": "U1006",
+    "type": "LATE_COMPENSATION",
+    "type_text": "延迟到货补偿",
+    "status": "ISSUED",
+    "status_text": "已发放",
+    "items": [
+      "迷你桌面冰箱"
+    ],
+    "reason": "超过最晚预计送达日仍未送达",
+    "created_at": "2026-11-22",
+    "return_ship_by": null,
+    "refund_gbp": 5.0,
+    "refund_method": "Temu 余额",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-11-22",
+        "desc": "系统判定延迟，自动发放 £5 余额"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600014",
+    "order_id": "PO-086-00060514576",
+    "user_id": "U1012",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "REFUNDED",
+    "status_text": "已退款",
+    "items": [
+      "可折叠收纳箱 3 件套"
+    ],
+    "reason": "与图片有色差",
+    "created_at": "2026-08-27",
+    "return_ship_by": "2026-09-10",
+    "refund_gbp": 15.99,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-08-27",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  },
+  {
+    "aftersale_id": "AS-202600015",
+    "order_id": "PO-086-00063682180",
+    "user_id": "U1011",
+    "type": "RETURN_REFUND",
+    "type_text": "退货退款",
+    "status": "RETURN_IN_TRANSIT",
+    "status_text": "已寄回待质检",
+    "items": [
+      "瑜伽垫 10mm"
+    ],
+    "reason": "尺码不合适",
+    "created_at": "2026-11-27",
+    "return_ship_by": "2026-12-11",
+    "refund_gbp": 12.49,
+    "refund_method": "原路退回",
+    "return_shipping_fee_deducted_gbp": 0.0,
+    "timeline": [
+      {
+        "date": "2026-11-27",
+        "desc": "提交退货申请（首次退货，免运费）"
+      }
+    ]
+  }
+]

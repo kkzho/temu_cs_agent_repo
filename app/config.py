@@ -1,0 +1,43 @@
+"""集中配置：全部从环境变量读取，敏感信息（API Key）只存在于环境变量中，不落盘、不进仓库。"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default).strip()
+
+
+@dataclass(frozen=True)
+class Settings:
+    # LLM：provider=mock 时完全离线；openai_compat 时走 OpenAI 兼容接口（本项目接阿里云百炼千问）
+    llm_provider: str = field(default_factory=lambda: _env("LLM_PROVIDER", "auto"))
+    llm_api_key: str = field(default_factory=lambda: _env("LLM_API_KEY"), repr=False)
+    llm_base_url: str = field(default_factory=lambda: _env(
+        "LLM_BASE_URL", "https://ws-a93zpgp6pfmljj5k.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"))
+    llm_model: str = field(default_factory=lambda: _env("LLM_MODEL", "qwen-plus"))
+    llm_backup_model: str = field(default_factory=lambda: _env("LLM_BACKUP_MODEL", "qwen-flash"))
+    llm_judge_model: str = field(default_factory=lambda: _env("LLM_JUDGE_MODEL", "qwen-max"))
+    llm_timeout_s: float = field(default_factory=lambda: float(_env("LLM_TIMEOUT_S", "20")))
+    llm_max_retries: int = field(default_factory=lambda: int(_env("LLM_MAX_RETRIES", "1")))
+
+    db_path: Path = field(default_factory=lambda: Path(_env("APP_DB_PATH", str(ROOT / "data" / "app.db"))))
+    seed_dir: Path = ROOT / "data" / "seed"
+    policy_dir: Path = ROOT / "data" / "policies"
+    # 模拟“今天”：所有时效判断都以它为准，保证演示和评测结果可复现
+    sim_now: datetime = field(default_factory=lambda: datetime.fromisoformat(_env("SIM_NOW", "2026-12-15T10:00:00")))
+
+    @property
+    def resolved_provider(self) -> str:
+        if self.llm_provider in ("mock", "openai_compat"):
+            return self.llm_provider
+        return "openai_compat" if self.llm_api_key else "mock"
+
+
+def get_settings() -> Settings:
+    return Settings()

@@ -8,8 +8,8 @@
 
 | 检查点 | 内容 | 状态 |
 | --- | --- | --- |
-| CP1 业务底座 | 业务设定、模拟数据、政策库、评测集 v0 | 已完成，待确认 |
-| CP2 工程骨架 | 项目结构、LLM Gateway、Trace 与审计 | 未开始 |
+| CP1 业务底座 | 业务设定、模拟数据、政策库、评测集 v0 | 已通过 |
+| CP2 工程骨架 | 项目结构、LLM Gateway、Trace 与审计 | 已完成，待确认 |
 | CP3 认知层 | 意图三层漏斗、槽位、多意图、指代 | 未开始 |
 | CP4 事实层 | 只读工具（防越权）、政策 RAG | 未开始 |
 | CP5 编排闭环 | LangGraph 状态图、生成、守卫、转人工 | 未开始 |
@@ -21,6 +21,14 @@
 ## 目录
 
 ```
+app/config.py      配置（全部来自环境变量）
+app/llm/           LLM Gateway：模型别名、超时重试、降级链、熔断、Mock
+app/audit/         Trace 与审计落库、回放
+app/data/          SQLite 业务库与运行时表
+app/identity/      登录态、会话短期记忆
+app/knowledge/     政策台账与版本选择
+app/orchestrator/  编排（CP2 为最小链路，CP5 换成 LangGraph 状态图）
+app/gateway/       HTTP 接口
 data/policies/     政策台账（14 项政策、16 个版本，带生效期）
 data/seed/         模拟业务数据（用户、商品、订单、物流、售后）
 eval/              评测集 v0（100 条）与红队用例（20 条）
@@ -29,11 +37,30 @@ tests/             数据一致性测试
 docs/              业务设定、意图体系、检查点报告
 ```
 
-## 快速验证（CP1）
+## 运行
 
 ```bash
 pip install -r requirements-dev.txt
-python scripts/gen_seed_data.py     # 重新生成模拟数据
-python scripts/build_eval_v0.py     # 重新生成评测集
-python -m pytest -q                 # 数据、政策、评测集一致性测试
+python -m pytest -q                       # 全部测试
+python scripts/init_db.py                 # 用模拟数据重建 SQLite（首次启动也会自动建库）
+uvicorn app.gateway.api:app --port 8000   # 启动服务
 ```
+
+没有设置 `LLM_API_KEY` 时自动进入 Mock 模式，不访问网络也能跑通全流程。接入千问：
+
+```bash
+export LLM_API_KEY=...                    # 只放在环境变量里，不要写进文件
+python scripts/llm_ping.py                # 连通测试：主模型、备用模型、裁判模型、JSON 模式
+```
+
+其余配置见 `.env.example`。
+
+```bash
+curl -s localhost:8000/v1/chat -H 'Authorization: Bearer demo-U1001' \
+     -H 'Content-Type: application/json' -d '{"message": "你好"}'
+curl -s localhost:8000/v1/audit/<trace_id>   # 回放这条回复的完整决策链
+```
+
+`demo-U1001` 是演示用登录 token，代表用户 U1001 已登录（L2）；不带 token 为匿名（L1）。
+
+数据与评测集可以重新生成：`python scripts/gen_seed_data.py`、`python scripts/build_eval_v0.py`。

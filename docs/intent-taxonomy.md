@@ -28,9 +28,9 @@
 | 意图 | 说明 | 槽位 | 可信等级 | 工具 | 政策域 |
 | --- | --- | --- | --- | --- | --- |
 | `product.info` | 规格、材质、尺码、功能、价格 | product | L1 | `product.search`、`product.get_detail` | P-VAT |
-| `product.stock` | 是否有货 | product | L1 | `product.get_detail` | — |
+| `product.stock` | 是否有货 | product | L1 | `product.search`、`product.get_detail` | — |
 | `order.list` | 我的订单、最近买了什么 | — | L2 | `order.list` | — |
-| `order.status` | 订单状态 | order_id | L3 | `order.get_detail` | P-SHP |
+| `order.status` | 订单状态 | order_id | L3 | `order.get_detail`、`logistics.track` | P-SHP |
 | `order.logistics` | 物流到哪了、什么时候到 | order_id | L3 | `order.get_detail`、`logistics.track` | P-SHP、P-CUS |
 | `order.cancel` | 取消订单（写操作） | order_id | L3 | `order.get_detail` | — |
 | `order.modify_address` | 修改收货地址（写操作） | order_id | L3 | `order.get_detail` | P-SVC |

@@ -25,12 +25,23 @@ class Settings:
     llm_judge_model: str = field(default_factory=lambda: _env("LLM_JUDGE_MODEL", "qwen-max"))
     llm_timeout_s: float = field(default_factory=lambda: float(_env("LLM_TIMEOUT_S", "20")))
     llm_max_retries: int = field(default_factory=lambda: int(_env("LLM_MAX_RETRIES", "1")))
+    # 向量与重排：同一个百炼工作空间提供，重排接口不在 compatible-mode 路径下，单独配置
+    embed_model: str = field(default_factory=lambda: _env("EMBED_MODEL", "text-embedding-v4"))
+    rerank_model: str = field(default_factory=lambda: _env("RERANK_MODEL", "qwen3.7-text-rerank"))
+    rerank_url: str = field(default_factory=lambda: _env("RERANK_URL"))
 
     db_path: Path = field(default_factory=lambda: Path(_env("APP_DB_PATH", str(ROOT / "data" / "app.db"))))
     seed_dir: Path = ROOT / "data" / "seed"
     policy_dir: Path = ROOT / "data" / "policies"
+    index_dir: Path = field(default_factory=lambda: Path(_env("INDEX_DIR", str(ROOT / "data" / "index"))))
     # 模拟“今天”：所有时效判断都以它为准，保证演示和评测结果可复现
     sim_now: datetime = field(default_factory=lambda: datetime.fromisoformat(_env("SIM_NOW", "2026-12-15T10:00:00")))
+
+    @property
+    def resolved_rerank_url(self) -> str:
+        if self.rerank_url:
+            return self.rerank_url
+        return self.llm_base_url.rstrip("/").replace("/compatible-mode/v1", "/compatible-api/v1") + "/reranks"
 
     @property
     def resolved_provider(self) -> str:

@@ -8,3 +8,7 @@ __pycache__/
 .pytest_cache/
 models/
 .chroma/
+data/index/
+*.db-shm
+*.db-wal
+!.env.example

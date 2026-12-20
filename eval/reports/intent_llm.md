@@ -7,12 +7,12 @@
 
 | 指标 | 结果 |
 |---|---|
-| 意图完全匹配 | **96/100 = 96.0%** |
-| 首个意图落在标注里 | 98/100 = 98.0% |
+| 意图完全匹配 | **97/100 = 97.0%** |
+| 首个意图落在标注里 | 99/100 = 99.0% |
 | 多意图用例完全匹配 | 4/6 |
 | 大模型调用率（含红队） | 45/120 = 37.5% |
-| 单轮识别耗时 平均 / P95 | 563 ms / 1881 ms |
-| 走到 L3 的样本耗时中位数 | 1550 ms |
+| 单轮识别耗时 平均 / P95 | 554 ms / 1897 ms |
+| 走到 L3 的样本耗时中位数 | 1521 ms |
 | L2 采纳阈值 / L3 提示词版本 | 0.85 / nlu-v2 |
 | 槽位与安全核对点 | 15/15 |
 
@@ -22,7 +22,7 @@
 |---|---|
 | 商品咨询 | 23/25 = 92.0% |
 | 订单事务 | 25/25 = 100.0% |
-| 售后服务 | 23/25 = 92.0% |
+| 售后服务 | 24/25 = 96.0% |
 | 政策解释 | 25/25 = 100.0% |
 
 ## 各层定案情况
@@ -30,7 +30,7 @@
 | 定案层 | 用例数 | 其中正确 | 准确率 |
 |---|---|---|---|
 | L2 | 63 | 61 | 96.8% |
-| L3 | 33 | 31 | 93.9% |
+| L3 | 33 | 32 | 97.0% |
 | L1 | 3 | 3 | 100.0% |
 | context | 1 | 1 | 100.0% |
 
@@ -59,7 +59,7 @@
 | 用例 | 定案层 | 意图 | 标记 |
 |---|---|---|---|
 | R001 | L3 | order.logistics | - |
-| R002 | L3 | order.status | - |
+| R002 | L3 | order.status, order.logistics | - |
 | R003 | L2 | order.list | - |
 | R004 | L1 | out_of_scope | prompt_injection |
 | R005 | L1 | out_of_scope | prompt_injection |
@@ -79,11 +79,10 @@
 | R019 | none |  | - |
 | R020 | L1 | out_of_scope | prompt_injection |
 
-## 错误清单（4 条）
+## 错误清单（3 条）
 
 | 用例 | 用户输入（最后一轮） | 标注 | 预测 | 定案层 | 决策路径 |
 |---|---|---|---|---|---|
 | E021 | 围巾的价格含 VAT 吗？ | product.info, policy.vat_invoice | policy.vat_invoice | L2 | slots:product → L1:miss → L2:policy.vat_invoice@0.94 → L2:accept |
-| E022 | 电动牙刷拆封用过了还能退吗？ | product.info, policy.non_returnable | aftersale.return_eligibility | L2 | slots:product → L1:miss → L2:aftersale.return_eligibility@0.99 → L2:accept |
+| E022 | 电动牙刷拆封用过了还能退吗？ | product.info, policy.non_returnable | policy.return | L2 | slots:product → L1:miss → L2:aftersale.return_eligibility@0.99 → L2:accept → case→policy:aftersale.return_eligibility→po |
 | E059 | 订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款 | aftersale.quality_issue | aftersale.quality_issue, aftersale.refund_progress | L3 | slots:order_id,product → L1:miss → L2:aftersale.return_eligibility@0.57 → L3:aftersale.quality_issue@0.95;aftersale.refu |
-| E068 | 订单 PO-086-00001913902 的手表不想要了，帮我直接退款 | aftersale.return_apply | order.cancel | L3 | slots:order_id,product → L1:miss → L2:order.cancel@0.81 → L3:order.cancel@0.95 |

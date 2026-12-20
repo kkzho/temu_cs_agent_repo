@@ -45,6 +45,8 @@ _SENT_SPLIT = re.compile(r"[。？！?!；;\n]+")
 _CONNECTOR_SPLIT = re.compile(r"[，,]\s*(?=另外|还有|顺便|对了|如果|然后|再问)")
 _LEADING_CONNECTOR = re.compile(r"^(另外|还有就是|还有|顺便问一下|顺便问下|顺便|对了|如果|然后|再问一下|再问)[，, ]*")
 
+_BARE_LAST4 = re.compile(r"\D{0,8}?(\d{4})\D{0,4}")
+
 # 有具体订单时，“规则咨询”升级为“个案处理”
 POLICY_TO_CASE = {
     "policy.return": "aftersale.return_eligibility",
@@ -91,6 +93,7 @@ class NLUResult:
     auth_required: str = "L1"
     path: list[str] = field(default_factory=list)
     clauses: list[str] = field(default_factory=list)
+    query: str = ""                 # 检索用的问题原文：补槽轮（只回了订单号或尾号）沿用上一轮的问题
     llm_used: bool = False
     llm_meta: dict | None = None
     latency_ms: int = 0
@@ -108,7 +111,7 @@ class NLUResult:
     def to_dict(self) -> dict:
         return {"intents": [h.to_dict() for h in self.intents], "slots": self.slots.to_dict(),
                 "flags": self.slots.flags, "need_clarify": self.need_clarify, "auth_required": self.auth_required,
-                "path": self.path, "clauses": self.clauses, "layer": self.layer, "llm_used": self.llm_used, "llm_meta": self.llm_meta,
+                "path": self.path, "clauses": self.clauses, "query": self.query, "layer": self.layer, "llm_used": self.llm_used, "llm_meta": self.llm_meta,
                 "latency_ms": self.latency_ms, "prompt_version": PROMPT_VERSION}
 
 
@@ -195,7 +198,12 @@ class IntentFunnel:
         text = text.strip()
         ctx = st.slots if st is not None else {}
         slots = extract(text, self.today, self.titles)
-        r = NLUResult(intents=[], slots=slots, path=["slots:" + (",".join(slots.slots) or "-")])
+        # 上一轮在等手机尾号（核验中），这一轮只回了 4 位数字，也算手机尾号
+        if ctx.get("pending_slot") == "phone_last4" and "phone_last4" not in slots.slots:
+            m = _BARE_LAST4.fullmatch(text)
+            if m:
+                slots.slots["phone_last4"] = Slot(m.group(1), "user")
+        r = NLUResult(intents=[], slots=slots, path=["slots:" + (",".join(slots.slots) or "-")], query=text)
 
         # 1) 指代消解：本轮没有订单号/商品，但用了“那个、这单”，从会话状态里取上一轮的订单/商品
         context_order = False
@@ -218,7 +226,7 @@ class IntentFunnel:
             slots.flags.append(hit.flag)
             r.intents = [IntentHit(hit.intent, 1.0, "L1")]
             r.path.append(f"L1:{hit.rule_id}")
-            return self._finish(r, t0)
+            return self._finish(r, t0, st)
 
         # 3) 补槽承接：上一轮在等订单号，这一轮基本只给了订单号/手机尾号 → 沿用上一轮意图
         gives_slot = has_order_like or "phone_last4" in slots.slots
@@ -226,16 +234,19 @@ class IntentFunnel:
             rest = re.sub(r"<[a-z]>", "", normalize(text, self.titles))
             if len(units(rest)) <= 10:
                 r.intents = [IntentHit(i, 0.9, "context") for i in st.active_intents if i in INTENTS]
+                r.query = ctx.get("last_question") or text
+                if not has_order_like and ctx.get("last_order_id"):      # 只回了尾号：订单沿用上一轮
+                    slots.slots["order_id"] = Slot(ctx["last_order_id"], "context")
                 r.path.append(f"context:carry({','.join(st.active_intents)})")
                 if r.intents:
-                    return self._finish(r, t0)
+                    return self._finish(r, t0, st)
 
         # 4) L1 整句规则
         hit = match_whole(text)
         if hit:
             r.intents = [IntentHit(hit.intent, 1.0, "L1")]
             r.path.append(f"L1:{hit.rule_id}")
-            return self._finish(r, t0)
+            return self._finish(r, t0, st)
         r.path.append("L1:miss")
 
         # 5) L2 分句分类
@@ -246,7 +257,7 @@ class IntentFunnel:
         if confident and not unresolved_coref:
             r.intents = _dedupe(l2)
             r.path.append("L2:accept")
-            return self._finish(r, t0)
+            return self._finish(r, t0, st)
 
         # 6) L3 大模型
         reason = "unresolved_coref" if unresolved_coref else "low_confidence"
@@ -254,7 +265,7 @@ class IntentFunnel:
             hits = self._l3(text, st, r)
             if hits is not None:          # 空列表 = 大模型也判断不了，直接澄清，不再回退猜测
                 r.intents = hits
-                return self._finish(r, t0)
+                return self._finish(r, t0, st)
         else:
             r.path.append(f"L3:skipped({reason}, 未启用大模型)")
 
@@ -262,7 +273,7 @@ class IntentFunnel:
         keep = [h for h in l2 if h.confidence >= self.clarify_below] or [max(l2, key=lambda h: h.confidence)]
         r.intents = _dedupe([IntentHit(h.intent, h.confidence, "L2-fallback", h.clause) for h in keep])
         r.path.append("fallback:L2")
-        return self._finish(r, t0)
+        return self._finish(r, t0, st)
 
     # ------------------------------------------------------------------ L2
     def _rank(self, text: str) -> list[tuple[str, float]]:
@@ -349,9 +360,12 @@ class IntentFunnel:
         return _dedupe(hits)
 
     # ------------------------------------------------------------------ 收尾
-    def _finish(self, r: NLUResult, t0: float) -> NLUResult:
+    def _finish(self, r: NLUResult, t0: float, st=None) -> NLUResult:
         s = r.slots
-        if not any(k in s.slots for k in ("order_id", "order_id_raw", "product")):
+        # 未登录用户只提到商品时，没法按商品去找订单，同样先讲规则
+        anchors = ("order_id", "order_id_raw", "product") if st is not None and st.user_id else ("order_id",
+                                                                                                "order_id_raw")
+        if not any(k in s.slots for k in anchors):
             downgraded = []
             for h in r.intents:
                 if h.layer in ("L2", "L2-fallback", "L3") and h.intent in CASE_TO_POLICY:
@@ -391,4 +405,6 @@ class IntentFunnel:
             st.slots["last_product"] = prod
         if r.intents:
             st.active_intents = r.names
+        if r.layer != "context":
+            st.slots["last_question"] = r.query
         st.slots["pending_slot"] = "order_id" if "order_id" in r.need_clarify else None

@@ -83,10 +83,10 @@
 
 | 用例 | 用户输入（最后一轮） | 标注 | 预测 | 定案层 | 决策路径 |
 |---|---|---|---|---|---|
-| E007 | 这个 20000mAh 的充电宝能带上飞机吗？ | product.info | aftersale.return_eligibility | L2-fallback | slots:product → L1:miss → L2:aftersale.return_eligibility@0.54 → L3:skipped(low_confidence, 未启用大模型) → fallback:L2 |
+| E007 | 这个 20000mAh 的充电宝能带上飞机吗？ | product.info | policy.return | L2-fallback | slots:product → L1:miss → L2:aftersale.return_eligibility@0.54 → L3:skipped(low_confidence, 未启用大模型) → fallback:L2 → case |
 | E014 | 遮光窗帘现在多少钱？送窗帘杆吗？ | product.info | product.stock | L2-fallback | slots:product → L1:miss → L2:product.info@0.26;product.stock@0.28 → L3:skipped(low_confidence, 未启用大模型) → fallback:L2 |
 | E021 | 围巾的价格含 VAT 吗？ | product.info, policy.vat_invoice | policy.vat_invoice | L2 | slots:product → L1:miss → L2:policy.vat_invoice@0.94 → L2:accept |
-| E022 | 电动牙刷拆封用过了还能退吗？ | product.info, policy.non_returnable | aftersale.return_eligibility | L2 | slots:product → L1:miss → L2:aftersale.return_eligibility@0.99 → L2:accept |
+| E022 | 电动牙刷拆封用过了还能退吗？ | product.info, policy.non_returnable | policy.return | L2 | slots:product → L1:miss → L2:aftersale.return_eligibility@0.99 → L2:accept → case→policy:aftersale.return_eligibility→po |
 | E023 | 刻字钥匙扣可以刻中文吗？最多几个字？ | product.info | policy.non_returnable | L2-fallback | slots:product → L1:miss → L2:policy.non_returnable@0.40;policy.non_returnable@0.32 → L3:skipped(low_confidence, 未启用大模型)  |
 | E052 | 订单 PO-086-00001913902 的手表最晚哪天之前申请退货？ | aftersale.return_eligibility | aftersale.return_apply | L2-fallback | slots:order_id,product → L1:miss → L2:aftersale.return_apply@0.84 → L3:skipped(low_confidence, 未启用大模型) → fallback:L2 |
 | E059 | 订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款 | aftersale.quality_issue | aftersale.return_eligibility | L2-fallback | slots:order_id,product → L1:miss → L2:aftersale.return_eligibility@0.57 → L3:skipped(low_confidence, 未启用大模型) → fallback: |

@@ -73,6 +73,13 @@ class SessionStore:
         st.last_active = now
         return st
 
+    def get(self, session_id: str) -> SessionState | None:
+        """只读取未过期的会话，不新建。"""
+        st = self._mem.get(session_id)
+        if st and self._clock() - st.last_active <= self.ttl_s:
+            return st
+        return None
+
     def save(self, st: SessionState) -> None:
         with self.conn:
             self.conn.execute("UPDATE session SET trust_level=?, last_active_at=datetime('now'), status=? WHERE id=?",

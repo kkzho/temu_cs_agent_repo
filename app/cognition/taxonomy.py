@@ -25,10 +25,10 @@ class IntentDef:
 _D = IntentDef
 INTENTS: dict[str, IntentDef] = {d.name: d for d in [
     _D("product.info", "商品规格、材质、尺码、功能、价格、发货地", tools=("product.search", "product.get_detail")),
-    _D("product.stock", "商品是否有货", tools=("product.get_detail",)),
+    _D("product.stock", "商品是否有货", tools=("product.search", "product.get_detail")),
     _D("order.list", "我的订单列表、最近买了什么", trust="L2", tools=("order.list",)),
     _D("order.status", "订单状态：是否发货、签收、取消、配送方式与运费", trust="L3", slots=("order_id",),
-       tools=("order.get_detail",), policies=("P-SHP",)),
+       tools=("order.get_detail", "logistics.track"), policies=("P-SHP",)),
     _D("order.logistics", "物流轨迹：包裹到哪了、什么时候到、清关进度", trust="L3", slots=("order_id",),
        tools=("order.get_detail", "logistics.track"), policies=("P-SHP", "P-CUS")),
     _D("order.cancel", "取消订单（写操作，只生成确认卡片）", trust="L3", slots=("order_id",),

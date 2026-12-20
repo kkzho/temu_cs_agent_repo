@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | CP1 业务底座 | 业务设定、模拟数据、政策库、评测集 v0 | 已通过 |
 | CP2 工程骨架 | 项目结构、LLM Gateway、Trace 与审计 | 已通过 |
-| CP3 认知层 | 意图三层漏斗、槽位、多意图、指代（真实千问 96/100） | 已完成，待确认 |
-| CP4 事实层 | 只读工具（防越权）、政策 RAG | 未开始 |
+| CP3 认知层 | 意图三层漏斗、槽位、多意图、指代（真实千问 96/100） | 已通过 |
+| CP4 事实层 | 只读工具与 L3 核验（越权 0 次）、政策混合检索（Recall@3 54/55） | 已完成，待确认 |
 | CP5 编排闭环 | LangGraph 状态图、生成、守卫、转人工 | 未开始 |
 | CP6 演示与评测 | 网页 + 决策链面板 + 评测报告 | 未开始 |
 | CP7 真实验证与交付 | 真实大模型全量评测、运行报告、复盘 | 未开始 |
@@ -22,12 +22,14 @@
 
 ```
 app/config.py      配置（全部来自环境变量）
-app/llm/           LLM Gateway：模型别名、超时重试、降级链、熔断、Mock
+app/llm/           LLM Gateway：模型别名、超时重试、降级链、熔断、Mock；向量与重排客户端
 app/audit/         Trace 与审计落库、回放
 app/data/          SQLite 业务库与运行时表
-app/identity/      登录态、会话短期记忆
+app/identity/      登录态、会话短期记忆、L3 订单核验
 app/cognition/     认知层：意图体系、槽位抽取、L1 规则、L2 分类器、三层漏斗
-app/knowledge/     政策台账与版本选择
+app/tools/         领域只读工具与工具网关（意图白名单、参数校验、核验与归属校验）
+app/facts/         事实收集：核验 → 工具 → 政策检索 → 事实包
+app/knowledge/     政策台账与版本选择、政策混合检索（BM25 + 向量 + 意图先验 + 重排）
 app/orchestrator/  编排（CP2 为最小链路，CP5 换成 LangGraph 状态图）
 app/gateway/       HTTP 接口
 data/policies/     政策台账（14 项政策、16 个版本，带生效期）
@@ -72,5 +74,19 @@ curl -s localhost:8000/v1/nlu -H 'Content-Type: application/json' \
      -d '{"message": "订单 PO-086-00001122001 的耳机还能退吗？另外退款多久到账？"}'
 python scripts/eval_intent.py --mode offline   # 意图评测（离线）；--mode llm 用真实千问，--mode sweep 做阈值扫描
 ```
+
+订单核验与政策检索（CP4）：
+
+```bash
+# 1) 问订单 → 返回 action=verify；2) 同一 session_id 回“手机尾号 0100” → 核验通过并回答
+curl -s localhost:8000/v1/chat -H 'Authorization: Bearer demo-U1001' -H 'Content-Type: application/json' \
+     -d '{"message": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？"}'
+curl -s localhost:8000/v1/retrieve -H 'Content-Type: application/json' \
+     -d '{"query": "电子产品退货期多少天", "on": "2026-10-25"}'
+python scripts/eval_retrieval.py --mode offline  # 检索消融；--mode llm 加千问向量与重排
+python scripts/eval_facts.py --mode offline      # 事实层整链：越权、核验、工具、政策、事实覆盖
+```
+
+打开 `http://localhost:8000` 会跳到接口文档页 `/docs`，可以直接在页面上试。
 
 数据与评测集可以重新生成：`python scripts/gen_seed_data.py`、`python scripts/build_eval_v0.py`。

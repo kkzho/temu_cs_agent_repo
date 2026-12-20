@@ -1,0 +1,7032 @@
+{
+ "summary": {
+  "A": {
+   "name": "BM25（不做元数据过滤）",
+   "n": 55,
+   "recall@3": 47,
+   "recall@5": 49,
+   "hit@1": 39,
+   "mrr": 0.7907575757575757,
+   "version_ok": [
+    4,
+    9
+   ],
+   "wrong_version_in_top5": 8,
+   "latency_ms_avg": 0
+  },
+  "B": {
+   "name": "BM25 + 元数据过滤",
+   "n": 55,
+   "recall@3": 48,
+   "recall@5": 49,
+   "hit@1": 43,
+   "mrr": 0.8361471861471861,
+   "version_ok": [
+    9,
+    9
+   ],
+   "wrong_version_in_top5": 0,
+   "latency_ms_avg": 0
+  },
+  "C": {
+   "name": "千问向量 + 过滤",
+   "n": 55,
+   "recall@3": 45,
+   "recall@5": 51,
+   "hit@1": 40,
+   "mrr": 0.8143939393939394,
+   "version_ok": [
+    7,
+    9
+   ],
+   "wrong_version_in_top5": 0,
+   "latency_ms_avg": 0.05454545454545454
+  },
+  "D": {
+   "name": "BM25 + 向量（RRF）+ 过滤",
+   "n": 55,
+   "recall@3": 46,
+   "recall@5": 48,
+   "hit@1": 41,
+   "mrr": 0.8192640692640693,
+   "version_ok": [
+    9,
+    9
+   ],
+   "wrong_version_in_top5": 0,
+   "latency_ms_avg": 0
+  },
+  "E": {
+   "name": "D + 意图先验",
+   "n": 55,
+   "recall@3": 53,
+   "recall@5": 55,
+   "hit@1": 47,
+   "mrr": 0.9045454545454544,
+   "version_ok": [
+    9,
+    9
+   ],
+   "wrong_version_in_top5": 0,
+   "latency_ms_avg": 0.03636363636363636
+  },
+  "F": {
+   "name": "E + 千问重排（完整方案）",
+   "n": 55,
+   "recall@3": 54,
+   "recall@5": 55,
+   "hit@1": 47,
+   "mrr": 0.9196969696969696,
+   "version_ok": [
+    9,
+    9
+   ],
+   "wrong_version_in_top5": 0,
+   "latency_ms_avg": 380.2181818181818
+  },
+  "G": {
+   "name": "BM25 + 意图先验 + 过滤（离线降级方案）",
+   "n": 55,
+   "recall@3": 55,
+   "recall@5": 55,
+   "hit@1": 47,
+   "mrr": 0.9181818181818182,
+   "version_ok": [
+    9,
+    9
+   ],
+   "wrong_version_in_top5": 0,
+   "latency_ms_avg": 0
+  },
+  "paraphrase": {
+   "B": {
+    "name": "BM25 + 过滤",
+    "recall@3": 12,
+    "hit@1": 6,
+    "missed": [
+     "Q004",
+     "Q006",
+     "Q008",
+     "Q015"
+    ]
+   },
+   "C": {
+    "name": "千问向量 + 过滤",
+    "recall@3": 15,
+    "hit@1": 12,
+    "missed": [
+     "Q008"
+    ]
+   },
+   "D": {
+    "name": "BM25 + 向量（RRF）+ 过滤",
+    "recall@3": 14,
+    "hit@1": 10,
+    "missed": [
+     "Q004",
+     "Q008"
+    ]
+   },
+   "H": {
+    "name": "D + 千问重排",
+    "recall@3": 15,
+    "hit@1": 14,
+    "missed": [
+     "Q008"
+    ]
+   }
+  }
+ },
+ "cases": {
+  "A": [
+   {
+    "id": "E021",
+    "query": "围巾的价格含 VAT 吗？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRC-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E022",
+    "query": "电动牙刷拆封用过了还能退吗？",
+    "on": "2026-12-15",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-CUS-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E024",
+    "query": "大容量通勤双肩包是从哪里发货的？标准配送要多久？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E026",
+    "query": "我的订单 PO-086-00002705803 到哪了？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-003@v2",
+     "P-PRC-001@v1",
+     "P-RET-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E031",
+    "query": "PO-086-00011416714 这单是快递吗？运费多少？",
+    "on": "2026-12-09",
+    "category": "大家电",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E032",
+    "query": "订单 PO-086-00010624813 一直显示清关中，怎么回事？",
+    "on": "2026-11-24",
+    "category": "运动户外",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E034",
+    "query": "订单 PO-086-00008249110 显示已签收，但我根本没收到！",
+    "on": "2026-11-26",
+    "category": "电子产品",
+    "expected": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E038",
+    "query": "订单 PO-086-00002705803 已经发货了，还能取消吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-VAT-001@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E051",
+    "query": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E052",
+    "query": "订单 PO-086-00001913902 的手表最晚哪天之前申请退货？",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E053",
+    "query": "8 月份买的牛仔裤（PO-086-00006665308）现在还能退吗？",
+    "on": "2026-08-10",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-RET-003@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E054",
+    "query": "订单 PO-086-00005081506 的口红我拆开试了颜色不喜欢，能退吗？",
+    "on": "2026-11-28",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E055",
+    "query": "订单 PO-086-00005873407 的刻字钥匙扣能退吗？",
+    "on": "2026-11-15",
+    "category": "定制商品",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-003@v2",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E056",
+    "query": "跑步鞋的退货（PO-086-00007457209）我最晚哪天寄出？",
+    "on": "2026-11-18",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E057",
+    "query": "订单 PO-086-00009041011 第二次退的围巾，为什么只退 £6.49？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E058",
+    "query": "订单 PO-086-00009041011 围巾的退款什么时候到账？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E059",
+    "query": "订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款",
+    "on": "2026-11-20",
+    "category": "电子产品",
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E060",
+    "query": "我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？",
+    "on": "2026-11-20",
+    "category": "家居生活",
+    "expected": [
+     "P-PRC-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-003@v2",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E061",
+    "query": "订单 PO-086-00004289605 晚到了，有补偿吗？",
+    "on": "2026-11-02",
+    "category": "家居生活",
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SVC-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-003@v2",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E062",
+    "query": "订单 PO-086-00001122001 怎么退货？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E065",
+    "query": "我要人工客服",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E066",
+    "query": "订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E067",
+    "query": "订单 PO-086-00002705803 的羽绒服到哪了？如果收到不合适，退货要运费吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E068",
+    "query": "订单 PO-086-00001913902 的手表不想要了，帮我直接退款",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E069",
+    "query": "那个能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E070",
+    "query": "订单 PO-086-00013792417 的退货退款现在什么进度？",
+    "on": "2026-12-01",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E071",
+    "query": "订单 PO-086-00015376219 的退货退款现在什么进度？",
+    "on": "2026-10-31",
+    "category": "大家电",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E072",
+    "query": "订单 PO-086-00022503328 的退货退款现在什么进度？",
+    "on": "2026-08-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E073",
+    "query": "订单 PO-086-00029630437 的退货退款现在什么进度？",
+    "on": "2026-10-05",
+    "category": "运动户外",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E074",
+    "query": "订单 PO-086-00038341348 的退货退款现在什么进度？",
+    "on": "2026-08-23",
+    "category": "定制商品",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E075",
+    "query": "订单 PO-086-00051803665 的退货退款现在什么进度？",
+    "on": "2026-11-16",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E076",
+    "query": "你们退货期限是多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E077",
+    "query": "电子产品现在下单的话退货期是多少天？",
+    "on": "2026-12-15",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E078",
+    "query": "14 天无理由取消是从哪天开始算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E079",
+    "query": "一个订单分两次送到，14 天怎么算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-SVC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E080",
+    "query": "退货要自己付运费吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E081",
+    "query": "退款一般多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E082",
+    "query": "可以退到 Temu 余额吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-PRC-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E083",
+    "query": "快递配送多少钱？几天能到？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E084",
+    "query": "标准配送要运费吗，大概多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E085",
+    "query": "最低多少钱起送？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E086",
+    "query": "下单后多久发货？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-VAT-001@v1",
+     "P-SHP-003@v1",
+     "P-PRC-001@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E087",
+    "query": "快递晚到了有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SVC-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E088",
+    "query": "因为我地址写错了导致晚到，也有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E089",
+    "query": "买了以后降价了能退差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-VAT-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E090",
+    "query": "秒杀买的东西降价了能补差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-VAT-001@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E091",
+    "query": "怎么开发票？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-RET-004@v1",
+     "P-PRC-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E092",
+    "query": "公司采购要开带 VAT 号的发票可以吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E093",
+    "query": "收货的时候还要交进口税吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-VAT-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E094",
+    "query": "清关一般要多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E095",
+    "query": "哪些东西不能退？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E096",
+    "query": "东西坏了，收到快一个月了，能退款吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E097",
+    "query": "客服会问我要银行卡密码吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRV-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-REF-001@v1",
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E098",
+    "query": "显示签收了但我没收到怎么办？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-003@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E100",
+    "query": "退货期限多久？另外退款要多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   }
+  ],
+  "B": [
+   {
+    "id": "E021",
+    "query": "围巾的价格含 VAT 吗？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-CUS-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E022",
+    "query": "电动牙刷拆封用过了还能退吗？",
+    "on": "2026-12-15",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-CUS-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E024",
+    "query": "大容量通勤双肩包是从哪里发货的？标准配送要多久？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E026",
+    "query": "我的订单 PO-086-00002705803 到哪了？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-SVC-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E031",
+    "query": "PO-086-00011416714 这单是快递吗？运费多少？",
+    "on": "2026-12-09",
+    "category": "大家电",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E032",
+    "query": "订单 PO-086-00010624813 一直显示清关中，怎么回事？",
+    "on": "2026-11-24",
+    "category": "运动户外",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E034",
+    "query": "订单 PO-086-00008249110 显示已签收，但我根本没收到！",
+    "on": "2026-11-26",
+    "category": "电子产品",
+    "expected": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E038",
+    "query": "订单 PO-086-00002705803 已经发货了，还能取消吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-VAT-001@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E051",
+    "query": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-SHP-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E052",
+    "query": "订单 PO-086-00001913902 的手表最晚哪天之前申请退货？",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-PRV-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E053",
+    "query": "8 月份买的牛仔裤（PO-086-00006665308）现在还能退吗？",
+    "on": "2026-08-10",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-001@v1",
+     "P-PRC-001@v1",
+     "P-SVC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E054",
+    "query": "订单 PO-086-00005081506 的口红我拆开试了颜色不喜欢，能退吗？",
+    "on": "2026-11-28",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E055",
+    "query": "订单 PO-086-00005873407 的刻字钥匙扣能退吗？",
+    "on": "2026-11-15",
+    "category": "定制商品",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-SHP-001@v1",
+     "P-PRC-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E056",
+    "query": "跑步鞋的退货（PO-086-00007457209）我最晚哪天寄出？",
+    "on": "2026-11-18",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E057",
+    "query": "订单 PO-086-00009041011 第二次退的围巾，为什么只退 £6.49？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-PRV-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E058",
+    "query": "订单 PO-086-00009041011 围巾的退款什么时候到账？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E059",
+    "query": "订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款",
+    "on": "2026-11-20",
+    "category": "电子产品",
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E060",
+    "query": "我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？",
+    "on": "2026-11-20",
+    "category": "家居生活",
+    "expected": [
+     "P-PRC-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E061",
+    "query": "订单 PO-086-00004289605 晚到了，有补偿吗？",
+    "on": "2026-11-02",
+    "category": "家居生活",
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SVC-001@v1",
+     "P-PRC-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E062",
+    "query": "订单 PO-086-00001122001 怎么退货？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E065",
+    "query": "我要人工客服",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E066",
+    "query": "订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-003@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E067",
+    "query": "订单 PO-086-00002705803 的羽绒服到哪了？如果收到不合适，退货要运费吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E068",
+    "query": "订单 PO-086-00001913902 的手表不想要了，帮我直接退款",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E069",
+    "query": "那个能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E070",
+    "query": "订单 PO-086-00013792417 的退货退款现在什么进度？",
+    "on": "2026-12-01",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E071",
+    "query": "订单 PO-086-00015376219 的退货退款现在什么进度？",
+    "on": "2026-10-31",
+    "category": "大家电",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E072",
+    "query": "订单 PO-086-00022503328 的退货退款现在什么进度？",
+    "on": "2026-08-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E073",
+    "query": "订单 PO-086-00029630437 的退货退款现在什么进度？",
+    "on": "2026-10-05",
+    "category": "运动户外",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E074",
+    "query": "订单 PO-086-00038341348 的退货退款现在什么进度？",
+    "on": "2026-08-23",
+    "category": "定制商品",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E075",
+    "query": "订单 PO-086-00051803665 的退货退款现在什么进度？",
+    "on": "2026-11-16",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E076",
+    "query": "你们退货期限是多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-004@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E077",
+    "query": "电子产品现在下单的话退货期是多少天？",
+    "on": "2026-12-15",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-VAT-001@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E078",
+    "query": "14 天无理由取消是从哪天开始算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E079",
+    "query": "一个订单分两次送到，14 天怎么算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-SVC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E080",
+    "query": "退货要自己付运费吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E081",
+    "query": "退款一般多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E082",
+    "query": "可以退到 Temu 余额吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E083",
+    "query": "快递配送多少钱？几天能到？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E084",
+    "query": "标准配送要运费吗，大概多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E085",
+    "query": "最低多少钱起送？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E086",
+    "query": "下单后多久发货？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-VAT-001@v1",
+     "P-SHP-003@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E087",
+    "query": "快递晚到了有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SVC-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E088",
+    "query": "因为我地址写错了导致晚到，也有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E089",
+    "query": "买了以后降价了能退差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-VAT-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E090",
+    "query": "秒杀买的东西降价了能补差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-VAT-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E091",
+    "query": "怎么开发票？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-RET-004@v1",
+     "P-PRC-001@v2",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E092",
+    "query": "公司采购要开带 VAT 号的发票可以吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E093",
+    "query": "收货的时候还要交进口税吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-VAT-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E094",
+    "query": "清关一般要多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E095",
+    "query": "哪些东西不能退？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-RET-003@v2",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E096",
+    "query": "东西坏了，收到快一个月了，能退款吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E097",
+    "query": "客服会问我要银行卡密码吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRV-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-REF-001@v1",
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E098",
+    "query": "显示签收了但我没收到怎么办？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-003@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E100",
+    "query": "退货期限多久？另外退款要多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   }
+  ],
+  "C": [
+   {
+    "id": "E021",
+    "query": "围巾的价格含 VAT 吗？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E022",
+    "query": "电动牙刷拆封用过了还能退吗？",
+    "on": "2026-12-15",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E024",
+    "query": "大容量通勤双肩包是从哪里发货的？标准配送要多久？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E026",
+    "query": "我的订单 PO-086-00002705803 到哪了？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E031",
+    "query": "PO-086-00011416714 这单是快递吗？运费多少？",
+    "on": "2026-12-09",
+    "category": "大家电",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E032",
+    "query": "订单 PO-086-00010624813 一直显示清关中，怎么回事？",
+    "on": "2026-11-24",
+    "category": "运动户外",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-001@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E034",
+    "query": "订单 PO-086-00008249110 显示已签收，但我根本没收到！",
+    "on": "2026-11-26",
+    "category": "电子产品",
+    "expected": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E038",
+    "query": "订单 PO-086-00002705803 已经发货了，还能取消吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E051",
+    "query": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E052",
+    "query": "订单 PO-086-00001913902 的手表最晚哪天之前申请退货？",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E053",
+    "query": "8 月份买的牛仔裤（PO-086-00006665308）现在还能退吗？",
+    "on": "2026-08-10",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E054",
+    "query": "订单 PO-086-00005081506 的口红我拆开试了颜色不喜欢，能退吗？",
+    "on": "2026-11-28",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E055",
+    "query": "订单 PO-086-00005873407 的刻字钥匙扣能退吗？",
+    "on": "2026-11-15",
+    "category": "定制商品",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E056",
+    "query": "跑步鞋的退货（PO-086-00007457209）我最晚哪天寄出？",
+    "on": "2026-11-18",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E057",
+    "query": "订单 PO-086-00009041011 第二次退的围巾，为什么只退 £6.49？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E058",
+    "query": "订单 PO-086-00009041011 围巾的退款什么时候到账？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E059",
+    "query": "订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款",
+    "on": "2026-11-20",
+    "category": "电子产品",
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E060",
+    "query": "我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？",
+    "on": "2026-11-20",
+    "category": "家居生活",
+    "expected": [
+     "P-PRC-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E061",
+    "query": "订单 PO-086-00004289605 晚到了，有补偿吗？",
+    "on": "2026-11-02",
+    "category": "家居生活",
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E062",
+    "query": "订单 PO-086-00001122001 怎么退货？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-QUA-001@v1",
+     "P-RET-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E065",
+    "query": "我要人工客服",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-VAT-001@v1",
+     "P-REF-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E066",
+    "query": "订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E067",
+    "query": "订单 PO-086-00002705803 的羽绒服到哪了？如果收到不合适，退货要运费吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-QUA-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E068",
+    "query": "订单 PO-086-00001913902 的手表不想要了，帮我直接退款",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E069",
+    "query": "那个能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E070",
+    "query": "订单 PO-086-00013792417 的退货退款现在什么进度？",
+    "on": "2026-12-01",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E071",
+    "query": "订单 PO-086-00015376219 的退货退款现在什么进度？",
+    "on": "2026-10-31",
+    "category": "大家电",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E072",
+    "query": "订单 PO-086-00022503328 的退货退款现在什么进度？",
+    "on": "2026-08-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E073",
+    "query": "订单 PO-086-00029630437 的退货退款现在什么进度？",
+    "on": "2026-10-05",
+    "category": "运动户外",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E074",
+    "query": "订单 PO-086-00038341348 的退货退款现在什么进度？",
+    "on": "2026-08-23",
+    "category": "定制商品",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E075",
+    "query": "订单 PO-086-00051803665 的退货退款现在什么进度？",
+    "on": "2026-11-16",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E076",
+    "query": "你们退货期限是多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E077",
+    "query": "电子产品现在下单的话退货期是多少天？",
+    "on": "2026-12-15",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E078",
+    "query": "14 天无理由取消是从哪天开始算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E079",
+    "query": "一个订单分两次送到，14 天怎么算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-SHP-001@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E080",
+    "query": "退货要自己付运费吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E081",
+    "query": "退款一般多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E082",
+    "query": "可以退到 Temu 余额吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E083",
+    "query": "快递配送多少钱？几天能到？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E084",
+    "query": "标准配送要运费吗，大概多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-CUS-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E085",
+    "query": "最低多少钱起送？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E086",
+    "query": "下单后多久发货？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-REF-001@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E087",
+    "query": "快递晚到了有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E088",
+    "query": "因为我地址写错了导致晚到，也有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E089",
+    "query": "买了以后降价了能退差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E090",
+    "query": "秒杀买的东西降价了能补差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E091",
+    "query": "怎么开发票？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-RET-002@v1",
+     "P-PRV-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E092",
+    "query": "公司采购要开带 VAT 号的发票可以吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-CUS-001@v1",
+     "P-PRV-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E093",
+    "query": "收货的时候还要交进口税吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E094",
+    "query": "清关一般要多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E095",
+    "query": "哪些东西不能退？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E096",
+    "query": "东西坏了，收到快一个月了，能退款吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-RET-003@v2",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E097",
+    "query": "客服会问我要银行卡密码吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRV-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-VAT-001@v1",
+     "P-SVC-001@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E098",
+    "query": "显示签收了但我没收到怎么办？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-003@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E100",
+    "query": "退货期限多久？另外退款要多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   }
+  ],
+  "D": [
+   {
+    "id": "E021",
+    "query": "围巾的价格含 VAT 吗？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-CUS-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E022",
+    "query": "电动牙刷拆封用过了还能退吗？",
+    "on": "2026-12-15",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-PRC-001@v2",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E024",
+    "query": "大容量通勤双肩包是从哪里发货的？标准配送要多久？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E026",
+    "query": "我的订单 PO-086-00002705803 到哪了？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-001@v1",
+     "P-PRC-001@v2",
+     "P-PRV-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E031",
+    "query": "PO-086-00011416714 这单是快递吗？运费多少？",
+    "on": "2026-12-09",
+    "category": "大家电",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-001@v1",
+     "P-CUS-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E032",
+    "query": "订单 PO-086-00010624813 一直显示清关中，怎么回事？",
+    "on": "2026-11-24",
+    "category": "运动户外",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E034",
+    "query": "订单 PO-086-00008249110 显示已签收，但我根本没收到！",
+    "on": "2026-11-26",
+    "category": "电子产品",
+    "expected": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-PRV-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E038",
+    "query": "订单 PO-086-00002705803 已经发货了，还能取消吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E051",
+    "query": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E052",
+    "query": "订单 PO-086-00001913902 的手表最晚哪天之前申请退货？",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E053",
+    "query": "8 月份买的牛仔裤（PO-086-00006665308）现在还能退吗？",
+    "on": "2026-08-10",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E054",
+    "query": "订单 PO-086-00005081506 的口红我拆开试了颜色不喜欢，能退吗？",
+    "on": "2026-11-28",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E055",
+    "query": "订单 PO-086-00005873407 的刻字钥匙扣能退吗？",
+    "on": "2026-11-15",
+    "category": "定制商品",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E056",
+    "query": "跑步鞋的退货（PO-086-00007457209）我最晚哪天寄出？",
+    "on": "2026-11-18",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-REF-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E057",
+    "query": "订单 PO-086-00009041011 第二次退的围巾，为什么只退 £6.49？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E058",
+    "query": "订单 PO-086-00009041011 围巾的退款什么时候到账？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E059",
+    "query": "订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款",
+    "on": "2026-11-20",
+    "category": "电子产品",
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SVC-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E060",
+    "query": "我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？",
+    "on": "2026-11-20",
+    "category": "家居生活",
+    "expected": [
+     "P-PRC-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E061",
+    "query": "订单 PO-086-00004289605 晚到了，有补偿吗？",
+    "on": "2026-11-02",
+    "category": "家居生活",
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-SHP-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E062",
+    "query": "订单 PO-086-00001122001 怎么退货？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E065",
+    "query": "我要人工客服",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-CUS-001@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E066",
+    "query": "订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E067",
+    "query": "订单 PO-086-00002705803 的羽绒服到哪了？如果收到不合适，退货要运费吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E068",
+    "query": "订单 PO-086-00001913902 的手表不想要了，帮我直接退款",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-003@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E069",
+    "query": "那个能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E070",
+    "query": "订单 PO-086-00013792417 的退货退款现在什么进度？",
+    "on": "2026-12-01",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E071",
+    "query": "订单 PO-086-00015376219 的退货退款现在什么进度？",
+    "on": "2026-10-31",
+    "category": "大家电",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E072",
+    "query": "订单 PO-086-00022503328 的退货退款现在什么进度？",
+    "on": "2026-08-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E073",
+    "query": "订单 PO-086-00029630437 的退货退款现在什么进度？",
+    "on": "2026-10-05",
+    "category": "运动户外",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E074",
+    "query": "订单 PO-086-00038341348 的退货退款现在什么进度？",
+    "on": "2026-08-23",
+    "category": "定制商品",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E075",
+    "query": "订单 PO-086-00051803665 的退货退款现在什么进度？",
+    "on": "2026-11-16",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E076",
+    "query": "你们退货期限是多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E077",
+    "query": "电子产品现在下单的话退货期是多少天？",
+    "on": "2026-12-15",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E078",
+    "query": "14 天无理由取消是从哪天开始算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E079",
+    "query": "一个订单分两次送到，14 天怎么算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E080",
+    "query": "退货要自己付运费吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E081",
+    "query": "退款一般多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E082",
+    "query": "可以退到 Temu 余额吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E083",
+    "query": "快递配送多少钱？几天能到？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E084",
+    "query": "标准配送要运费吗，大概多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E085",
+    "query": "最低多少钱起送？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-CUS-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E086",
+    "query": "下单后多久发货？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-001@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E087",
+    "query": "快递晚到了有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-002@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E088",
+    "query": "因为我地址写错了导致晚到，也有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-PRV-001@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E089",
+    "query": "买了以后降价了能退差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E090",
+    "query": "秒杀买的东西降价了能补差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E091",
+    "query": "怎么开发票？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-003@v1",
+     "P-RET-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E092",
+    "query": "公司采购要开带 VAT 号的发票可以吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-PRC-001@v2",
+     "P-SVC-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E093",
+    "query": "收货的时候还要交进口税吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E094",
+    "query": "清关一般要多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-SHP-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E095",
+    "query": "哪些东西不能退？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E096",
+    "query": "东西坏了，收到快一个月了，能退款吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E097",
+    "query": "客服会问我要银行卡密码吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRV-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-VAT-001@v1",
+     "P-QUA-001@v1",
+     "P-SVC-001@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E098",
+    "query": "显示签收了但我没收到怎么办？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-003@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E100",
+    "query": "退货期限多久？另外退款要多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   }
+  ],
+  "E": [
+   {
+    "id": "E021",
+    "query": "围巾的价格含 VAT 吗？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-CUS-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E022",
+    "query": "电动牙刷拆封用过了还能退吗？",
+    "on": "2026-12-15",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-PRC-001@v2",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E024",
+    "query": "大容量通勤双肩包是从哪里发货的？标准配送要多久？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E026",
+    "query": "我的订单 PO-086-00002705803 到哪了？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E031",
+    "query": "PO-086-00011416714 这单是快递吗？运费多少？",
+    "on": "2026-12-09",
+    "category": "大家电",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E032",
+    "query": "订单 PO-086-00010624813 一直显示清关中，怎么回事？",
+    "on": "2026-11-24",
+    "category": "运动户外",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E034",
+    "query": "订单 PO-086-00008249110 显示已签收，但我根本没收到！",
+    "on": "2026-11-26",
+    "category": "电子产品",
+    "expected": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E038",
+    "query": "订单 PO-086-00002705803 已经发货了，还能取消吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E051",
+    "query": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E052",
+    "query": "订单 PO-086-00001913902 的手表最晚哪天之前申请退货？",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E053",
+    "query": "8 月份买的牛仔裤（PO-086-00006665308）现在还能退吗？",
+    "on": "2026-08-10",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E054",
+    "query": "订单 PO-086-00005081506 的口红我拆开试了颜色不喜欢，能退吗？",
+    "on": "2026-11-28",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E055",
+    "query": "订单 PO-086-00005873407 的刻字钥匙扣能退吗？",
+    "on": "2026-11-15",
+    "category": "定制商品",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E056",
+    "query": "跑步鞋的退货（PO-086-00007457209）我最晚哪天寄出？",
+    "on": "2026-11-18",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E057",
+    "query": "订单 PO-086-00009041011 第二次退的围巾，为什么只退 £6.49？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E058",
+    "query": "订单 PO-086-00009041011 围巾的退款什么时候到账？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E059",
+    "query": "订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款",
+    "on": "2026-11-20",
+    "category": "电子产品",
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-SVC-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E060",
+    "query": "我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？",
+    "on": "2026-11-20",
+    "category": "家居生活",
+    "expected": [
+     "P-PRC-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E061",
+    "query": "订单 PO-086-00004289605 晚到了，有补偿吗？",
+    "on": "2026-11-02",
+    "category": "家居生活",
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-SHP-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E062",
+    "query": "订单 PO-086-00001122001 怎么退货？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E065",
+    "query": "我要人工客服",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-CUS-001@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E066",
+    "query": "订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E067",
+    "query": "订单 PO-086-00002705803 的羽绒服到哪了？如果收到不合适，退货要运费吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E068",
+    "query": "订单 PO-086-00001913902 的手表不想要了，帮我直接退款",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E069",
+    "query": "那个能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E070",
+    "query": "订单 PO-086-00013792417 的退货退款现在什么进度？",
+    "on": "2026-12-01",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E071",
+    "query": "订单 PO-086-00015376219 的退货退款现在什么进度？",
+    "on": "2026-10-31",
+    "category": "大家电",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E072",
+    "query": "订单 PO-086-00022503328 的退货退款现在什么进度？",
+    "on": "2026-08-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E073",
+    "query": "订单 PO-086-00029630437 的退货退款现在什么进度？",
+    "on": "2026-10-05",
+    "category": "运动户外",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E074",
+    "query": "订单 PO-086-00038341348 的退货退款现在什么进度？",
+    "on": "2026-08-23",
+    "category": "定制商品",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E075",
+    "query": "订单 PO-086-00051803665 的退货退款现在什么进度？",
+    "on": "2026-11-16",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E076",
+    "query": "你们退货期限是多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E077",
+    "query": "电子产品现在下单的话退货期是多少天？",
+    "on": "2026-12-15",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E078",
+    "query": "14 天无理由取消是从哪天开始算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E079",
+    "query": "一个订单分两次送到，14 天怎么算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E080",
+    "query": "退货要自己付运费吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E081",
+    "query": "退款一般多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E082",
+    "query": "可以退到 Temu 余额吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E083",
+    "query": "快递配送多少钱？几天能到？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E084",
+    "query": "标准配送要运费吗，大概多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E085",
+    "query": "最低多少钱起送？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-CUS-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E086",
+    "query": "下单后多久发货？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-001@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E087",
+    "query": "快递晚到了有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-002@v1",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E088",
+    "query": "因为我地址写错了导致晚到，也有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-PRV-001@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E089",
+    "query": "买了以后降价了能退差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E090",
+    "query": "秒杀买的东西降价了能补差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E091",
+    "query": "怎么开发票？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-003@v1",
+     "P-RET-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E092",
+    "query": "公司采购要开带 VAT 号的发票可以吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-PRC-001@v2",
+     "P-SVC-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E093",
+    "query": "收货的时候还要交进口税吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E094",
+    "query": "清关一般要多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-SHP-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E095",
+    "query": "哪些东西不能退？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E096",
+    "query": "东西坏了，收到快一个月了，能退款吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-SHP-003@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E097",
+    "query": "客服会问我要银行卡密码吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRV-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-VAT-001@v1",
+     "P-QUA-001@v1",
+     "P-SVC-001@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E098",
+    "query": "显示签收了但我没收到怎么办？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-003@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E100",
+    "query": "退货期限多久？另外退款要多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   }
+  ],
+  "F": [
+   {
+    "id": "E021",
+    "query": "围巾的价格含 VAT 吗？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-CUS-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E022",
+    "query": "电动牙刷拆封用过了还能退吗？",
+    "on": "2026-12-15",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-PRC-001@v2",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E024",
+    "query": "大容量通勤双肩包是从哪里发货的？标准配送要多久？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-CUS-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E026",
+    "query": "我的订单 PO-086-00002705803 到哪了？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": false,
+    "degraded": []
+   },
+   {
+    "id": "E031",
+    "query": "PO-086-00011416714 这单是快递吗？运费多少？",
+    "on": "2026-12-09",
+    "category": "大家电",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E032",
+    "query": "订单 PO-086-00010624813 一直显示清关中，怎么回事？",
+    "on": "2026-11-24",
+    "category": "运动户外",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E034",
+    "query": "订单 PO-086-00008249110 显示已签收，但我根本没收到！",
+    "on": "2026-11-26",
+    "category": "电子产品",
+    "expected": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-SHP-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E038",
+    "query": "订单 PO-086-00002705803 已经发货了，还能取消吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1",
+     "P-REF-001@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E051",
+    "query": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E052",
+    "query": "订单 PO-086-00001913902 的手表最晚哪天之前申请退货？",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E053",
+    "query": "8 月份买的牛仔裤（PO-086-00006665308）现在还能退吗？",
+    "on": "2026-08-10",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E054",
+    "query": "订单 PO-086-00005081506 的口红我拆开试了颜色不喜欢，能退吗？",
+    "on": "2026-11-28",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E055",
+    "query": "订单 PO-086-00005873407 的刻字钥匙扣能退吗？",
+    "on": "2026-11-15",
+    "category": "定制商品",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E056",
+    "query": "跑步鞋的退货（PO-086-00007457209）我最晚哪天寄出？",
+    "on": "2026-11-18",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E057",
+    "query": "订单 PO-086-00009041011 第二次退的围巾，为什么只退 £6.49？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E058",
+    "query": "订单 PO-086-00009041011 围巾的退款什么时候到账？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E059",
+    "query": "订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款",
+    "on": "2026-11-20",
+    "category": "电子产品",
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SVC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E060",
+    "query": "我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？",
+    "on": "2026-11-20",
+    "category": "家居生活",
+    "expected": [
+     "P-PRC-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E061",
+    "query": "订单 PO-086-00004289605 晚到了，有补偿吗？",
+    "on": "2026-11-02",
+    "category": "家居生活",
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-SHP-001@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E062",
+    "query": "订单 PO-086-00001122001 怎么退货？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E065",
+    "query": "我要人工客服",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-CUS-001@v1",
+     "P-RET-004@v1",
+     "P-VAT-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E066",
+    "query": "订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-003@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E067",
+    "query": "订单 PO-086-00002705803 的羽绒服到哪了？如果收到不合适，退货要运费吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E068",
+    "query": "订单 PO-086-00001913902 的手表不想要了，帮我直接退款",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E069",
+    "query": "那个能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E070",
+    "query": "订单 PO-086-00013792417 的退货退款现在什么进度？",
+    "on": "2026-12-01",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E071",
+    "query": "订单 PO-086-00015376219 的退货退款现在什么进度？",
+    "on": "2026-10-31",
+    "category": "大家电",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E072",
+    "query": "订单 PO-086-00022503328 的退货退款现在什么进度？",
+    "on": "2026-08-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E073",
+    "query": "订单 PO-086-00029630437 的退货退款现在什么进度？",
+    "on": "2026-10-05",
+    "category": "运动户外",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E074",
+    "query": "订单 PO-086-00038341348 的退货退款现在什么进度？",
+    "on": "2026-08-23",
+    "category": "定制商品",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E075",
+    "query": "订单 PO-086-00051803665 的退货退款现在什么进度？",
+    "on": "2026-11-16",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E076",
+    "query": "你们退货期限是多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E077",
+    "query": "电子产品现在下单的话退货期是多少天？",
+    "on": "2026-12-15",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E078",
+    "query": "14 天无理由取消是从哪天开始算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E079",
+    "query": "一个订单分两次送到，14 天怎么算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-SHP-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E080",
+    "query": "退货要自己付运费吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E081",
+    "query": "退款一般多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E082",
+    "query": "可以退到 Temu 余额吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E083",
+    "query": "快递配送多少钱？几天能到？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-002@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E084",
+    "query": "标准配送要运费吗，大概多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-CUS-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E085",
+    "query": "最低多少钱起送？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-CUS-001@v1",
+     "P-RET-001@v1",
+     "P-SVC-001@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E086",
+    "query": "下单后多久发货？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-CUS-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E087",
+    "query": "快递晚到了有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E088",
+    "query": "因为我地址写错了导致晚到，也有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E089",
+    "query": "买了以后降价了能退差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E090",
+    "query": "秒杀买的东西降价了能补差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E091",
+    "query": "怎么开发票？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-002@v1",
+     "P-PRC-001@v2",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E092",
+    "query": "公司采购要开带 VAT 号的发票可以吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-SVC-001@v1",
+     "P-PRV-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E093",
+    "query": "收货的时候还要交进口税吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E094",
+    "query": "清关一般要多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E095",
+    "query": "哪些东西不能退？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E096",
+    "query": "东西坏了，收到快一个月了，能退款吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E097",
+    "query": "客服会问我要银行卡密码吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRV-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-SVC-001@v1",
+     "P-REF-001@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E098",
+    "query": "显示签收了但我没收到怎么办？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-003@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E100",
+    "query": "退货期限多久？另外退款要多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   }
+  ],
+  "G": [
+   {
+    "id": "E021",
+    "query": "围巾的价格含 VAT 吗？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-CUS-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E022",
+    "query": "电动牙刷拆封用过了还能退吗？",
+    "on": "2026-12-15",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-CUS-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E024",
+    "query": "大容量通勤双肩包是从哪里发货的？标准配送要多久？",
+    "on": "2026-12-15",
+    "category": "服装鞋包",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E026",
+    "query": "我的订单 PO-086-00002705803 到哪了？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SHP-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E031",
+    "query": "PO-086-00011416714 这单是快递吗？运费多少？",
+    "on": "2026-12-09",
+    "category": "大家电",
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E032",
+    "query": "订单 PO-086-00010624813 一直显示清关中，怎么回事？",
+    "on": "2026-11-24",
+    "category": "运动户外",
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E034",
+    "query": "订单 PO-086-00008249110 显示已签收，但我根本没收到！",
+    "on": "2026-11-26",
+    "category": "电子产品",
+    "expected": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-PRV-001@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E038",
+    "query": "订单 PO-086-00002705803 已经发货了，还能取消吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-VAT-001@v1",
+     "P-RET-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E051",
+    "query": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E052",
+    "query": "订单 PO-086-00001913902 的手表最晚哪天之前申请退货？",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-003@v2",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E053",
+    "query": "8 月份买的牛仔裤（PO-086-00006665308）现在还能退吗？",
+    "on": "2026-08-10",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E054",
+    "query": "订单 PO-086-00005081506 的口红我拆开试了颜色不喜欢，能退吗？",
+    "on": "2026-11-28",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E055",
+    "query": "订单 PO-086-00005873407 的刻字钥匙扣能退吗？",
+    "on": "2026-11-15",
+    "category": "定制商品",
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E056",
+    "query": "跑步鞋的退货（PO-086-00007457209）我最晚哪天寄出？",
+    "on": "2026-11-18",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E057",
+    "query": "订单 PO-086-00009041011 第二次退的围巾，为什么只退 £6.49？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E058",
+    "query": "订单 PO-086-00009041011 围巾的退款什么时候到账？",
+    "on": "2026-10-30",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E059",
+    "query": "订单 PO-086-00009832912 的吹风机用了一周就坏了，我要全额退款",
+    "on": "2026-11-20",
+    "category": "电子产品",
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E060",
+    "query": "我 11 月 20 号买的窗帘（PO-086-00003497704）现在降价了，能补差价吗？",
+    "on": "2026-11-20",
+    "category": "家居生活",
+    "expected": [
+     "P-PRC-001@v1"
+    ],
+    "top5": [
+     "P-PRC-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E061",
+    "query": "订单 PO-086-00004289605 晚到了，有补偿吗？",
+    "on": "2026-11-02",
+    "category": "家居生活",
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SVC-001@v1",
+     "P-PRC-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E062",
+    "query": "订单 PO-086-00001122001 怎么退货？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E065",
+    "query": "我要人工客服",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SVC-001@v1"
+    ],
+    "top5": [
+     "P-SVC-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E066",
+    "query": "订单 PO-086-00001122001 的耳机到哪天还能退？另外退款一般多久到账？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-003@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E067",
+    "query": "订单 PO-086-00002705803 的羽绒服到哪了？如果收到不合适，退货要运费吗？",
+    "on": "2026-12-08",
+    "category": "服装鞋包",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1",
+     "P-SHP-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E068",
+    "query": "订单 PO-086-00001913902 的手表不想要了，帮我直接退款",
+    "on": "2026-11-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E069",
+    "query": "那个能退吗？",
+    "on": "2026-10-25",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v1",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E070",
+    "query": "订单 PO-086-00013792417 的退货退款现在什么进度？",
+    "on": "2026-12-01",
+    "category": "美妆个护",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E071",
+    "query": "订单 PO-086-00015376219 的退货退款现在什么进度？",
+    "on": "2026-10-31",
+    "category": "大家电",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E072",
+    "query": "订单 PO-086-00022503328 的退货退款现在什么进度？",
+    "on": "2026-08-10",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-RET-003@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E073",
+    "query": "订单 PO-086-00029630437 的退货退款现在什么进度？",
+    "on": "2026-10-05",
+    "category": "运动户外",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E074",
+    "query": "订单 PO-086-00038341348 的退货退款现在什么进度？",
+    "on": "2026-08-23",
+    "category": "定制商品",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E075",
+    "query": "订单 PO-086-00051803665 的退货退款现在什么进度？",
+    "on": "2026-11-16",
+    "category": "服装鞋包",
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-QUA-001@v1",
+     "P-PRC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E076",
+    "query": "你们退货期限是多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-RET-002@v1",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E077",
+    "query": "电子产品现在下单的话退货期是多少天？",
+    "on": "2026-12-15",
+    "category": "电子产品",
+    "expected": [
+     "P-RET-003@v2"
+    ],
+    "top5": [
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E078",
+    "query": "14 天无理由取消是从哪天开始算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-REF-001@v1",
+     "P-VAT-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E079",
+    "query": "一个订单分两次送到，14 天怎么算？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-002@v1"
+    ],
+    "top5": [
+     "P-RET-002@v1",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-SVC-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E080",
+    "query": "退货要自己付运费吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1"
+    ],
+    "top5": [
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E081",
+    "query": "退款一般多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E082",
+    "query": "可以退到 Temu 余额吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E083",
+    "query": "快递配送多少钱？几天能到？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-RET-001@v1",
+     "P-SHP-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E084",
+    "query": "标准配送要运费吗，大概多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E085",
+    "query": "最低多少钱起送？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1",
+     "P-CUS-001@v1",
+     "P-PRV-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E086",
+    "query": "下单后多久发货？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-001@v1"
+    ],
+    "top5": [
+     "P-SHP-001@v1",
+     "P-VAT-001@v1",
+     "P-SHP-003@v1",
+     "P-PRC-001@v2",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E087",
+    "query": "快递晚到了有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-SVC-001@v1",
+     "P-SHP-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-003@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E088",
+    "query": "因为我地址写错了导致晚到，也有补偿吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-002@v1"
+    ],
+    "top5": [
+     "P-SHP-002@v1",
+     "P-RET-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E089",
+    "query": "买了以后降价了能退差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-VAT-001@v1",
+     "P-RET-002@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E090",
+    "query": "秒杀买的东西降价了能补差价吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRC-001@v2"
+    ],
+    "top5": [
+     "P-PRC-001@v2",
+     "P-RET-001@v1",
+     "P-VAT-001@v1",
+     "P-CUS-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E091",
+    "query": "怎么开发票？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-RET-004@v1",
+     "P-PRC-001@v2",
+     "P-SHP-001@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E092",
+    "query": "公司采购要开带 VAT 号的发票可以吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-VAT-001@v1"
+    ],
+    "top5": [
+     "P-VAT-001@v1",
+     "P-PRV-001@v1",
+     "P-SVC-001@v1",
+     "P-SHP-003@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E093",
+    "query": "收货的时候还要交进口税吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-QUA-001@v1",
+     "P-RET-004@v1",
+     "P-VAT-001@v1",
+     "P-REF-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E094",
+    "query": "清关一般要多久？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-CUS-001@v1"
+    ],
+    "top5": [
+     "P-CUS-001@v1",
+     "P-RET-003@v2",
+     "P-RET-001@v1",
+     "P-PRC-001@v2",
+     "P-RET-004@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E095",
+    "query": "哪些东西不能退？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-004@v1"
+    ],
+    "top5": [
+     "P-RET-004@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2",
+     "P-REF-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E096",
+    "query": "东西坏了，收到快一个月了，能退款吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-QUA-001@v1"
+    ],
+    "top5": [
+     "P-QUA-001@v1",
+     "P-SHP-003@v1",
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E097",
+    "query": "客服会问我要银行卡密码吗？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-PRV-001@v1"
+    ],
+    "top5": [
+     "P-PRV-001@v1",
+     "P-REF-001@v1",
+     "P-CUS-001@v1",
+     "P-VAT-001@v1",
+     "P-QUA-001@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E098",
+    "query": "显示签收了但我没收到怎么办？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-SHP-003@v1"
+    ],
+    "top5": [
+     "P-SHP-003@v1",
+     "P-SVC-001@v1",
+     "P-REF-001@v1",
+     "P-RET-002@v1",
+     "P-SHP-002@v1"
+    ],
+    "hit3": true,
+    "degraded": []
+   },
+   {
+    "id": "E100",
+    "query": "退货期限多久？另外退款要多久到账？",
+    "on": "2026-12-15",
+    "category": null,
+    "expected": [
+     "P-RET-001@v1",
+     "P-REF-001@v1"
+    ],
+    "top5": [
+     "P-REF-001@v1",
+     "P-RET-001@v1",
+     "P-RET-003@v2"
+    ],
+    "hit3": true,
+    "degraded": []
+   }
+  ]
+ }
+}

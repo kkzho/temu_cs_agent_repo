@@ -2,13 +2,19 @@
 
 POST /v1/chat              主对话入口（CP6 增加 SSE 流式）
 POST /v1/nlu               只跑认知层（意图 + 槽位），调试用，不写会话
+POST /v1/session/verify    L3 强核验（订单号 + 收货手机尾号）
+POST /v1/retrieve          只跑政策检索，调试用
+GET  /                     跳转到 /docs（CP6 换成演示网页）
 GET  /v1/audit/{trace_id}  决策链回放
 GET  /v1/sessions/{id}/traces  会话内的全部 trace
 GET  /healthz              健康检查（LLM 模式、数据库计数）
 """
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from app.audit.trace import AuditStore
@@ -16,7 +22,12 @@ from app.cognition.nlu import IntentFunnel
 from app.common.pii import mask_pii
 from app.config import ROOT, Settings, get_settings
 from app.data.db import ensure_db
+from app.facts.collector import FactCollector
 from app.identity.session import SessionStore, resolve_user
+from app.identity.verify import FAIL_TEXT, Verifier
+from app.knowledge.registry import PolicyRegistry
+from app.knowledge.retriever import PolicyRetriever
+from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
 from app.orchestrator.skeleton import MAX_INPUT_CHARS, SkeletonPipeline
 
@@ -35,10 +46,35 @@ class ChatOut(BaseModel):
     intents: list[str] = []
     auth_required: str = "L1"
     need_clarify: list[str] = []
+    tools_called: list[str] = []
+    policy_refs: list[str] = []
 
 
 class NluIn(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_INPUT_CHARS)
+
+
+class VerifyIn(BaseModel):
+    session_id: str
+    order_id: str = Field(max_length=40)
+    phone_last4: str = Field(max_length=8)
+
+
+class RetrieveIn(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+    on: date | None = Field(default=None, description="参考日期（下单日）；不填为模拟今天")
+    intents: list[str] = []
+    category: str | None = None
+    k: int = Field(default=4, ge=1, le=12)
+
+
+def build_retriever(s: Settings) -> PolicyRetriever:
+    """有 Key 时用完整方案（BM25 + 千问向量 + 意图先验 + 千问重排）；没有 Key 时降级为 BM25 + 意图先验。"""
+    emb = rr = None
+    if s.resolved_provider == "openai_compat":
+        emb = EmbeddingClient(s.llm_base_url, s.llm_api_key, s.embed_model, s.index_dir)
+        rr = RerankClient(s.resolved_rerank_url, s.llm_api_key, s.rerank_model)
+    return PolicyRetriever(PolicyRegistry(s.policy_dir), emb, rr)
 
 
 def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) -> FastAPI:
@@ -47,10 +83,18 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     sessions = SessionStore(conn)
     audit = AuditStore(conn)
     gateway = llm or LLMGateway.from_settings(s)
-    funnel = IntentFunnel.build(conn, gateway, s.sim_now.date(), ROOT)
-    pipeline = SkeletonPipeline(conn, sessions, gateway, audit, funnel)
+    today = s.sim_now.date()
+    funnel = IntentFunnel.build(conn, gateway, today, ROOT)
+    verifier = Verifier(conn)
+    retriever = build_retriever(s)
+    facts = FactCollector(conn, verifier, retriever, today)
+    pipeline = SkeletonPipeline(conn, sessions, gateway, audit, funnel, facts)
 
-    app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.3.0")
+    app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.4.0")
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/docs")
 
     @app.get("/healthz")
     def healthz():
@@ -68,6 +112,22 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     @app.post("/v1/nlu")
     def nlu(body: NluIn):
         return funnel.analyze(mask_pii(body.message)).to_dict()
+
+    @app.post("/v1/session/verify")
+    def verify(body: VerifyIn, authorization: str | None = Header(default=None)):
+        user_id = resolve_user(authorization, conn)
+        st = sessions.get(body.session_id)
+        if st is None or st.user_id != user_id:
+            raise HTTPException(404, "会话不存在或已过期")
+        r = verifier.verify(st, body.order_id.strip(), body.phone_last4.strip())
+        sessions.save(st)
+        msg = "核验通过" if r.ok else ("核验失败次数过多，已为您转接人工客服" if r.locked else FAIL_TEXT)
+        return {"ok": r.ok, "message": msg, "trust_level": st.trust_level, "locked": r.locked}
+
+    @app.post("/v1/retrieve")
+    def retrieve(body: RetrieveIn):
+        return retriever.search(body.query, on=body.on or today, intents=body.intents, category=body.category,
+                                k=body.k).to_dict()
 
     @app.get("/v1/audit/{trace_id}")
     def audit_get(trace_id: str):

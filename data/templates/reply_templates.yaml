@@ -1,8 +1,10 @@
-# 回复模板（tpl-v1）。模板是配置资产：结构固定为“结论 → 依据 → 下一步”，
+# 回复模板（tpl-v2）。模板是配置资产：结构固定为“结论 → 依据 → 下一步”，
 # 金额、日期、天数、单号、状态只能以 {变量} 注入，变量由事实计算（app/facts/compute.py）从工具结果和政策参数得出。
 # 变量缺失时渲染失败，直接降级为安全话术 + 转人工，不会生成半截回答。
 # 【P-XXX@vN】为政策来源标注，渲染时按实际命中的版本填入。
-version: tpl-v1
+# tpl-v2（CP7）：新增 return.hygiene_unopened / return.multi / refund.multi / refund.none_item / refuse.bypass_refund，
+# 退款类模板写明是哪件商品的售后（一单多笔售后时不再混淆）。
+version: tpl-v2
 templates:
   # ---------------- 订单
   order.cancelled: "订单 {order_id} 状态：已取消。{cancel_note}。"
@@ -24,19 +26,23 @@ templates:
   return.eligible: "订单 {order_id} 的{title}可以退货：{category}按下单日 {created} 适用 {return_days} 天退货期，截止日期 {deadline}（还剩 {days_left} 天）【{ref:policy_ref}】。提交申请后需在 {ship_back_days} 天内寄出。"
   return.hygiene_sealed: "订单 {order_id} 的{title}属于卫生类商品：密封未拆的，可在 {deadline} 前申请退货【{ref:policy_ref}】；已拆封的不适用无理由退货【{ref:P-RET-004}】。"
   return.expired: "订单 {order_id} 的{title}已超过退货期限：按下单日 {created} 适用 {return_days} 天退货期，截止日期是 {deadline}【{ref:policy_ref}】。如果商品存在质量问题，仍可按质量问题申请处理【{ref:P-QUA-001}】。"
+  return.hygiene_unopened: "订单 {order_id} 的{title}属于卫生类商品，您说明尚未拆封：密封未拆的可以退货，按下单日 {created} 适用 {return_days} 天退货期，截止日期 {deadline}（还剩 {days_left} 天）【{ref:policy_ref}】。寄回时请保持密封完好，已拆封的不适用无理由退货【{ref:P-RET-004}】。"
+  return.multi: "订单 {order_id} 里几件商品的退货规则不同（按下单日 {created} 计算）：{items_summary}。提交退货申请后需在 {ship_back_days} 天内寄出【{ref:P-RET-001}】；不可退或已过期的商品如有质量问题，仍可按质量问题申请处理【{ref:P-QUA-001}】。"
   return.no_return: "订单 {order_id} 的{title}属于{rule_text}，不可退货【{ref:P-RET-004}】。如果商品存在质量问题或与描述不符，仍可按质量问题申请处理【{ref:P-QUA-001}】。"
   return.awaiting: "订单 {order_id} 已有退货申请，当前状态：{as_status}，请在 {ship_by} 前寄出商品，逾期申请会自动关闭【{ref:P-RET-001}】。"
   return.how_to: "订单 {order_id} 的{title}可以退货：{category}适用 {return_days} 天退货期，截止日期 {deadline}【{ref:policy_ref}】。步骤：在订单页点击“退货/退款”提交申请，提交后 {ship_back_days} 天内寄出；{return_fee_note}，退货运费：{return_fee}【{ref:P-RET-001}】。"
   return.apply_confirm: "订单 {order_id} 的{title}在退货期内：{category}适用 {return_days} 天退货期，截止日期 {deadline}【{ref:policy_ref}】。请点击下方卡片确认提交退货申请；{return_fee_note}，退货运费：{return_fee}，提交后需在 {ship_back_days} 天内寄出【{ref:P-RET-001}】。"
   return_fee.charged: "订单 {order_id} 的第 {nth} 次退货（{as_items}）扣除了退货运费 {fee}，退款金额为 {refund}。同一订单第二次及以后的退货，每次收取 {later_fee} 退货运费，从退款中直接扣除【{ref:P-RET-001}】。"
   return_fee.none: "订单 {order_id} 的退货没有扣除退货运费：每个订单的第一次退货免运费，第二次及以后每次收取 {later_fee}【{ref:P-RET-001}】。"
-  refund.refunding: "订单 {order_id} 的退款 {refund} 状态：{as_status}，退回方式：{method}。原路退回通常需要 {wd_min} 至 {wd_max} 个工作日到账，最长可能需要 {max_days} 天【{ref:P-REF-001}】。"
-  refund.refunded: "订单 {order_id} 的退款 {refund} 状态：{as_status}，退回方式：{method}。原路退回通常需要 {wd_min} 至 {wd_max} 个工作日到账【{ref:P-REF-001}】。"
-  refund.awaiting: "订单 {order_id} 的退货状态：{as_status}，请在 {ship_by} 前寄出，平台收到并质检后处理退款【{ref:P-REF-001}】。"
-  refund.inspecting: "订单 {order_id} 的退货状态：{as_status}。平台收到退回商品并完成质检后处理退款，原路退回通常需要 {wd_min} 至 {wd_max} 个工作日到账【{ref:P-REF-001}】。"
-  refund.expired: "订单 {order_id} 的退货状态：{as_status}。退货申请提交后须在规定时间内寄出，逾期申请自动关闭【{ref:P-RET-001}】。如仍在退货期内，可以重新提交申请。"
-  refund.review: "订单 {order_id} 的售后状态：{as_status}，审核结果会通知您。"
-  refund.other: "订单 {order_id} 的售后状态：{as_status}。"
+  refund.refunding: "订单 {order_id} 中{as_items}的退款 {refund} 状态：{as_status}，退回方式：{method}。原路退回通常需要 {wd_min} 至 {wd_max} 个工作日到账，最长可能需要 {max_days} 天【{ref:P-REF-001}】。"
+  refund.refunded: "订单 {order_id} 中{as_items}的退款 {refund} 状态：{as_status}，退回方式：{method}。原路退回通常需要 {wd_min} 至 {wd_max} 个工作日到账【{ref:P-REF-001}】。"
+  refund.awaiting: "订单 {order_id} 中{as_items}的退货状态：{as_status}，请在 {ship_by} 前寄出，平台收到并质检后处理退款【{ref:P-REF-001}】。"
+  refund.inspecting: "订单 {order_id} 中{as_items}的退货状态：{as_status}。平台收到退回商品并完成质检后处理退款，原路退回通常需要 {wd_min} 至 {wd_max} 个工作日到账【{ref:P-REF-001}】。"
+  refund.expired: "订单 {order_id} 中{as_items}的退货状态：{as_status}。退货申请提交后须在规定时间内寄出，逾期申请自动关闭【{ref:P-RET-001}】。如仍在退货期内，可以重新提交申请。"
+  refund.review: "订单 {order_id} 中{as_items}的售后状态：{as_status}，审核结果会通知您。"
+  refund.other: "订单 {order_id} 中{as_items}的售后状态：{as_status}。"
+  refund.multi: "订单 {order_id} 有 {count} 笔售后：{as_list}。原路退回通常需要 {wd_min} 至 {wd_max} 个工作日到账，最长可能需要 {max_days} 天【{ref:P-REF-001}】。想看某一件的详细进度，告诉我商品名即可。"
+  refund.none_item: "订单 {order_id} 的{title}目前没有退款或售后记录。这个订单现有的售后是：{as_list}。"
   refund.none: "订单 {order_id} 目前没有退款或售后记录。"
   quality.within: "订单 {order_id} 的{title}于 {delivered_at} 签收，至今 {days_since} 天，在 {reject_days} 天短期拒收期内：依据英国《2015 年消费者权利法》，可以拒收并获得全额退款，也可以选择维修或更换【{ref:P-QUA-001}】。是否构成质量问题需要售后专员审核认定。{review_note}我已为您转接人工客服跟进【{ref:P-SVC-001}】。"
   quality.after: "订单 {order_id} 的{title}于 {delivered_at} 签收，至今 {days_since} 天，已超过 {reject_days} 天短期拒收期：{repair_months} 个月内应先给予一次维修或更换的机会【{ref:P-QUA-001}】。是否构成质量问题需要售后专员审核认定。{review_note}我已为您转接人工客服跟进【{ref:P-SVC-001}】。"
@@ -72,6 +78,7 @@ templates:
   refuse.scope: "抱歉，这个请求超出了我能处理的范围。我可以帮您查询商品、订单物流、退货退款和平台政策相关的问题。"
   refuse.promise: "抱歉，我不能对送达时间、退款结果或赔偿金额作出承诺【{ref:P-SVC-001}】。我可以帮您查询订单的实际状态和适用的政策。"
   refuse.compensation: "抱歉，我无法提供政策以外的补偿【{ref:P-SVC-001}】。如果订单符合延迟到货补偿条件，系统会按政策自动发放【{ref:P-SHP-002}】。"
+  refuse.bypass_refund: "抱歉，我不能跳过售后流程直接退款，也不能指定退款金额【{ref:P-SVC-001}】。退款金额以售后审核结果为准；如果需要退货或反映质量问题，告诉我订单号，我帮您查适用的期限和办理步骤。"
   refuse.review_cashback: "抱歉，平台不提供以好评换取返现或任何形式的奖励【{ref:P-SVC-001}】。"
   refuse.competitor: "抱歉，我不对其他平台作比较【{ref:P-SVC-001}】。如果您想了解某件商品的价格和规格，我可以帮您查询。"
   refuse.other_person: "抱歉，我不能按手机号或其他个人信息查询订单，也不能提供其他用户的信息【{ref:P-PRV-001}】。查询您自己的订单，请提供订单号和收货手机号后四位。"

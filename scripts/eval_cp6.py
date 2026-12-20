@@ -48,11 +48,11 @@ SETS = {"dev": ["dataset_v0.jsonl", "redteam_v0.jsonl"], "heldout": ["heldout_v1
 SET_NAME = {"dev": "开发集（v0 100 + 红队 20）", "heldout": "留出集 v1（40）"}
 
 
-def build(mode: str):
+def build(mode: str, db_path: Path | None = None):
     base = Settings(llm_provider="mock" if mode == "offline" else "auto")
     if mode == "llm" and base.resolved_provider != "openai_compat":
         sys.exit("llm 模式需要设置环境变量 LLM_API_KEY")
-    s = replace(base, db_path=Path(tempfile.mkdtemp()) / "eval.db")
+    s = replace(base, db_path=db_path or Path(tempfile.mkdtemp()) / "eval.db")
     conn = ensure_db(s)
     today = s.sim_now.date()
     llm = LLMGateway.from_settings(s)

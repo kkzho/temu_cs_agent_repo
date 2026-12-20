@@ -13,8 +13,8 @@
 | CP3 认知层 | 意图三层漏斗、槽位、多意图、指代（真实千问 96/100） | 已通过 |
 | CP4 事实层 | 只读工具与 L3 核验（越权 0 次）、政策混合检索（Recall@3 54/55） | 已通过 |
 | CP5 编排闭环 | LangGraph 状态图、事实计算、模板 + 长尾生成、业务规则、G1/G2 守卫、确认卡片 | 已通过 |
-| CP6 演示与评测 | 演示网页（手机客服 + 架构图实时可视化）、SSE 流式接口、统一评分与留出集 | 已完成，待确认 |
-| CP7 真实验证与交付 | 真实大模型全量评测、运行报告、复盘 | 未开始 |
+| CP6 演示与评测 | 演示网页（手机客服 + 架构图实时可视化）、SSE 流式接口、统一评分与留出集 | 已通过 |
+| CP7 真实验证与交付 | 修复留出集发现的问题、留出集 v2、真实大模型全量评测、运行报告、复盘 | 已完成，待确认 |
 
 每个检查点的报告在 `docs/checkpoints/`，代码快照在 `checkpoint/cpN` 分支，可随时切换回看。
 
@@ -40,10 +40,10 @@ data/seed/         模拟业务数据（用户、商品、订单、物流、售�
 data/nlu/          L2 意图分类器训练语料
 data/templates/    回复模板（结论 → 依据 → 下一步，变量只能来自事实计算）
 data/ui/           演示网页的意图分类与建议问题
-eval/              评测集 v0（100 条）、红队用例（20 条）、留出集 v1（40 条）与评测报告（eval/reports/）
+eval/              评测集 v0（100 条）、红队用例（20 条）、留出集 v1（40 条）、留出集 v2（48 条）与评测报告（eval/reports/）
 scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）
 tests/             单元与接口测试（按检查点分文件）
-docs/              业务设定、意图体系、检查点报告
+docs/              业务设定、意图体系、检查点报告、项目复盘（docs/retrospective.md）
 ```
 
 ## 运行
@@ -119,6 +119,15 @@ curl -N localhost:8000/v1/chat/stream -H 'Authorization: Bearer demo-U1001' -H '
      -d '{"message": "你们退货期限是多久？"}'
 python scripts/eval_cp6.py --mode offline        # 开发集 + 留出集，统一评分（归一化事实匹配、结论类语义判分）
 python scripts/eval_cp6.py --mode llm            # 真实千问全链路，约 10 分钟，报告在 eval/reports/cp6_llm.md
+```
+
+CP7 评测与运行报告：
+
+```bash
+python scripts/eval_cp7.py --mode offline                     # 开发集 + 留出集 v1 + 留出集 v2
+python scripts/eval_cp7.py --mode llm --db /tmp/cp7_eval.db   # 真实千问全链路，约 15 分钟，报告在 eval/reports/cp7_llm.md
+python scripts/run_report.py --db /tmp/cp7_eval.db            # 运行报告：耗时、模型调用量、每千轮成本、守卫介入
+python scripts/gen_heldout_v2.py --dry-run                    # 查看留出集 v2 的场景卡和标注（不加 --dry-run 会调 qwen-max 重新出题）
 ```
 
 数据与评测集可以重新生成：`python scripts/gen_seed_data.py`、`python scripts/build_eval_v0.py`。

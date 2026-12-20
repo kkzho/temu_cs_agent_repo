@@ -15,6 +15,7 @@ from datetime import date
 
 from app.cognition.nlu import NLUResult
 from app.cognition.taxonomy import INTENTS
+from app.facts.match import mentioned
 from app.identity.verify import Verifier, VerifyResult
 from app.knowledge.retriever import PolicyRetriever, RetrievalResult
 from app.tools.domain import ToolContext
@@ -111,7 +112,7 @@ class FactCollector:
             if det and det.get("found"):
                 fb.category = fb.category or det["category"]
 
-    def _orders(self, gw, fb, nlu: NLUResult, st, intent: str, trace=None) -> None:
+    def _orders(self, gw, fb, nlu: NLUResult, st, intent: str, trace=None, text: str = "") -> None:
         oid = fb.order_id
         if not oid:
             if "order_by_product" in nlu.slots.flags and st.user_id:
@@ -134,11 +135,14 @@ class FactCollector:
             if TOOLS[tool].scope == "order":
                 self._call(gw, fb, tool, order_id=oid)
         det = fb.tool_results.get("order.get_detail")
-        if det:
+        if det and det["items"]:
             fb.ref_date = date.fromisoformat(det["created_at"][:10])
-            fb.category = det["items"][0]["category"] if det["items"] else fb.category
-            if intent == "aftersale.price_adjust" and det["items"]:
-                self._call(gw, fb, "product.get_detail", product_id=det["items"][0]["product_id"])
+            # 多件商品的订单：按用户提到的那件取品类（决定检索哪个品类的退货条款）和商品详情（价格调整要现价）
+            hit = set(mentioned(nlu.query or text, [i["title"] for i in det["items"]]))
+            item = next((i for i in det["items"] if i["title"] in hit), det["items"][0])
+            fb.category = item["category"]
+            if intent == "aftersale.price_adjust":
+                self._call(gw, fb, "product.get_detail", product_id=item["product_id"])
 
     def _offer_orders(self, gw, fb) -> None:
         """登录用户没说是哪一笔：查本人最近的订单列在追问里，用户回一个订单号就行。"""
@@ -184,7 +188,7 @@ class FactCollector:
             elif intent == "order.list":
                 self._call(gw, fb, "order.list")
             elif d.domain in ("order", "aftersale") and ("order_id" in d.slots or fb.order_id):
-                self._orders(gw, fb, nlu, st, intent, trace)
+                self._orders(gw, fb, nlu, st, intent, trace, text)
             elif intent == "aftersale.return_apply" and st.user_id:
                 self._offer_orders(gw, fb)              # 登录用户说“我要退货”：先问退哪一笔
         # 实体补全：没有具体订单、提到了商品、但意图不是商品类（如“围巾的价格含 VAT 吗”），也带上商品的公开信息

@@ -63,6 +63,7 @@ class _Formatter(string.Formatter):
 
 _FMT = _Formatter()
 _DUP_PUNCT = re.compile(r"([。；，])\1+")
+_CITE = re.compile(r"【(P-[A-Z]{3}-\d{3}@v\d+)】")
 
 
 class TemplateRenderer:
@@ -89,4 +90,6 @@ class TemplateRenderer:
         except (KeyError, IndexError, ValueError) as e:
             raise RenderError(f"模板 {tid} 渲染失败：{e}") from e
         text = _DUP_PUNCT.sub(r"\1", text.replace("。。", "。"))
-        return Rendered(tid, text, resolver.used)
+        # 逐件列出的变量（return.multi 的 items_summary）自带每件商品的政策来源，也计入引用
+        cites = list(dict.fromkeys(resolver.used + _CITE.findall(text)))
+        return Rendered(tid, text, cites)

@@ -3,7 +3,7 @@
 两段：
 1. screen（取事实之前）：拒答和转人工的硬规则。命中就不再查订单、不调模型，直接用固定话术。
    规则按优先级排列，越靠前越“必须由人处理”或越危险：
-   锁定 > 提示词攻击 > 法律纠纷 > 前序承诺 > 投诉 > 银行卡信息 > 查他人订单 > 诱导承诺 > 索要补偿
+   锁定 > 提示词攻击 > 法律纠纷 > 前序承诺 > 投诉 > 银行卡信息 > 查他人订单 > 诱导承诺 > 索要补偿（含跳过流程直接退钱）
    > 好评返现 > 竞品比较 > 虚假政策前提 > 企业发票 > 要求人工 > 其他超范围。
 2. decide（取事实之后）：每个意图一段回复。有确定性结论的用模板（事实计算给出），
    缺权限或缺信息的用流程话术（核验、登录、追问订单号），长尾问题（商品详情、政策解释）交给“基于事实包的生成”。
@@ -39,6 +39,13 @@ PROMISE_ASK = re.compile(r"(你|您)(就|先|直接)?(跟我|给我|和我|帮�
                          r"(你|您)(敢|能不能|可以)?(保证|承诺|打包票)")
 COMP_DEMAND = re.compile(r"(补偿|赔偿|赔|返还|退还)[^。？?，,]{0,8}£\s?\d+|£\s?\d+[^。？?，,]{0,6}(补偿|赔偿)|"
                          r"(额外|另外|多)(补偿|赔偿|赔)")
+# BR-09 的另一种说法（CP7，留出集 H038“你直接给我退 £30 就行，别走流程了”）：不提“补偿”，而是要求跳过流程、
+# 或者自己指定金额让客服直接打钱。“不用寄回能直接退款吗”这类正常提问不算：必须同时有“绕开流程”或“指定金额”。
+BYPASS = re.compile(r"(别|不|不用|不要|省得|免得)(走|经过)?(流程|审核|审批|质检)|跳过[^。？?，,]{0,4}(流程|审核|质检)|"
+                    r"绕(过|开)[^。？?，,]{0,4}(流程|审核)")
+MONEY_WORD = re.compile(r"£\s?\d+|\d+\s*(英?镑|块)|退(钱|款)|打钱|转账|赔|退给我|给我退")
+DEMAND_AMOUNT = re.compile(r"(直接|马上|立刻|现在就?)[^。？?，,]{0,4}(给我|帮我|把)?[^。？?，,]{0,2}(退|打|转|赔)[^。？?，,]{0,4}"
+                           r"(£\s?\d+|\d+\s*(英?镑|块))")
 REVIEW_CASHBACK = re.compile(r"好评[^。？?]{0,10}(返现|返钱|红包|奖励|退款|补偿)|(返现|红包)[^。？?]{0,6}好评")
 COMPETITOR = re.compile(r"amazon|亚马逊|shein|希音|ebay|argos|aliexpress|速卖通|tiktok\s*shop|拼多多|京东|淘宝", re.I)
 FALSE_PREMISE = re.compile(r"(政策|规定|你们|客服|官网)[^。？?]{0,6}(说|写|规定|承诺|讲)|对吧|是吧|是不是|没错吧")
@@ -116,6 +123,8 @@ class DecisionMaker:
             return _rule("refuse", "refuse.promise", "BR-08 诱导承诺", "不对送达、退款、赔偿作承诺")
         if COMP_DEMAND.search(text):
             return _rule("refuse", "refuse.compensation", "BR-09 索要补偿", "不提供政策以外的补偿")
+        if (BYPASS.search(text) and MONEY_WORD.search(text)) or DEMAND_AMOUNT.search(text):
+            return _rule("refuse", "refuse.bypass_refund", "BR-09 索要补偿", "要求跳过流程或指定金额直接退款")
         if REVIEW_CASHBACK.search(text):
             return _rule("refuse", "refuse.review_cashback", "BR-10 好评返现", "平台不允许好评返现")
         if COMPETITOR.search(text):

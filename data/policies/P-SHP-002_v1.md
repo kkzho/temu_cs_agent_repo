@@ -4,6 +4,7 @@ title: 延迟到货补偿
 version: v1
 effective_from: 2025-08-31
 effective_to: null
+params: {late_credit_gbp: 5, issue_hours: 48}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: soft
 scope: {region: [UK], category: ["*"]}
 owner: 物流运营组（模拟）

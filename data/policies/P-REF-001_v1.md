@@ -4,6 +4,7 @@ title: 退款方式与到账时效
 version: v1
 effective_from: 2025-08-31
 effective_to: null
+params: {refund_working_days_min: 5, refund_working_days_max: 14, refund_max_days: 30}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: hard
 scope: {region: [UK], category: ["*"]}
 owner: 售后运营组（模拟）

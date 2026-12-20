@@ -4,6 +4,7 @@ title: 清关与进口税费
 version: v1
 effective_from: 2025-08-31
 effective_to: null
+params: {threshold_gbp: 135, handoff_after_working_days: 5, typical_working_days_min: 1, typical_working_days_max: 3}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: soft
 scope: {region: [UK], category: ["*"]}
 owner: 物流运营组（模拟）

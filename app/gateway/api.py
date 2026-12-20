@@ -1,6 +1,7 @@
 """L1 接入层：HTTP 接口。
 
-POST /v1/chat              主对话入口（CP6 增加 SSE 流式）
+POST /v1/chat              主对话入口（CP5 起走 LangGraph 状态图；CP6 增加 SSE 流式）
+POST /v1/cards/{id}/confirm  确认写操作卡片（取消订单、退货申请、改地址；演示环境只记录，不真正执行）
 POST /v1/nlu               只跑认知层（意图 + 槽位），调试用，不写会话
 POST /v1/session/verify    L3 强核验（订单号 + 收货手机尾号）
 POST /v1/retrieve          只跑政策检索，调试用
@@ -29,7 +30,7 @@ from app.knowledge.registry import PolicyRegistry
 from app.knowledge.retriever import PolicyRetriever
 from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
-from app.orchestrator.skeleton import MAX_INPUT_CHARS, SkeletonPipeline
+from app.orchestrator.graph import MAX_INPUT_CHARS, GraphPipeline
 
 
 class ChatIn(BaseModel):
@@ -48,6 +49,16 @@ class ChatOut(BaseModel):
     need_clarify: list[str] = []
     tools_called: list[str] = []
     policy_refs: list[str] = []
+    citations: list[str] = []
+    template_ids: list[str] = []
+    card: dict | None = None
+    guard: dict | None = None
+    dialog_state: str | None = None
+    rule_id: str | None = None
+
+
+class CardConfirmIn(BaseModel):
+    session_id: str
 
 
 class NluIn(BaseModel):
@@ -88,9 +99,9 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     verifier = Verifier(conn)
     retriever = build_retriever(s)
     facts = FactCollector(conn, verifier, retriever, today)
-    pipeline = SkeletonPipeline(conn, sessions, gateway, audit, funnel, facts)
+    pipeline = GraphPipeline(conn, sessions, gateway, audit, funnel, facts, retriever.registry)
 
-    app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.4.0")
+    app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.5.0")
 
     @app.get("/", include_in_schema=False)
     def root():
@@ -108,6 +119,26 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
         st = sessions.get_or_create(body.session_id, user_id)
         r = pipeline.handle(st, body.message)
         return ChatOut(**r.__dict__)
+
+    @app.post("/v1/cards/{card_id}/confirm")
+    def confirm_card(card_id: str, body: CardConfirmIn, authorization: str | None = Header(default=None)):
+        """用户点击确认卡片。写操作在真实系统里调用订单服务；演示环境只做权限复核并记录，不改订单数据。"""
+        user_id = resolve_user(authorization, conn)
+        st = sessions.get(body.session_id)
+        if st is None or st.user_id != user_id:
+            raise HTTPException(404, "会话不存在或已过期")
+        card = (st.slots.get("cards") or {}).get(card_id)
+        if card is None:
+            raise HTTPException(404, "卡片不存在或已过期")
+        if card["status"] != "pending":
+            return {"card_id": card_id, "status": card["status"], "message": "这张卡片已经处理过了"}
+        if not Verifier.is_verified(st, card.get("order_id")):
+            raise HTTPException(403, "订单核验已过期，请重新核验后再确认")
+        card["status"] = "confirmed"
+        sessions.save(st)
+        done = {"cancel_order": "取消申请", "return_request": "退货申请", "modify_address": "改地址申请"}
+        return {"card_id": card_id, "status": "confirmed", "simulated": True,
+                "message": f"已记录您对订单 {card['order_id']} 的{done.get(card['type'], '操作')}（演示环境，未真实执行）。"}
 
     @app.post("/v1/nlu")
     def nlu(body: NluIn):

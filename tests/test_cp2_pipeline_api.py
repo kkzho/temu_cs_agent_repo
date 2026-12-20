@@ -1,4 +1,4 @@
-"""CP2 最小链路：接口 → 会话 → LLM → 守卫占位 → 落库 → 按 trace_id 回放。"""
+"""CP2 最小链路：接口 → 会话 → LLM → 守卫 → 落库 → 按 trace_id 回放（CP5 起链路是 LangGraph 状态图）。"""
 import pytest
 from fastapi.testclient import TestClient
 
@@ -34,12 +34,13 @@ def test_one_request_is_fully_replayable(client):
     assert r["action"] == "answer" and r["trace_id"].startswith("tr_")
     a = client.get(f"/v1/audit/{r['trace_id']}").json()
     top = [s["name"] for s in a["spans"] if s["parent_id"] is None]
-    assert top == ["session.load", "input.check", "cognition.intent", "facts.collect", "llm.generate",
-                   "guard.placeholder", "session.save"]            # CP3 插入认知层，CP4 插入事实层
+    # CP3 插入认知层，CP4 插入事实层，CP5 换成状态图：每个节点一个顶层 span
+    assert top == ["session.load", "understand", "screen", "gather", "decide", "draft", "guard", "finalize",
+                   "session.save"]
     assert a["final_answer"] == r["reply"] and a["final_action"] == "answer"
-    assert a["llm_calls"][0]["model"] == "mock-model"
+    assert r["template_ids"] == ["order.logistics.customs"]        # 订单类结论走模板，不调生成模型
     assert "07700 900100" not in a["user_input"] and "0100" in a["user_input"]    # PII 已脱敏
-    assert len(a["span_tree"]) == 7
+    assert len(a["span_tree"]) == 9
 
 
 def test_session_continuity(client):
@@ -59,7 +60,7 @@ def test_switching_account_starts_new_session(client):
     assert r2["session_id"] != r1["session_id"]
 
 
-def test_llm_down_degrades_to_handoff(settings):
+def test_llm_down_degrades_to_grounded_extract(settings):
     class Down:
         name = "down"
 
@@ -67,11 +68,13 @@ def test_llm_down_degrades_to_handoff(settings):
             raise LLMError("HTTP 503", retryable=True, status=503)
 
     c = TestClient(create_app(settings, llm=LLMGateway(Down(), {"main": ["a", "b"]}, sleep=lambda s: None)))
-    r = c.post("/v1/chat", json={"message": "你好"}).json()
-    assert r["action"] == "handoff" and "人工" in r["reply"]
+    assert c.post("/v1/chat", json={"message": "你好"}).json()["action"] == "answer"     # 寒暄走模板，不需要模型
+    # 长尾问题要用生成模型；模型全部不可用时不编答案，退回“摘政策原文 + 出处”的抽取式回答
+    r = c.post("/v1/chat", json={"message": "退货期限是多久？"}).json()
+    assert r["action"] == "answer" and "90 天" in r["reply"] and "【P-RET-001@v1】" in r["reply"]
     a = c.get(f"/v1/audit/{r['trace_id']}").json()
     gen = next(s for s in a["spans"] if s["name"] == "llm.generate")
-    assert gen["status"] == "degraded" and "503" in gen["error"]
+    assert gen["status"] == "degraded" and "503" in gen["error"] and gen["output"]["mode"] == "extractive"
 
 
 def test_input_limits_and_unknown_trace(client):

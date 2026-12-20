@@ -28,6 +28,12 @@ class Policy:
     references: tuple
     body: str
     path: str
+    params: dict = None              # 机器可读参数（天数、金额、阈值），事实计算只从这里取数
+
+    def param(self, key: str):
+        if not self.params or key not in self.params:
+            raise KeyError(f"{self.ref} 缺少参数 {key}")
+        return self.params[key]
 
     @property
     def ref(self) -> str:
@@ -54,7 +60,8 @@ def load_policies(policy_dir: str) -> tuple[Policy, ...]:
         out.append(Policy(policy_id=meta["policy_id"], version=meta["version"], title=meta["title"],
                           effective_from=_d(meta["effective_from"]), effective_to=_d(meta.get("effective_to")),
                           authority=meta["authority"], scope=meta.get("scope") or {},
-                          references=tuple(meta.get("references") or []), body=m.group(2), path=str(f)))
+                          references=tuple(meta.get("references") or []), body=m.group(2), path=str(f),
+                          params=meta.get("params") or {}))
     return tuple(out)
 
 

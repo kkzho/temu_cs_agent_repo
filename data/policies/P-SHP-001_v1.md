@@ -4,6 +4,7 @@ title: 配送方式与时效
 version: v1
 effective_from: 2025-08-31
 effective_to: null
+params: {express_fee_gbp: 9.00, min_order_first_gbp: 10, min_order_gbp: 15}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: soft
 scope: {region: [UK], category: ["*"]}
 owner: 物流运营组（模拟）

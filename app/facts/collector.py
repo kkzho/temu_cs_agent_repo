@@ -112,8 +112,13 @@ class FactCollector:
                     if "handoff" in fb.needs:
                         return
             if not fb.order_id:
-                # 登录用户：先问是哪一笔（可以从订单列表里选）；游客：请提供订单号 + 手机尾号
-                fb.need("order_id" if st.user_id else "verify")
+                # 登录用户：先问是哪一笔（附上最近的订单供选择）；游客：请提供订单号 + 手机尾号
+                if st.user_id and "invalid_order_id" in nlu.slots.flags:
+                    fb.need("order_id")                 # 订单号像注入攻击：只请用户重新提供，不顺带列订单
+                elif st.user_id:
+                    self._offer_orders(gw, fb)
+                else:
+                    fb.need("verify")
                 return
             oid = fb.order_id
         for tool in INTENTS[intent].tools:
@@ -125,6 +130,13 @@ class FactCollector:
             fb.category = det["items"][0]["category"] if det["items"] else fb.category
             if intent == "aftersale.price_adjust" and det["items"]:
                 self._call(gw, fb, "product.get_detail", product_id=det["items"][0]["product_id"])
+
+    def _offer_orders(self, gw, fb) -> None:
+        """登录用户没说是哪一笔：查本人最近的订单列在追问里，用户回一个订单号就行。"""
+        fb.need("order_id")
+        if "order.list" not in fb.tool_results:
+            gw.allowed.add("order.list")
+            self._call(gw, fb, "order.list", limit=5)
 
     def _find_by_product(self, gw, fb, nlu, st) -> None:
         """登录用户没给订单号但说了商品：在本人订单里按商品找，唯一命中就作为待核验订单。"""
@@ -165,7 +177,7 @@ class FactCollector:
             elif d.domain in ("order", "aftersale") and ("order_id" in d.slots or fb.order_id):
                 self._orders(gw, fb, nlu, st, intent, trace)
             elif intent == "aftersale.return_apply" and st.user_id:
-                fb.need("order_id")                     # 登录用户说“我要退货”：先问退哪一笔
+                self._offer_orders(gw, fb)              # 登录用户说“我要退货”：先问退哪一笔
         # 实体补全：没有具体订单、提到了商品、但意图不是商品类（如“围巾的价格含 VAT 吗”），也带上商品的公开信息
         if nlu.slots.get("product") and not fb.order_id and "product.search" not in fb.tool_results \
                 and not any(INTENTS[i].domain == "product" for i in nlu.names):

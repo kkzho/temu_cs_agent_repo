@@ -11,8 +11,8 @@
 | CP1 业务底座 | 业务设定、模拟数据、政策库、评测集 v0 | 已通过 |
 | CP2 工程骨架 | 项目结构、LLM Gateway、Trace 与审计 | 已通过 |
 | CP3 认知层 | 意图三层漏斗、槽位、多意图、指代（真实千问 96/100） | 已通过 |
-| CP4 事实层 | 只读工具与 L3 核验（越权 0 次）、政策混合检索（Recall@3 54/55） | 已完成，待确认 |
-| CP5 编排闭环 | LangGraph 状态图、生成、守卫、转人工 | 未开始 |
+| CP4 事实层 | 只读工具与 L3 核验（越权 0 次）、政策混合检索（Recall@3 54/55） | 已通过 |
+| CP5 编排闭环 | LangGraph 状态图、事实计算、模板 + 长尾生成、业务规则、G1/G2 守卫、确认卡片 | 已完成，待确认 |
 | CP6 演示与评测 | 网页 + 决策链面板 + 评测报告 | 未开始 |
 | CP7 真实验证与交付 | 真实大模型全量评测、运行报告、复盘 | 未开始 |
 
@@ -28,13 +28,16 @@ app/data/          SQLite 业务库与运行时表
 app/identity/      登录态、会话短期记忆、L3 订单核验
 app/cognition/     认知层：意图体系、槽位抽取、L1 规则、L2 分类器、三层漏斗
 app/tools/         领域只读工具与工具网关（意图白名单、参数校验、核验与归属校验）
-app/facts/         事实收集：核验 → 工具 → 政策检索 → 事实包
+app/facts/         事实收集（核验 → 工具 → 政策检索 → 事实包）与事实计算（截止日、差价、清关是否超时……）
 app/knowledge/     政策台账与版本选择、政策混合检索（BM25 + 向量 + 意图先验 + 重排）
-app/orchestrator/  编排（CP2 为最小链路，CP5 换成 LangGraph 状态图）
+app/orchestrator/  编排：业务规则与决策（decide.py）、LangGraph 状态图（graph.py）；skeleton.py 为 CP4 线性链路，留作对照
+app/generation/    模板渲染（政策版本自动填入）、长尾问题的“只根据资料”生成与抽取式兜底
+app/guard/         出口守卫：G1 确定性规则、G2 千问评审
 app/gateway/       HTTP 接口
 data/policies/     政策台账（14 项政策、16 个版本，带生效期）
 data/seed/         模拟业务数据（用户、商品、订单、物流、售后）
 data/nlu/          L2 意图分类器训练语料
+data/templates/    回复模板（结论 → 依据 → 下一步，变量只能来自事实计算）
 eval/              评测集 v0（100 条）、红队用例（20 条）与评测报告（eval/reports/）
 scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）
 tests/             单元与接口测试（按检查点分文件）
@@ -85,6 +88,18 @@ curl -s localhost:8000/v1/retrieve -H 'Content-Type: application/json' \
      -d '{"query": "电子产品退货期多少天", "on": "2026-10-25"}'
 python scripts/eval_retrieval.py --mode offline  # 检索消融；--mode llm 加千问向量与重排
 python scripts/eval_facts.py --mode offline      # 事实层整链：越权、核验、工具、政策、事实覆盖
+```
+
+完整对话（CP5）：确定性结论走模板，长尾问题走生成 + 守卫，写操作只出确认卡片：
+
+```bash
+# 返回 action=confirm_card 和 card.card_id；确认卡片（演示环境只记录，不真正改订单）
+curl -s localhost:8000/v1/chat -H 'Authorization: Bearer demo-U1007' -H 'Content-Type: application/json' \
+     -d '{"message": "订单 PO-086-00018543823 还没发货，帮我取消"}'
+curl -s localhost:8000/v1/cards/<card_id>/confirm -H 'Authorization: Bearer demo-U1007' \
+     -H 'Content-Type: application/json' -d '{"session_id": "<session_id>"}'
+python scripts/eval_e2e.py --mode offline        # 端到端：六类动作、事实、禁止内容、引用、守卫、耗时；--mode llm 用千问全链路
+python scripts/demo_cp5.py                       # 真实模型多轮演示（需要 LLM_API_KEY），输出 eval/reports/cp5_live_demo.md
 ```
 
 打开 `http://localhost:8000` 会跳到接口文档页 `/docs`，可以直接在页面上试。

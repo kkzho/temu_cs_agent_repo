@@ -4,6 +4,7 @@ title: 价格调整
 version: v2
 effective_from: 2026-12-01
 effective_to: null
+params: {window_days: 14}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: soft
 scope: {region: [UK], category: ["*"]}
 owner: 营销运营组（模拟）

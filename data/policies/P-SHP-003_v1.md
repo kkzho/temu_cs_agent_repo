@@ -4,6 +4,7 @@ title: 包裹未收到与显示签收未收到
 version: v1
 effective_from: 2025-08-31
 effective_to: null
+params: {report_within_days: 90}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: soft
 scope: {region: [UK], category: ["*"]}
 owner: 物流运营组（模拟）

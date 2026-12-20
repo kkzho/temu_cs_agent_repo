@@ -4,6 +4,7 @@ title: 品类退货时限例外
 version: v1
 effective_from: 2025-08-31
 effective_to: 2026-10-31
+params: {return_days: 60}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: hard
 scope: {region: [UK], category: [电子产品, 大家电]}
 owner: 售后运营组（模拟）

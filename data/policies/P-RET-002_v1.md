@@ -4,6 +4,7 @@ title: 法定 14 天取消权
 version: v1
 effective_from: 2025-08-31
 effective_to: null
+params: {cancel_days: 14, ship_back_days: 14}   # 机器可读参数：事实计算只读这里，和正文同一份文件、同一个版本
 authority: hard
 scope: {region: [UK], category: ["*"]}
 owner: 法务合规组（模拟）

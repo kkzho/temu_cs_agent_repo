@@ -18,6 +18,7 @@
 
 每个检查点的报告在 `docs/checkpoints/`，代码快照在 `checkpoint/cpN` 分支，可随时切换回看。
 `main` 是 CP7 通过后的交付版本，`dev` 是开发分支。项目复盘见 `docs/retrospective.md`。
+配套的 Agent 开发知识手册（三篇 18 章，以本项目为贯穿案例）见 [`docs/handbook/`](docs/handbook/README.md)。
 
 ## 目录
 
@@ -44,7 +45,7 @@ data/ui/           演示网页的意图分类与建议问题
 eval/              评测集 v0（100 条）、红队用例（20 条）、留出集 v1（40 条）、留出集 v2（48 条）与评测报告（eval/reports/）
 scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）
 tests/             单元与接口测试（按检查点分文件）
-docs/              业务设定、意图体系、检查点报告、项目复盘（docs/retrospective.md）
+docs/              业务设定、意图体系、检查点报告、项目复盘（docs/retrospective.md）、知识手册（docs/handbook/）
 ```
 
 ## 运行

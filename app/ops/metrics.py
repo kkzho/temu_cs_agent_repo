@@ -11,10 +11,11 @@ from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, Proc
 from prometheus_client.core import GaugeMetricFamily
 
 from app.audit.trace import Trace
+from app.ops.rollout import LLM_OFF
 
 # 边界按 v1.0 的真实耗时定：模板轮 0.4 秒左右，含模型的轮次 P95 约 6 秒，告警线 8 秒
 SECONDS = (0.1, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 60)
-DEGRADED = ("llm_intent", "llm_generate", "judge_error", "retrieval", "fallback")
+DEGRADED = ("llm_intent", "llm_generate", "judge_error", "retrieval", "fallback", "llm_off")
 GUARD_STAGES = ("g1", "g2", "reply")
 REJECTED = ("overload", "session_queue")
 VERIFY_RESULTS = ("passed", "mismatch", "locked", "order_locked")
@@ -33,19 +34,29 @@ def handoff_reason(tr: Trace, rule_id: str | None) -> str:
 
 
 def degraded_kinds(tr: Trace) -> list[str]:
-    out = []
+    """这一轮走了哪些降级。值班人员主动关掉大模型单独算一类，不触发告警：已经处理了还在响，下次就没人看了。"""
+    out, switched_off = [], False
     for s in tr.spans:
-        if s.name == "cognition.intent" and s.output and any(p.startswith("L3:unavailable") for p in s.output["path"]):
-            out.append("llm_intent")
+        if s.name == "cognition.intent" and s.output:
+            why = [p for p in s.output["path"] if p.startswith("L3:unavailable")]
+            switched_off |= any(LLM_OFF in p for p in why)
+            if any(LLM_OFF not in p for p in why):
+                out.append("llm_intent")
         elif s.name == "llm.generate" and s.status == "degraded":
-            out.append("llm_generate")
+            if LLM_OFF in (s.error or ""):
+                switched_off = True
+            else:
+                out.append("llm_generate")
         elif s.name == "guard.g2" and s.status == "error":
             out.append("judge_error")
         elif s.name == "fallback":
             out.append("fallback")
     # 没配置向量模型不算降级，配置了但调用失败才算
-    if any(not d.endswith(("未配置向量模型", "未配置重排模型")) for r in tr.summary["retrieval"] for d in r["degraded"]):
+    lost = [d for r in tr.summary["retrieval"] for d in r["degraded"] if not d.endswith(("未配置向量模型", "未配置重排模型"))]
+    if any(LLM_OFF not in d for d in lost):
         out.append("retrieval")
+    if switched_off or any(LLM_OFF in d for d in lost):
+        out.append("llm_off")
     return out
 
 

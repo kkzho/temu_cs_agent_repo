@@ -24,6 +24,7 @@ import yaml
 from app.cognition.taxonomy import INTENTS
 
 log = logging.getLogger(__name__)
+LLM_OFF = "大模型开关已关闭"      # 会写进 Trace，指标靠它区分“人关的”和“坏了”
 SALT = "pilot-v1"            # 换一次盐，就重新分一次组。一次试点期间不要改
 
 
@@ -195,4 +196,4 @@ class Rollout:
 
     def llm_blocked(self) -> str | None:
         """挂在模型网关上：返回原因就不再调用模型。"""
-        return None if self.current().llm_enabled else "大模型开关已关闭"
+        return None if self.current().llm_enabled else LLM_OFF

@@ -1,5 +1,6 @@
 """US-3 监控：指标算得对、不含个人信息；每条告警都有处理步骤。"""
 import re
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -9,6 +10,8 @@ from v11_helpers import LONGTAIL, FakeLLM, make_client, say
 from app.config import ROOT
 from app.data.db import connect
 from app.gateway.concurrency import Busy, SessionLocks
+from app.ops.metrics import degraded_kinds
+from app.ops.rollout import LLM_OFF
 from app.ops.tickets import TicketStore
 
 
@@ -64,6 +67,30 @@ def test_provider_outage_shows_up_as_degradation(tmp_path):
     m = scrape(c)
     assert get(m, "cs_degraded_total", kind="llm_generate") == 1
     assert get(m, "cs_degraded_total", kind="judge_error") == 0
+
+
+@pytest.mark.req("AC-3.1")
+def test_switching_the_model_off_on_purpose_is_not_counted_as_a_failure(tmp_path):
+    """值班人员已经处理了，告警还在响，下次就没人看告警了。演练时发现的。"""
+    f = tmp_path / "rollout.yaml"
+    f.write_text("ai_enabled: true\nllm_enabled: false\ntraffic_percent: 100\n", encoding="utf-8")
+    c = make_client(tmp_path, FakeLLM(), rollout_file=f)
+    say(c, LONGTAIL)
+    say(c, "那个东西怎么弄啊")
+    m = scrape(c)
+    assert get(m, "cs_degraded_total", kind="llm_off") == 2, "每轮只算一次"
+    for kind in ("llm_intent", "llm_generate", "judge_error", "retrieval"):
+        assert get(m, "cs_degraded_total", kind=kind) == 0, kind
+
+
+@pytest.mark.req("AC-3.1")
+def test_retrieval_without_vectors_is_a_failure_only_when_nobody_switched_it_off():
+    def kinds(*degraded):
+        return degraded_kinds(SimpleNamespace(spans=[], summary={"retrieval": [{"degraded": list(degraded)}]}))
+
+    assert kinds("dense:未配置向量模型", "rerank:未配置重排模型") == []
+    assert kinds(f"dense:{LLM_OFF}", f"rerank:{LLM_OFF}") == ["llm_off"]
+    assert kinds("dense:HTTP 500") == ["retrieval"]
 
 
 @pytest.mark.req("AC-3.1")

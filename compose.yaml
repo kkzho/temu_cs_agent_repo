@@ -1,8 +1,8 @@
 # 一条命令启动：
 #   export OPS_TOKEN=$(openssl rand -hex 16)      # 值班令牌，自己保管
 #   docker compose up -d                          # 没设置 LLM_API_KEY 时自动用离线模拟模型
-# 连同监控一起启动：docker compose --profile monitoring up -d
-# 退回上一版：      VERSION=1.0.1 docker compose up -d --no-build app
+# 连同监控一起启动：docker compose --profile monitoring up -d       看板 http://localhost:3000
+# 退回上一版：      VERSION=上一个版本号 docker compose up -d --no-build app      # 对外试点期间不能退到 1.0.x，见运行手册第 5 节
 name: cs-agent
 
 services:
@@ -44,6 +44,34 @@ services:
     secrets: [ops_token]
     depends_on: {app: {condition: service_healthy}}
     restart: unless-stopped
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"           # 只监听本机，打开就能看；真实环境要接统一登录
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${OPS_TOKEN}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/cs-agent.json
+      GF_USERS_DEFAULT_LANGUAGE: zh-Hans
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+  # 模拟的大模型供应商，压测和故障演练用，不联网也不花钱。启动时带上：
+  #   LLM_API_KEY=fake LLM_BASE_URL=http://fake-llm:9100/compatible-mode/v1 docker compose --profile drill up -d
+  fake-llm:
+    profiles: [drill]
+    image: temu-cs-agent:${VERSION:-1.1.0}
+    command: [python, scripts/fake_llm.py, --host, 0.0.0.0]
+    volumes: ["./scripts/fake_llm.py:/app/scripts/fake_llm.py:ro"]
+    ports: ["127.0.0.1:9100:9100"]
+    healthcheck: {disable: true}
 
 volumes:
   app-data:

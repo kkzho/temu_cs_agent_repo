@@ -10,6 +10,7 @@ GET  /                     演示网页（CP6，见 web.py；接口文档在 /do
 GET  /v1/audit/{trace_id}  决策链回放
 GET  /v1/sessions/{id}/traces  会话内的全部 trace
 GET  /healthz              健康检查（LLM 模式、数据库计数）
+/v1/ops/*                  灰度状态和转人工工单，要带值班令牌，见 ops.py
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ from app.common.pii import mask_pii
 from app.config import ROOT, Settings, get_settings
 from app.data.db import ensure_db
 from app.gateway.concurrency import Admission, Busy, SessionLocks
+from app.gateway.ops import build_ops_router
 from app.gateway.web import build_web_router
 from app.facts.collector import FactCollector
 from app.identity.session import SessionStore, resolve_user
@@ -39,6 +41,7 @@ from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
 from app.ops.log import OpsLog
 from app.ops.rollout import Rollout, RolloutConfig
+from app.ops.tickets import TicketStore
 from app.orchestrator.graph import MAX_INPUT_CHARS, GraphPipeline, TurnResult
 
 log = logging.getLogger(__name__)
@@ -66,6 +69,8 @@ class ChatOut(BaseModel):
     guard: dict | None = None
     dialog_state: str | None = None
     rule_id: str | None = None
+    ticket_id: str | None = None          # 转人工时的工单号；动作是 handoff 而这里为空，说明没转成功
+    ticket_due_at: str | None = None
 
 
 class CardConfirmIn(BaseModel):
@@ -130,7 +135,8 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     for client in (retriever.embedder, retriever.reranker):      # 向量和重排也是模型调用，跟着同一道闸门停
         if client is not None:
             client.gate = gateway.blocked
-    pipeline = GraphPipeline(conn, sessions, gateway, audit, funnel, facts, retriever.registry, rollout)
+    tickets = TicketStore(conn, s.sla_high_h, s.sla_normal_h)
+    pipeline = GraphPipeline(conn, sessions, gateway, audit, funnel, facts, retriever.registry, rollout, tickets)
     # 对话在专用线程池里跑，线程数等于并发上限：不占用 FastAPI 自己的线程池，满了能立刻拒绝，而不是悄悄排队
     admission, locks = Admission(s.max_inflight), SessionLocks()
     workers = ThreadPoolExecutor(max_workers=s.max_inflight, thread_name_prefix="turn")
@@ -142,6 +148,7 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
         return JSONResponse({"detail": e.message}, e.status, headers={"Retry-After": "3"})
 
     app.include_router(build_web_router(s, retriever.registry, gateway.provider.name))
+    app.include_router(build_ops_router(s.ops_token, rollout, tickets, ops_log))
 
     @app.get("/healthz")
     def healthz():
@@ -246,9 +253,18 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
             raise HTTPException(404, "会话不存在或已过期")
         with locks.hold(st.session_id):              # 失败次数要逐次累加，并发尝试也不能多试
             r = verifier.verify(st, body.order_id.strip(), body.phone_last4.strip())
+            msg, ticket_id = "核验通过" if r.ok else FAIL_TEXT, None
+            if r.locked:
+                try:
+                    ticket_id = tickets.open(
+                        st, reason="BR-01 核验锁定：同一会话核验连续失败 3 次", question="（在核验表单里连续输错）",
+                        orders=[{"order_id": body.order_id.strip()[:40], "verified": False}]).ticket_id
+                    msg = "核验失败次数过多，已为您转接人工客服"
+                except Exception:                # noqa: BLE001
+                    log.exception("建工单失败 session=%s", st.session_id)
+                    msg = "核验失败次数过多，已暂停核验。转接人工客服暂时失败，请稍后重试"
             sessions.save(st)
-        msg = "核验通过" if r.ok else ("核验失败次数过多，已为您转接人工客服" if r.locked else FAIL_TEXT)
-        return {"ok": r.ok, "message": msg, "trust_level": st.trust_level, "locked": r.locked}
+        return {"ok": r.ok, "message": msg, "trust_level": st.trust_level, "locked": r.locked, "ticket_id": ticket_id}
 
     @app.post("/v1/retrieve")
     def retrieve(body: RetrieveIn):

@@ -33,6 +33,11 @@ class Settings:
     # 接入层：同时处理的对话轮次上限，满了返回 503（AC-4.4）
     max_inflight: int = field(default_factory=lambda: int(_env("MAX_INFLIGHT", "32")))
 
+    # 值班令牌：看工单、看灰度状态要带上它。不设置就关闭这些接口（AC-2.5）
+    ops_token: str = field(default_factory=lambda: _env("OPS_TOKEN"), repr=False)
+    # 人工最晚多久响应，单位小时（PRD 第 13 节第 3 个问题，等需求方确认）
+    sla_high_h: float = field(default_factory=lambda: float(_env("SLA_HIGH_HOURS", "2")))
+    sla_normal_h: float = field(default_factory=lambda: float(_env("SLA_NORMAL_HOURS", "24")))
     # 灰度开关文件（US-1）。设成空字符串表示不用开关，全部放行（测试和离线评测这样用）
     rollout_file: Path | None = field(default_factory=lambda: Path(p) if (
         p := _env("ROLLOUT_FILE", str(ROOT / "config" / "rollout.yaml"))) else None)

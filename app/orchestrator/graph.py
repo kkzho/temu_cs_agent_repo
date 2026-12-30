@@ -18,6 +18,7 @@ v1.1 在入口加了灰度开关（load 节点）：AI 关闭或用户不在灰�
 from __future__ import annotations
 
 import logging
+import re
 import sqlite3
 import uuid
 from dataclasses import dataclass, field
@@ -42,6 +43,7 @@ from app.knowledge.registry import PolicyRegistry
 from app.knowledge.retriever import PolicyRetriever
 from app.llm.gateway import LLMGateway
 from app.ops.rollout import Rollout, RolloutConfig
+from app.ops.tickets import Ticket, TicketStore
 from app.orchestrator.decide import Decision, DecisionMaker, Segment, handoff_by_ops
 
 MAX_INPUT_CHARS = 2000
@@ -73,6 +75,8 @@ class TurnResult:
     guard: dict | None = None
     dialog_state: str | None = None
     rule_id: str | None = None
+    ticket_id: str | None = None
+    ticket_due_at: str | None = None
 
 
 @dataclass
@@ -113,14 +117,25 @@ class TurnState(TypedDict, total=False):
     final: str
     action: str
     card: dict | None
+    ticket: Ticket | None
     pii_masked: bool
     emit: Emit | None
+
+
+HANDOFF_CLAIM = "已为您转接人工客服"
+
+
+def drop_handoff_claim(text: str) -> str:
+    """去掉“我已为您转接人工客服……”这一句，其余内容（比如订单状态、适用政策）保留。"""
+    lines = ["".join(x for x in re.split(r"(?<=。)", line) if HANDOFF_CLAIM not in x) for line in text.split("\n")]
+    return "\n".join(x for x in lines if x.strip())
 
 
 class GraphPipeline:
     def __init__(self, conn: sqlite3.Connection, sessions: SessionStore, llm: LLMGateway, audit: AuditStore,
                  funnel: IntentFunnel | None = None, facts: FactCollector | None = None,
-                 registry: PolicyRegistry | None = None, rollout: Rollout | None = None):
+                 registry: PolicyRegistry | None = None, rollout: Rollout | None = None,
+                 tickets: TicketStore | None = None):
         self.conn, self.sessions, self.llm, self.audit = conn, sessions, llm, audit
         s = get_settings()
         self.today = s.sim_now.date()
@@ -133,6 +148,7 @@ class GraphPipeline:
         self.generator = LongTailGenerator(llm, self.today)
         self.judge = Judge(llm)
         self.rollout = rollout                   # 不传就没有开关，全部放行（离线评测这样用）
+        self.tickets = tickets                   # 不传就不建工单
         self.graph = self._build()
 
     # ------------------------------------------------------------------ 图
@@ -186,13 +202,14 @@ class GraphPipeline:
         s = self.graph.invoke({"st": st, "raw": text, "trace": Trace(st.session_id, text), "rewrites": 0,
                                "fb": None, "derived": {}, "fallback_reason": None, "emit": emit})
         st, tr, nlu, fb, dec = s["st"], s["trace"], s["nlu"], s["fb"], s["decision"]
-        drafts = s["drafts"]
+        drafts, ticket = s["drafts"], s.get("ticket")
         cites = list(dict.fromkeys(c for d in drafts for c in d.citations))
         return TurnResult(st.session_id, tr.trace_id, s["final"], s["action"], st.trust_level, nlu.names,
                           nlu.auth_required, nlu.need_clarify, sorted(fb.tool_results) if fb else [],
                           fb.policy_refs if fb else [], cites,
                           [d.seg.template for d in drafts if d.seg.template], s.get("card"),
-                          tr.summary["guard_scores"], st.slots.get("dialog_state"), dec.rule_id)
+                          tr.summary["guard_scores"], st.slots.get("dialog_state"), dec.rule_id,
+                          ticket.ticket_id if ticket else None, ticket.due_at if ticket else None)
 
     # ------------------------------------------------------------------ 节点
     def n_load(self, s: TurnState) -> dict:
@@ -409,13 +426,39 @@ class GraphPipeline:
             if s["fb"] is None or action == "handoff":
                 st.slots["pending_slot"] = None        # 规则直接拒答 / 转人工：下一轮不再等尾号或订单号
             st.slots["dialog_state"] = dec.dialog_state
-            st.handoff = st.handoff or action == "handoff"
+            ticket = None
+            if action == "handoff" and self.tickets is not None:
+                ticket = self._open_ticket(s, final)
+                if ticket is None:
+                    kept = drop_handoff_claim(final)
+                    final = (kept + "\n" if kept else "") + self.renderer.render("ops.handoff_failed").text
+            st.handoff = st.handoff or (action == "handoff" and (ticket is not None or self.tickets is None))
             sp.output = {"action": action, "dialog_state": dec.dialog_state, "pii_masked": masked,
-                         "card": card, "rule_id": dec.rule_id, "reason": dec.reason}
+                         "card": card, "rule_id": dec.rule_id, "reason": dec.reason,
+                         "ticket_id": ticket.ticket_id if ticket else None}
         gs = tr.summary["guard_scores"] or {}
         tr.summary["guard_scores"] = {**gs, "pii_masked": masked}
         tr.summary.update(final_answer=final, final_action=action)
-        return {"final": final, "action": action, "card": card, "pii_masked": masked}
+        return {"final": final, "action": action, "card": card, "ticket": ticket, "pii_masked": masked}
+
+    def _open_ticket(self, s: TurnState, answered: str) -> Ticket | None:
+        """先建单，再说“已转接”。返回 None 表示没建成，调用方要把那句话换掉（AC-2.4）。"""
+        st, tr, dec, nlu = s["st"], s["trace"], s["decision"], s["nlu"]
+        orders = [{"order_id": o, "verified": True} for o in sorted(st.verified_orders) if Verifier.is_verified(st, o)]
+        asked = nlu.slots.get("order_id") or st.slots.get("last_order_id")
+        if asked and all(o["order_id"] != asked for o in orders):
+            orders.append({"order_id": asked, "verified": False})        # 提到了但没核验：坐席要先核验再处理
+        reason = "：".join(x for x in (dec.rule_id, dec.reason) if x) or dec.segments[0].template or "未说明"
+        with tr.span("ops.ticket") as sp:
+            try:
+                t = self.tickets.open(st, reason=reason, question=s["clean"], trace_id=tr.trace_id, intents=nlu.names,
+                                      orders=orders, answered=answered)
+            except Exception as e:               # noqa: BLE001  建单失败不能让整轮报错，但必须如实告诉用户
+                sp.status, sp.error = "error", type(e).__name__
+                log.exception("建工单失败 session=%s trace=%s", st.session_id, tr.trace_id)
+                return None
+            sp.output = {"ticket_id": t.ticket_id, "priority": t.priority, "due_at": t.due_at}
+        return t
 
     def n_save(self, s: TurnState) -> dict:
         st, tr = s["st"], s["trace"]

@@ -26,7 +26,7 @@
 
 | 练习 | 大约多久 | 留下的证据 |
 | --- | --- | --- |
-| 1 评审并合并一个紧急修复 | 1 小时 | PR 1 的合并记录 |
+| 1 评审并合并一个紧急修复 | 1 小时 | PR 1 的合并记录和你的评论 |
 | 2 参加一次需求评审 | 1 小时 | PR 10 里你的回复 |
 | 3 按验收单验收 | 1 小时 | 你填好并签字的验收单 |
 | 4 保护分支，亲手弄红一次 CI | 1 小时 | 一个被 CI 拦下的 PR |
@@ -81,25 +81,27 @@ git fetch origin && git status
 
 **目的**：体会“这个修复真的有用”要怎么确认，而不是看描述写得好就合并。
 
+PR 1 已经合并，合并提交是 `5dcf177`。合并之前没有验证也没关系，现在补做，结论一样有效。从下一个 PR 起，先验证再合并。
+
 ```bash
-git checkout --detach origin/hotfix/v1.0.1-identity-mixup
+git checkout --detach 5dcf177
 # 绿：3 passed
 python -m pytest -q tests/test_v101_concurrency.py
 # 把修复拿掉，换回旧代码
-git checkout origin/main -- app/data/db.py
+git checkout origin/checkpoint/cp7 -- app/data/db.py
 # 红：2 到 3 项失败
 python -m pytest -q tests/test_v101_concurrency.py
 # 放回修复
 git checkout HEAD -- app/data/db.py
-# 看完回到自己的分支
-git checkout dev
+# 看完回到 dev，拿到最新代码
+git checkout dev && git pull
 ```
 
-然后打开 [PR 1](https://github.com/kkzho/temu_cs_agent_repo/pull/1)，看 Files changed，读一遍[复盘](../../postmortems/2026-12-30-identity-mixup.md)，写一句评论：你验证了什么、看到了什么。最后点 Merge pull request。
+然后打开 [PR 1](https://github.com/kkzho/temu_cs_agent_repo/pull/1)，看 Files changed，读一遍[复盘](../../postmortems/2026-12-30-identity-mixup.md)，写一句评论：你验证了什么、看到了什么。已经合并的 PR 也能评论。
 
-> **合并方式一律选 Create a merge commit，不要选 Squash。** 这几个 PR 是一个叠在一个上面的。实测：前两个用 Squash 合并以后，PR 12 会有 9 个文件冲突；用默认方式，五个都能直接合并，你在中间改过文档也不影响。
+> **后面几个 PR，合并方式一律选 Create a merge commit，不要选 Squash。** 它们是一个叠在一个上面的。实测：PR 10、11 用 Squash 合并以后，PR 12 会有 9 个文件冲突；用默认方式，全部都能直接合并，你在中间改过文档也不影响。
 
-**面试怎么讲**：“我不看描述就信。我把修复拿掉，测试变红，放回去变绿，才合并。”
+**面试怎么讲**：“我不看描述就信。我把修复拿掉，测试变红，放回去变绿。”如果是合并以后才复核的，就照实说。
 
 ### 练习 2：参加一次需求评审
 

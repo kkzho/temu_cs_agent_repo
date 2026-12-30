@@ -74,6 +74,19 @@ tests:
           - exp_labels: {severity: warning}
             exp_annotations: {summary: "含模型的轮次 P95 是 9.8 秒，超过 8 秒"}
 
+  - name: 正常输错不响，批量猜才响
+    interval: 1m
+    input_series:
+      - {series: 'cs_verifications_total{result="mismatch"}', values: "0+2x10 20+10x10"}
+      - {series: 'cs_verifications_total{result="passed"}', values: "0+50x20"}
+    alert_rule_test:
+      - {eval_time: 9m, alertname: VerifyFailuresHigh, exp_alerts: []}
+      - eval_time: 18m
+        alertname: VerifyFailuresHigh
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "5 分钟内核验失败 50 次，可能有人在批量猜订单"}
+
   - name: 灰度配置写错
     interval: 1m
     input_series: [{series: "cs_rollout_error", values: "0 1 1 1 1"}]

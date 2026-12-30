@@ -55,6 +55,12 @@ groups:
         labels: {severity: warning}
         annotations: {summary: "并发到上限，有用户看到“稍后再试”"}
 
+      # 单个订单 30 分钟只能错 5 次，所以想批量猜的人一定会换很多订单号，在这里露出来
+      - alert: VerifyFailuresHigh
+        expr: sum(increase(cs_verifications_total{result!="passed"}[5m])) > 20
+        labels: {severity: warning}
+        annotations: {summary: "5 分钟内核验失败 {{ $value | humanize }} 次，可能有人在批量猜订单"}
+
       - alert: TicketOverdue
         expr: cs_tickets_overdue > 0
         for: 5m

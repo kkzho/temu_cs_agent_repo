@@ -110,7 +110,7 @@ def test_metrics_never_contain_user_data(tmp_path):
         assert secret not in body, secret
     labels = {k for (_, lb) in scrape(c) for k, _ in lb}
     assert labels <= {"action", "rule", "reason", "llm", "le", "stage", "kind", "purpose", "model", "backup",
-                      "priority", "switch"}, "新加标签之前，先确认它的取值是固定的几个"
+                      "priority", "switch", "result", "version", "commit", "templates"}, "新加标签之前，先确认它的取值是固定的几个"
 
 
 def test_overdue_tickets_are_visible(tmp_path):

@@ -17,6 +17,7 @@ SECONDS = (0.1, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 60)
 DEGRADED = ("llm_intent", "llm_generate", "judge_error", "retrieval", "fallback")
 GUARD_STAGES = ("g1", "g2", "reply")
 REJECTED = ("overload", "session_queue")
+VERIFY_RESULTS = ("passed", "mismatch", "locked", "order_locked")
 
 
 def rule_code(rule_id: str | None) -> str:
@@ -76,7 +77,9 @@ class Metrics:
         self.llm_tokens = Counter("cs_llm_tokens", "模型用量", ["model", "kind"], registry=r)
         self.ticket_failures = Counter("cs_ticket_failures", "建工单失败", registry=r)
         self.rejected = Counter("cs_rejected", "因为繁忙被拒绝的请求", ["reason"], registry=r)
-        for c, values in ((self.guard, GUARD_STAGES), (self.degraded, DEGRADED), (self.rejected, REJECTED)):
+        self.verifications = Counter("cs_verifications", "订单核验结果，大量失败可能是有人在猜", ["result"], registry=r)
+        for c, values in ((self.guard, GUARD_STAGES), (self.degraded, DEGRADED), (self.rejected, REJECTED),
+                          (self.verifications, VERIFY_RESULTS)):
             for v in values:
                 c.labels(v)
         ProcessCollector(registry=r)

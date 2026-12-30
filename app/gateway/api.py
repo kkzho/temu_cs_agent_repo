@@ -144,6 +144,7 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     admission, locks = Admission(s.max_inflight), SessionLocks()
     workers = ThreadPoolExecutor(max_workers=s.max_inflight, thread_name_prefix="turn")
     metrics = Metrics(admission=admission, sessions=sessions, tickets=tickets, rollout=rollout)
+    verifier.on_result = lambda reason: metrics.verifications.labels(reason).inc()
 
     app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.6.0")
 
@@ -276,7 +277,7 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
             if r.locked:
                 try:
                     ticket_id = tickets.open(
-                        st, reason="BR-01 核验锁定：同一会话核验连续失败 3 次", question="（在核验表单里连续输错）",
+                        st, reason="BR-01 核验锁定：" + Verifier.why_locked(r), question="（在核验表单里提交）",
                         orders=[{"order_id": body.order_id.strip()[:40], "verified": False}]).ticket_id
                     msg = "核验失败次数过多，已为您转接人工客服"
                 except Exception:                # noqa: BLE001

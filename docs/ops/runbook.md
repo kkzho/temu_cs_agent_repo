@@ -106,7 +106,7 @@
 每次回复都带 `trace_id`。拿到它就能回放整条决策链：
 
 ```bash
-curl -s -H "Authorization: Bearer $OPS_TOKEN" http://127.0.0.1:8000/v1/audit/tr_xxx | python -m json.tool
+curl -s -H "Authorization: Bearer $OPS_TOKEN" http://127.0.0.1:8000/v1/audit/tr_xxx | python -m json.tool --no-ensure-ascii
 ```
 
 按顺序看四处，基本能定位是哪一层的问题：

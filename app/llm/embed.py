@@ -15,6 +15,7 @@ import threading
 import time
 from collections import OrderedDict
 from pathlib import Path
+from typing import Callable
 
 import httpx
 
@@ -22,9 +23,13 @@ from app.llm.gateway import LLMUnavailable
 
 BATCH = 10
 QUERY_CACHE_MAX = 1000
+Gate = Callable[[], str | None]          # 返回原因就不调用。和 LLMGateway 用同一道闸门，关大模型时向量和重排一起停
 
 
-def _post(client: httpx.Client, url: str, key: str, body: dict, timeout_s: float, retries: int = 1) -> dict:
+def _post(client: httpx.Client, url: str, key: str, body: dict, timeout_s: float, retries: int = 1,
+          gate: Gate | None = None) -> dict:
+    if gate is not None and (why := gate()):
+        raise LLMUnavailable([why])
     errors = []
     for i in range(retries + 1):
         try:
@@ -47,6 +52,7 @@ class EmbeddingClient:
         self.url = base_url.rstrip("/") + "/embeddings"
         self.key, self.model, self.timeout_s = api_key, model, timeout_s
         self.client = client or httpx.Client()
+        self.gate: Gate | None = None
         self.cache_path = (cache_dir / f"emb_{model}.json") if cache_dir else None
         self.max_queries = max_queries
         self._lock = threading.Lock()            # 保护两份缓存；调接口时不持锁，否则又变成全局排队
@@ -67,7 +73,8 @@ class EmbeddingClient:
         out = {}
         for i in range(0, len(texts), BATCH):
             batch = texts[i:i + BATCH]
-            data = _post(self.client, self.url, self.key, {"model": self.model, "input": batch}, self.timeout_s)
+            data = _post(self.client, self.url, self.key, {"model": self.model, "input": batch}, self.timeout_s,
+                         gate=self.gate)
             self.api_calls += 1
             for item in data["data"]:
                 out[self._h(batch[item["index"]])] = item["embedding"]
@@ -109,12 +116,13 @@ class RerankClient:
                  client: httpx.Client | None = None):
         self.url, self.key, self.model, self.timeout_s = url, api_key, model, timeout_s
         self.client = client or httpx.Client()
+        self.gate: Gate | None = None
         self.api_calls = 0
 
     def rerank(self, query: str, docs: list[str]) -> list[float]:
         """返回与 docs 一一对应的相关性分数。"""
         data = _post(self.client, self.url, self.key, {"model": self.model, "query": query, "documents": docs},
-                     self.timeout_s)
+                     self.timeout_s, gate=self.gate)
         self.api_calls += 1
         results = data.get("results") or data.get("output", {}).get("results", [])
         scores = [0.0] * len(docs)

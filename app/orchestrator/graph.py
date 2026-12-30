@@ -4,12 +4,14 @@ CP4 是一条直线：识别 → 取事实 → 模型生成。CP5 换成状态�
 - 拒答 / 转人工的硬规则命中后，不查订单、不调模型，直接出固定话术（screen → draft）；
 - 模型生成的段落没过守卫，带着意见重写一次（guard → rewrite → guard），仍不过就降级（guard → fallback）。
 
-    load → understand → screen ─┬─ gather → decide ─┐
-                                └───────────────────┴→ draft → guard ─┬→ finalize → save
+    load ─┬→ understand → screen ─┬─ gather → decide ─┐
+          └───────────────────────┴───────────────────┴→ draft → guard ─┬→ finalize → save
                                                               ↑       ├→ rewrite ─┘(回到 guard)
                                                               └───────┴→ fallback → finalize
 
 每个节点是一个顶层 span，节点里的工具调用、检索、模型调用是它的子 span，按 trace_id 可以完整回放。
+v1.1 在入口加了灰度开关（load 节点）：AI 关闭或用户不在灰度组时，load → draft 直接转人工，后面的模型一个都不调用。
+
 对外接口不变：handle(st, text) -> TurnResult。CP6 增加可选的 emit 回调：每个节点开始时推送 enter，
 结束时推送 node（附带这个节点产生的 span，已脱敏），流式接口和演示网页靠它实时显示运行过程。
 """
@@ -25,6 +27,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.audit.trace import AuditStore, Trace
 from app.cognition.nlu import IntentFunnel, NLUResult
+from app.cognition.slots import SlotResult
 from app.common.pii import mask_obj, mask_pii
 from app.config import ROOT, get_settings
 from app.facts.collector import FactBundle, FactCollector
@@ -38,11 +41,12 @@ from app.identity.verify import Verifier
 from app.knowledge.registry import PolicyRegistry
 from app.knowledge.retriever import PolicyRetriever
 from app.llm.gateway import LLMGateway
-from app.orchestrator.decide import Decision, DecisionMaker, Segment
+from app.ops.rollout import Rollout, RolloutConfig
+from app.orchestrator.decide import Decision, DecisionMaker, Segment, handoff_by_ops
 
 MAX_INPUT_CHARS = 2000
 MAX_REWRITES = 1
-GRAPH_VERSION = "cp5-graph-v1"
+GRAPH_VERSION = "graph-v2"
 NODES = ("load", "understand", "screen", "gather", "decide", "draft", "guard", "rewrite", "fallback", "finalize",
          "save")
 log = logging.getLogger(__name__)
@@ -95,6 +99,7 @@ class TurnState(TypedDict, total=False):
     st: SessionState
     raw: str
     clean: str
+    rollout: RolloutConfig | None
     trace: Trace
     nlu: NLUResult
     fb: FactBundle | None
@@ -115,7 +120,7 @@ class TurnState(TypedDict, total=False):
 class GraphPipeline:
     def __init__(self, conn: sqlite3.Connection, sessions: SessionStore, llm: LLMGateway, audit: AuditStore,
                  funnel: IntentFunnel | None = None, facts: FactCollector | None = None,
-                 registry: PolicyRegistry | None = None):
+                 registry: PolicyRegistry | None = None, rollout: Rollout | None = None):
         self.conn, self.sessions, self.llm, self.audit = conn, sessions, llm, audit
         s = get_settings()
         self.today = s.sim_now.date()
@@ -127,6 +132,7 @@ class GraphPipeline:
         self.renderer = TemplateRenderer(TEMPLATE_PATH, self.reg, self.today)
         self.generator = LongTailGenerator(llm, self.today)
         self.judge = Judge(llm)
+        self.rollout = rollout                   # 不传就没有开关，全部放行（离线评测这样用）
         self.graph = self._build()
 
     # ------------------------------------------------------------------ 图
@@ -135,7 +141,7 @@ class GraphPipeline:
         for name in NODES:
             g.add_node(name, self._observed(name, getattr(self, "n_" + name)))
         g.add_edge(START, "load")
-        g.add_edge("load", "understand")
+        g.add_conditional_edges("load", lambda s: s["route"], {"understand": "understand", "draft": "draft"})
         g.add_edge("understand", "screen")
         g.add_conditional_edges("screen", lambda s: s["route"], {"gather": "gather", "draft": "draft"})
         g.add_edge("gather", "decide")
@@ -191,15 +197,33 @@ class GraphPipeline:
     # ------------------------------------------------------------------ 节点
     def n_load(self, s: TurnState) -> dict:
         st, tr = s["st"], s["trace"]
+        cfg = dec = None
         with tr.span("session.load", input={"session_id": st.session_id}) as sp:
             sp.output = st.public()
-        return {}
+            if self.rollout is not None:
+                with tr.span("ops.rollout") as g:
+                    cfg = self.rollout.current()         # 整轮用同一份配置，中途改开关不会前后矛盾
+                    block = self.rollout.entry(cfg, st.user_id or st.session_id)
+                    dec = handoff_by_ops(block.template, block.rule_id, block.reason) if block else None
+                    g.output = {"ai_enabled": cfg.ai_enabled, "traffic_percent": cfg.traffic_percent,
+                                "llm_enabled": cfg.llm_enabled, "handoff_intents": list(cfg.handoff_intents),
+                                **(dec.to_dict() if dec else {"hit": False})}
+        if dec is None:
+            return {"route": "understand", "rollout": cfg}
+        # 不识别意图：模型供应商出故障时，关掉总开关就不能再有任何一次模型调用
+        clean = self._clean(s["raw"])
+        nlu = NLUResult(intents=[], slots=SlotResult(), path=[f"skipped:{dec.rule_id}"], query=clean)
+        return {"route": "draft", "rollout": cfg, "clean": clean, "nlu": nlu, "decision": dec}
+
+    @staticmethod
+    def _clean(text: str) -> str:
+        return mask_pii(text.strip())[:MAX_INPUT_CHARS]
 
     def n_understand(self, s: TurnState) -> dict:
         st, tr, text = s["st"], s["trace"], s["raw"]
         with tr.span("understand"):
             with tr.span("input.check", input={"chars": len(text)}) as sp:
-                clean = mask_pii(text.strip())[:MAX_INPUT_CHARS]
+                clean = self._clean(text)
                 sp.output = {"masked": clean != text.strip()}
             with tr.span("cognition.intent", input={"text": clean}) as sp:
                 nlu: NLUResult = self.funnel.analyze(clean, st)
@@ -216,6 +240,9 @@ class GraphPipeline:
         tr = s["trace"]
         with tr.span("screen", input={"intents": s["nlu"].names}) as sp:
             dec = self.decider.screen(s["nlu"], s["st"], s["clean"])
+            if dec is None and (cfg := s.get("rollout")) is not None:
+                if block := Rollout.intents(cfg, s["nlu"].names):
+                    dec = handoff_by_ops(block.template, block.rule_id, block.reason)
             sp.output = dec.to_dict() if dec else {"hit": False}
         if dec is None:
             return {"route": "gather"}

@@ -33,6 +33,10 @@ class Settings:
     # 接入层：同时处理的对话轮次上限，满了返回 503（AC-4.4）
     max_inflight: int = field(default_factory=lambda: int(_env("MAX_INFLIGHT", "32")))
 
+    # 灰度开关文件（US-1）。设成空字符串表示不用开关，全部放行（测试和离线评测这样用）
+    rollout_file: Path | None = field(default_factory=lambda: Path(p) if (
+        p := _env("ROLLOUT_FILE", str(ROOT / "config" / "rollout.yaml"))) else None)
+
     db_path: Path = field(default_factory=lambda: Path(_env("APP_DB_PATH", str(ROOT / "data" / "app.db"))))
     seed_dir: Path = ROOT / "data" / "seed"
     policy_dir: Path = ROOT / "data" / "policies"

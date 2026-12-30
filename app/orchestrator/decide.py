@@ -93,6 +93,11 @@ def _rule(action: str, template: str, rule_id: str, reason: str, intent: str = "
     return Decision(action, [Segment("template", intent, action, template, vars_, source="rule")], rule_id, reason)
 
 
+def handoff_by_ops(template: str, rule_id: str, reason: str) -> Decision:
+    """灰度开关触发的转人工。和业务规则用同一个结构，后面的起草、守卫、落库都不用区分。"""
+    return _rule("handoff", template, rule_id, reason)
+
+
 class DecisionMaker:
     def __init__(self, registry: PolicyRegistry, today: date):
         self.reg, self.today = registry, today

@@ -37,6 +37,8 @@ from app.knowledge.registry import PolicyRegistry
 from app.knowledge.retriever import PolicyRetriever
 from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
+from app.ops.log import OpsLog
+from app.ops.rollout import Rollout, RolloutConfig
 from app.orchestrator.graph import MAX_INPUT_CHARS, GraphPipeline, TurnResult
 
 log = logging.getLogger(__name__)
@@ -97,6 +99,20 @@ def build_retriever(s: Settings) -> PolicyRetriever:
     return PolicyRetriever(PolicyRegistry(s.policy_dir), emb, rr)
 
 
+def build_rollout(s: Settings, ops_log: OpsLog) -> Rollout:
+    """灰度开关。每次生效都留痕：运行中改的由热加载触发；停机期间改的，启动时和上一次记录对比后补记。"""
+    def record(before: RolloutConfig | None, after: RolloutConfig) -> None:
+        ops_log.record("rollout.change", after.updated_by, after.reason, before and before.to_dict(), after.to_dict())
+
+    rollout = Rollout(s.rollout_file, on_change=record,
+                      on_error=lambda msg: ops_log.record("rollout.rejected", "-", msg))
+    now, last = rollout.current(), ops_log.last("rollout.change")
+    keys = ("ai_enabled", "llm_enabled", "traffic_percent", "handoff_intents")
+    if last is None or any(last["after"].get(k) != now.to_dict()[k] for k in keys):
+        ops_log.record("rollout.change", now.updated_by, now.reason, last and last["after"], now.to_dict())
+    return rollout
+
+
 def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) -> FastAPI:
     s = settings or get_settings()
     conn = ensure_db(s)
@@ -108,7 +124,13 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     verifier = Verifier(conn)
     retriever = build_retriever(s)
     facts = FactCollector(conn, verifier, retriever, today)
-    pipeline = GraphPipeline(conn, sessions, gateway, audit, funnel, facts, retriever.registry)
+    ops_log = OpsLog(conn)
+    rollout = build_rollout(s, ops_log)
+    gateway.gates.append(rollout.llm_blocked)
+    for client in (retriever.embedder, retriever.reranker):      # 向量和重排也是模型调用，跟着同一道闸门停
+        if client is not None:
+            client.gate = gateway.blocked
+    pipeline = GraphPipeline(conn, sessions, gateway, audit, funnel, facts, retriever.registry, rollout)
     # 对话在专用线程池里跑，线程数等于并发上限：不占用 FastAPI 自己的线程池，满了能立刻拒绝，而不是悄悄排队
     admission, locks = Admission(s.max_inflight), SessionLocks()
     workers = ThreadPoolExecutor(max_workers=s.max_inflight, thread_name_prefix="turn")

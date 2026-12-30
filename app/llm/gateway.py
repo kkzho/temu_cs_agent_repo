@@ -6,13 +6,15 @@
 3. 降级链：主模型连续失败后切到备用模型；全部失败抛出 LLMUnavailable，由上层走兜底话术或转人工。
 4. 熔断：某个模型短时间内连续失败 N 次，冷却一段时间内直接跳过，避免每个请求都等超时。
 5. 可观测：每次调用返回模型、耗时、重试次数、token 用量，写入 Trace。
+6. 闸门（v1.1）：gates 里任何一个返回原因，就不再调用模型，直接抛 LLMUnavailable，走已有的降级路径。
+   灰度开关 llm_enabled 挂在这里；要做预算上限（US-8）也挂在这里，不用改业务代码。
 """
 from __future__ import annotations
 
 import json
 import time
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 import httpx
 
@@ -159,6 +161,11 @@ class LLMGateway:
         self._sleep = sleep
         self._clock = clock
         self._breakers: dict[str, _Breaker] = {}
+        self.gates: list[Callable[[], str | None]] = []
+
+    def blocked(self) -> str | None:
+        """现在能不能调用模型。返回 None 表示可以，否则返回原因。"""
+        return next((why for g in self.gates if (why := g())), None)
 
     @classmethod
     def from_settings(cls, s: Settings) -> "LLMGateway":
@@ -178,6 +185,8 @@ class LLMGateway:
         return self._breakers.setdefault(model, _Breaker())
 
     def complete(self, req: LLMRequest) -> LLMResponse:
+        if why := self.blocked():
+            raise LLMUnavailable([why])
         chain = self.chains.get(req.alias) or self.chains["main"]
         errors: list[str] = []
         attempts = 0

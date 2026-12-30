@@ -56,7 +56,9 @@ def main() -> int:
     have = covered(ROOT / "tests")
     print(table(wanted, have))
     bad = check(wanted, have)
-    print(f"\n共 {len(wanted)} 条，" + (f"{len(bad)} 处有问题：" if bad else "全部对得上。"))
+    later = sum(k not in have for k in wanted) if not bad else 0
+    print(f"\n共 {len(wanted)} 条，" + (f"{len(bad)} 处有问题：" if bad else
+                                  f"{len(wanted) - later} 条有测试，{later} 条说好放到以后的版本。"))
     for b in bad:
         print(f"- {b}")
     return 1 if bad else 0

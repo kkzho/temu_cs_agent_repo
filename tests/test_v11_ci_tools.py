@@ -116,3 +116,12 @@ def test_release_notes_refuse_a_wrong_or_undated_version(tmp_path):
     log.write_text("## 1.1.0（2027-01-08）\n\n- 见[复盘](docs/a.md)\n\n## 1.0.1（2026-12-30）\n\n- 旧的\n", encoding="utf-8")
     out = release_notes.notes("1.1.0", tmp_path)
     assert "/blob/v1.1.0/docs/a.md)" in out and "旧的" not in out
+
+
+def test_every_setting_is_documented_in_env_example():
+    """加了环境变量却没写说明，换一个人部署就不知道它存在。"""
+    documented = set(re.findall(r"^([A-Z_]+)=", (ROOT / ".env.example").read_text(encoding="utf-8"), re.M))
+    used = {m for f in [*(ROOT / "app").rglob("*.py"), *(ROOT / "scripts").rglob("*.py")]
+            for m in re.findall(r'(?:_env\(|environ\.get\(|environ\[)\s*"([A-Z_]+)"', f.read_text(encoding="utf-8"))}
+    auto = {"GIT_SHA", "GITHUB_STEP_SUMMARY"}         # 构建镜像和 CI 自己写入的，不用人填
+    assert used - auto == documented

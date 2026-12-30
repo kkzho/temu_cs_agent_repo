@@ -1,0 +1,83 @@
+# 一条命令启动。值班令牌自己保管；没设置 LLM_API_KEY 时自动用离线模拟模型：
+#   export OPS_TOKEN=$(openssl rand -hex 16)
+#   docker compose up -d
+# 连同监控一起启动，看板 http://localhost:3000：
+#   docker compose --profile monitoring up -d
+# 退回上一版。对外试点期间不能退到 1.0.x，见运行手册第 5 节：
+#   VERSION=上一个版本号 docker compose up -d --no-build app
+name: cs-agent
+
+services:
+  app:
+    image: temu-cs-agent:${VERSION:-1.1.0}
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-1.1.0}
+        GIT_SHA: ${GIT_SHA:-unknown}
+    ports: ["127.0.0.1:${PORT:-8000}:8000"]       # 只监听本机。对外要先有 HTTPS 反向代理和统一登录
+    environment:
+      APP_MODE: ${APP_MODE:-pilot}
+      DEMO_LOGIN: ${DEMO_LOGIN:-}                 # 本地演练设成 1，才能用演示账号登录
+      OPS_TOKEN: ${OPS_TOKEN:?请先设置值班令牌，见 compose.yaml 开头}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://ws-a93zpgp6pfmljj5k.cn-beijing.maas.aliyuncs.com/compatible-mode/v1}
+      MAX_INFLIGHT: ${MAX_INFLIGHT:-32}
+    volumes:
+      - app-data:/data
+      # 挂整个目录，不挂单个文件：编辑器保存时会换一个新文件，单文件挂载看不到变化，开关就失灵了
+      - ./config:/app/config:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    stop_grace_period: 40s
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "5"}}
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.17.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./deploy/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    secrets: [ops_token]
+    depends_on: {app: {condition: service_healthy}}
+    restart: unless-stopped
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"           # 只监听本机，打开就能看；真实环境要接统一登录
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${OPS_TOKEN}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/cs-agent.json
+      GF_USERS_DEFAULT_LANGUAGE: zh-Hans
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+  # 模拟的大模型供应商，压测和故障演练用，不联网也不花钱。启动时带上：
+  #   LLM_API_KEY=fake LLM_BASE_URL=http://fake-llm:9100/compatible-mode/v1 docker compose --profile drill up -d
+  fake-llm:
+    profiles: [drill]
+    image: temu-cs-agent:${VERSION:-1.1.0}
+    command: [python, scripts/fake_llm.py, --host, 0.0.0.0]
+    volumes: ["./scripts/fake_llm.py:/app/scripts/fake_llm.py:ro"]
+    ports: ["127.0.0.1:9100:9100"]
+    healthcheck: {disable: true}
+
+volumes:
+  app-data:
+  prometheus-data:
+
+secrets:
+  ops_token: {environment: OPS_TOKEN}

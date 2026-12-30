@@ -1,0 +1,34 @@
+[
+ {
+  "users": 64,
+  "turns": 320,
+  "wall_s": 12.2,
+  "throughput": 26.19,
+  "ok": 320,
+  "codes": {
+   "200": 320
+  },
+  "error_rate": 0.0,
+  "llm_p50": 4.71,
+  "llm_p95": 4.75,
+  "fast_p50": 1.22,
+  "fast_p95": 1.81,
+  "mean": 2.25
+ },
+ {
+  "users": 128,
+  "turns": 640,
+  "wall_s": 18.2,
+  "throughput": 35.07,
+  "ok": 640,
+  "codes": {
+   "200": 640
+  },
+  "error_rate": 0.0,
+  "llm_p50": 5.54,
+  "llm_p95": 6.0,
+  "fast_p50": 1.72,
+  "fast_p95": 5.99,
+  "mean": 3.4
+ }
+]

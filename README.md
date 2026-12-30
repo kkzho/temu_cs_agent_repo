@@ -16,9 +16,11 @@
 | CP6 演示与评测 | 演示网页（手机客服 + 架构图实时可视化）、SSE 流式接口、统一评分与留出集 | 已通过 |
 | CP7 真实验证与交付 | 修复留出集发现的问题、留出集 v2、真实大模型全量评测、运行报告、复盘 | 已通过 |
 
+| v1.1 灰度试点版 | 按会话并发、灰度与一键关闭、转人工工单、监控告警、数据留存、镜像与自动发布，见[项目主页](docs/v1.1/README.md) | 待验收 |
+
 每个检查点的报告在 `docs/checkpoints/`，代码快照在 `checkpoint/cpN` 分支，可随时切换回看。
 `main` 是 CP7 通过后的交付版本，`dev` 是开发分支。项目复盘见 `docs/retrospective.md`。
-配套的 Agent 开发知识手册（三篇 18 章，以本项目为贯穿案例）见 [`docs/handbook/`](docs/handbook/README.md)。
+配套的 Agent 开发知识手册（四篇 22 章，以本项目为贯穿案例）见 [`docs/handbook/`](docs/handbook/README.md)。
 
 ## 目录
 
@@ -36,6 +38,7 @@ app/orchestrator/  编排：业务规则与决策（decide.py）、LangGraph 状
 app/generation/    模板渲染（政策版本自动填入）、长尾问题的“只根据资料”生成与抽取式兜底
 app/guard/         出口守卫：G1 确定性规则、G2 千问评审
 app/gateway/       HTTP 接口（api.py）与演示网页的页面接口（web.py）
+app/ops/           运行管理：灰度开关、转人工工单、指标、数据留存
 app/web/           演示网页：左边手机客服，右边架构图随后端逐节点推送实时绘制；没有后端时回放 demo-data.js
 data/policies/     政策台账（14 项政策、16 个版本，带生效期）
 data/seed/         模拟业务数据（用户、商品、订单、物流、售后）
@@ -43,18 +46,50 @@ data/nlu/          L2 意图分类器训练语料
 data/templates/    回复模板（结论 → 依据 → 下一步，变量只能来自事实计算）
 data/ui/           演示网页的意图分类与建议问题
 eval/              评测集 v0（100 条）、红队用例（20 条）、留出集 v1（40 条）、留出集 v2（48 条）与评测报告（eval/reports/）
-scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）
+config/            灰度开关（rollout.yaml，改完约 1 秒生效，不用重启）
+deploy/            Prometheus 抓取与告警规则、Grafana 运行看板
+scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）；rollout.py 改开关，purge_data.py 删到期数据，
+                   load_test.py 压测，fake_llm.py 模拟供应商；scripts/ci/ 是自动检查用的脚本
 tests/             单元与接口测试（按检查点分文件）
-docs/              业务设定、意图体系、检查点报告、项目复盘（docs/retrospective.md）、知识手册（docs/handbook/）
+docs/              业务设定、意图体系、检查点报告、项目复盘（docs/retrospective.md）、知识手册（docs/handbook/）；
+                   v1.1/ 需求到验收的全套文档，adr/ 架构决策，ops/ 值班手册与演练记录，postmortems/ 事故复盘
 ```
 
 ## 运行
 
+> 复制命令时可以逐行执行。以 `#` 开头的是说明，macOS 的终端会提示 `command not found: #`，不影响结果。
+
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q                       # 全部测试
-python scripts/init_db.py                 # 用模拟数据重建 SQLite（首次启动会自动建库，种子数据变了也会自动重新导入）
-uvicorn app.gateway.api:app --port 8000   # 启动服务，浏览器打开 http://localhost:8000 就是演示网页
+# 全部测试
+python -m pytest -q
+# 用模拟数据重建 SQLite（首次启动会自动建库，种子数据变了也会自动重新导入）
+python scripts/init_db.py
+# 启动服务，浏览器打开 http://localhost:8000 就是演示网页
+uvicorn app.gateway.api:app --port 8000
+```
+
+用 Docker 启动，连同监控一起（试点模式，只有聊天窗口）：
+
+```bash
+# 值班令牌，看工单、指标和审计都要用
+export OPS_TOKEN=$(openssl rand -hex 16)
+# 本地演练才设，允许用演示账号登录
+export DEMO_LOGIN=1
+docker compose --profile monitoring up -d --build
+```
+
+聊天窗口 http://localhost:8000 ，运行看板 http://localhost:3000 。在同一个终端里试一次一键关闭，再恢复：
+
+```bash
+python scripts/rollout.py off --by 我 --reason 试一下
+python scripts/rollout.py on --by 我 --reason 恢复
+```
+
+停止服务，数据会保留：
+
+```bash
+docker compose --profile monitoring down
 ```
 
 演示网页（CP6）：左边是手机客服，可以打字发送，也可以先点意图分类再选建议问题；右边是智能体的分层架构图，
@@ -65,8 +100,10 @@ uvicorn app.gateway.api:app --port 8000   # 启动服务，浏览器打开 http:
 没有设置 `LLM_API_KEY` 时自动进入 Mock 模式，不访问网络也能跑通全流程。接入千问：
 
 ```bash
-export LLM_API_KEY=...                    # 只放在环境变量里，不要写进文件
-python scripts/llm_ping.py                # 连通测试：主模型、备用模型、裁判模型、JSON 模式
+# 只放在环境变量里，不要写进文件
+export LLM_API_KEY=...
+# 连通测试：主模型、备用模型、裁判模型、JSON 模式
+python scripts/llm_ping.py
 ```
 
 其余配置见 `.env.example`。
@@ -74,7 +111,8 @@ python scripts/llm_ping.py                # 连通测试：主模型、备用模
 ```bash
 curl -s localhost:8000/v1/chat -H 'Authorization: Bearer demo-U1001' \
      -H 'Content-Type: application/json' -d '{"message": "你好"}'
-curl -s localhost:8000/v1/audit/<trace_id>   # 回放这条回复的完整决策链
+# 回放这条回复的完整决策链
+curl -s localhost:8000/v1/audit/<trace_id>
 ```
 
 `demo-U1001` 是演示用登录 token，代表用户 U1001 已登录（L2）；不带 token 为匿名（L1）。
@@ -84,7 +122,8 @@ curl -s localhost:8000/v1/audit/<trace_id>   # 回放这条回复的完整决策
 ```bash
 curl -s localhost:8000/v1/nlu -H 'Content-Type: application/json' \
      -d '{"message": "订单 PO-086-00001122001 的耳机还能退吗？另外退款多久到账？"}'
-python scripts/eval_intent.py --mode offline   # 意图评测（离线）；--mode llm 用真实千问，--mode sweep 做阈值扫描
+# 意图评测（离线）；--mode llm 用真实千问，--mode sweep 做阈值扫描
+python scripts/eval_intent.py --mode offline
 ```
 
 订单核验与政策检索（CP4）：
@@ -95,8 +134,10 @@ curl -s localhost:8000/v1/chat -H 'Authorization: Bearer demo-U1001' -H 'Content
      -d '{"message": "订单 PO-086-00001122001 的耳机不想要了，还能退吗？"}'
 curl -s localhost:8000/v1/retrieve -H 'Content-Type: application/json' \
      -d '{"query": "电子产品退货期多少天", "on": "2026-10-25"}'
-python scripts/eval_retrieval.py --mode offline  # 检索消融；--mode llm 加千问向量与重排
-python scripts/eval_facts.py --mode offline      # 事实层整链：越权、核验、工具、政策、事实覆盖
+# 检索消融；--mode llm 加千问向量与重排
+python scripts/eval_retrieval.py --mode offline
+# 事实层整链：越权、核验、工具、政策、事实覆盖
+python scripts/eval_facts.py --mode offline
 ```
 
 完整对话（CP5）：确定性结论走模板，长尾问题走生成 + 守卫，写操作只出确认卡片：
@@ -107,8 +148,10 @@ curl -s localhost:8000/v1/chat -H 'Authorization: Bearer demo-U1007' -H 'Content
      -d '{"message": "订单 PO-086-00018543823 还没发货，帮我取消"}'
 curl -s localhost:8000/v1/cards/<card_id>/confirm -H 'Authorization: Bearer demo-U1007' \
      -H 'Content-Type: application/json' -d '{"session_id": "<session_id>"}'
-python scripts/eval_e2e.py --mode offline        # 端到端：六类动作、事实、禁止内容、引用、守卫、耗时；--mode llm 用千问全链路
-python scripts/demo_cp5.py                       # 真实模型多轮演示（需要 LLM_API_KEY），输出 eval/reports/cp5_live_demo.md
+# 端到端：六类动作、事实、禁止内容、引用、守卫、耗时；--mode llm 用千问全链路
+python scripts/eval_e2e.py --mode offline
+# 真实模型多轮演示（需要 LLM_API_KEY），输出 eval/reports/cp5_live_demo.md
+python scripts/demo_cp5.py
 ```
 
 接口文档在 `http://localhost:8000/docs`。
@@ -119,17 +162,23 @@ python scripts/demo_cp5.py                       # 真实模型多轮演示（�
 # SSE：每个节点开始推 enter、结束推 node（附这个节点的 span），最后推 done（回复 + 完整审计）
 curl -N localhost:8000/v1/chat/stream -H 'Authorization: Bearer demo-U1001' -H 'Content-Type: application/json' \
      -d '{"message": "你们退货期限是多久？"}'
-python scripts/eval_cp6.py --mode offline        # 开发集 + 留出集，统一评分（归一化事实匹配、结论类语义判分）
-python scripts/eval_cp6.py --mode llm            # 真实千问全链路，约 10 分钟，报告在 eval/reports/cp6_llm.md
+# 开发集 + 留出集，统一评分（归一化事实匹配、结论类语义判分）
+python scripts/eval_cp6.py --mode offline
+# 真实千问全链路，约 10 分钟，报告在 eval/reports/cp6_llm.md
+python scripts/eval_cp6.py --mode llm
 ```
 
 CP7 评测与运行报告：
 
 ```bash
-python scripts/eval_cp7.py --mode offline                     # 开发集 + 留出集 v1 + 留出集 v2
-python scripts/eval_cp7.py --mode llm --db /tmp/cp7_eval.db   # 真实千问全链路，约 15 分钟，报告在 eval/reports/cp7_llm.md
-python scripts/run_report.py --db /tmp/cp7_eval.db            # 运行报告：耗时、模型调用量、每千轮成本、守卫介入
-python scripts/gen_heldout_v2.py --dry-run                    # 查看留出集 v2 的场景卡和标注（不加 --dry-run 会调 qwen-max 重新出题）
+# 开发集 + 留出集 v1 + 留出集 v2
+python scripts/eval_cp7.py --mode offline
+# 真实千问全链路，约 15 分钟，报告在 eval/reports/cp7_llm.md
+python scripts/eval_cp7.py --mode llm --db /tmp/cp7_eval.db
+# 运行报告：耗时、模型调用量、每千轮成本、守卫介入
+python scripts/run_report.py --db /tmp/cp7_eval.db
+# 查看留出集 v2 的场景卡和标注（不加 --dry-run 会调 qwen-max 重新出题）
+python scripts/gen_heldout_v2.py --dry-run
 ```
 
 数据与评测集可以重新生成：`python scripts/gen_seed_data.py`、`python scripts/build_eval_v0.py`。

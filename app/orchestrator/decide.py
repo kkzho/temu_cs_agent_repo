@@ -21,7 +21,7 @@ from app.cognition.nlu import NLUResult
 from app.cognition.taxonomy import INTENTS
 from app.facts.collector import FactBundle
 from app.facts.compute import Derived
-from app.identity.verify import MAX_FAILURES
+from app.identity.verify import MAX_FAILURES, Verifier
 from app.knowledge.registry import PolicyRegistry
 
 SEVERITY = {"answer": 1, "confirm_card": 2, "clarify": 3, "verify": 4, "refuse": 5, "handoff": 6}
@@ -91,6 +91,11 @@ class Decision:
 
 def _rule(action: str, template: str, rule_id: str, reason: str, intent: str = "-", **vars_) -> Decision:
     return Decision(action, [Segment("template", intent, action, template, vars_, source="rule")], rule_id, reason)
+
+
+def handoff_by_ops(template: str, rule_id: str, reason: str) -> Decision:
+    """灰度开关触发的转人工。和业务规则用同一个结构，后面的起草、守卫、落库都不用区分。"""
+    return _rule("handoff", template, rule_id, reason)
 
 
 class DecisionMaker:
@@ -178,7 +183,7 @@ class DecisionMaker:
         card = None
         flow = self._flow(nlu, fb, st)
         if flow is not None and flow.action == "handoff":
-            return Decision("handoff", [flow], "BR-01 核验锁定", "核验连续失败 3 次")
+            return Decision("handoff", [flow], "BR-01 核验锁定", Verifier.why_locked(fb.verification))
 
         det = fb.tool_results.get("order.get_detail")
         if PRIVACY_ASK.search(text) and det:

@@ -1,0 +1,10 @@
+# 灰度开关。保存后几秒内生效，不用重启服务。
+# 建议用命令改，会自动写上操作人和原因：
+#   python scripts/rollout.py off --by 张三 --reason "退货天数答错，先切人工"
+# 出了事故先看 docs/ops/runbook.md。
+ai_enabled: true          # 总开关。false：所有新消息直接转人工，不调用任何模型
+llm_enabled: true         # 大模型开关。false：模板类问题照常回答，长尾问题直接引用政策原文
+traffic_percent: 100      # 放量比例，0 到 100。同一个用户始终在同一组
+handoff_intents: []       # 直接转人工的意图，支持通配，例如 [aftersale.*, order.cancel]
+updated_by: 初始配置
+reason: 本地演示，全部开启

@@ -1,0 +1,50 @@
+# 打标签就发布：git tag -a v1.1.0 -m "..." && git push origin v1.1.0
+# 做三件事：重新跑一遍全部检查 → 构建镜像、冒烟、推到 GHCR → 用 CHANGELOG 建 GitHub Release。
+# 发布出去的镜像和测过的镜像是同一个，不会“测的是一个，上线的是另一个”。
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: 发布镜像和版本说明
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write         # 建 GitHub Release
+      packages: write         # 推镜像
+    env:
+      OPS_TOKEN: smoke-only
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0}
+      - name: 标签、代码里的版本号、更新记录必须一致
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          python3 scripts/ci/release_notes.py "$version" > notes.md
+          git merge-base --is-ancestor HEAD origin/main || { echo "标签必须打在 main 的提交上"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: scripts/build_image.sh HEAD "$VERSION"
+      - name: 用试点模式启动，冒烟
+        run: |
+          docker compose up -d --no-build app
+          python3 scripts/ci/smoke.py --expect-version "$VERSION"
+      - name: 推送镜像
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "temu-cs-agent:$VERSION" "$IMAGE:$VERSION"
+          docker push "$IMAGE:$VERSION"
+      - name: 建 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

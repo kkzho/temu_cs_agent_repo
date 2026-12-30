@@ -1,0 +1,74 @@
+# 告警规则。级别：critical 要立刻处理，warning 当天处理。
+# 每条告警在 docs/ops/runbook.md 里都有同名的处理步骤，tests/test_v11_us3_metrics.py 会检查。
+# 本地验证：docker run --rm -v "$PWD/deploy/prometheus:/p" --entrypoint promtool prom/prometheus test rules /p/alerts_test.yml
+groups:
+  - name: cs-agent
+    rules:
+      - alert: ServiceDown
+        expr: up{job="cs-agent"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "客服服务连续 1 分钟抓不到指标"}
+
+      # PRD 第 8 节的“立即关闭条件”：报错率 5 分钟内超过 2%
+      - alert: TurnErrorsHigh
+        expr: |
+          sum(increase(cs_turn_errors_total[5m]))
+            / (sum(increase(cs_turns_total[5m])) + sum(increase(cs_turn_errors_total[5m]))) > 0.02
+        labels: {severity: critical}
+        annotations: {summary: "5 分钟内报错率 {{ $value | humanizePercentage }}，超过 2%"}
+
+      # PRD 第 8 节：转人工率 30 分钟内超过 60%。值班人员自己关掉 AI 造成的转人工不算；样本太少不报
+      - alert: HandoffRateHigh
+        expr: |
+          sum(increase(cs_turns_total{action="handoff",rule!~"OPS-.*"}[30m])) / sum(increase(cs_turns_total[30m])) > 0.6
+            and sum(increase(cs_turns_total[30m])) > 20
+        labels: {severity: critical}
+        annotations: {summary: "30 分钟内转人工率 {{ $value | humanizePercentage }}"}
+
+      - alert: TicketCreateFailed
+        expr: increase(cs_ticket_failures_total[5m]) > 0
+        labels: {severity: critical}
+        annotations: {summary: "有用户要转人工，但工单没有建成"}
+
+      - alert: ModelCallsFailing
+        expr: sum(increase(cs_degraded_total{kind=~"llm_intent|llm_generate|judge_error"}[5m])) > 5
+        labels: {severity: warning}
+        annotations: {summary: "5 分钟内有 {{ $value | humanize }} 次模型调用在重试和切换备用模型后仍然失败"}
+
+      - alert: DegradedRateHigh
+        expr: |
+          sum(increase(cs_degraded_total{kind=~"fallback|retrieval"}[15m])) / sum(increase(cs_turns_total[15m])) > 0.2
+            and sum(increase(cs_turns_total[15m])) > 20
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "15 分钟内 {{ $value | humanizePercentage }} 的轮次走了降级"}
+
+      - alert: LatencyP95High
+        expr: histogram_quantile(0.95, sum by (le) (rate(cs_turn_seconds_bucket{llm="1"}[10m]))) > 8
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "含模型的轮次 P95 是 {{ $value | humanize }} 秒，超过 8 秒"}
+
+      - alert: Overloaded
+        expr: increase(cs_rejected_total{reason="overload"}[5m]) > 0
+        labels: {severity: warning}
+        annotations: {summary: "并发到上限，有用户看到“稍后再试”"}
+
+      # 单个订单 30 分钟只能错 5 次，所以想批量猜的人一定会换很多订单号，在这里露出来
+      - alert: VerifyFailuresHigh
+        expr: sum(increase(cs_verifications_total{result!="passed"}[5m])) > 20
+        labels: {severity: warning}
+        annotations: {summary: "5 分钟内核验失败 {{ $value | humanize }} 次，可能有人在批量猜订单"}
+
+      - alert: TicketOverdue
+        expr: cs_tickets_overdue > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "{{ $value | humanize }} 张工单超过响应时限"}
+
+      - alert: RolloutConfigInvalid
+        expr: cs_rollout_error == 1
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "最近一次改的灰度配置没有生效，服务仍在用上一份"}

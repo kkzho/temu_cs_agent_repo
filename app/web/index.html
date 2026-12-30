@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>客服智能体运行可视化</title>
+<link rel="icon" href="data:,">
 <meta name="claude:search" content="电商客服 AI 智能体的演示网页：左侧是手机客服聊天界面，右侧是智能体的分层架构图（接入、编排、能力、资源、模型）。发送消息后，发光的光迹按真实执行顺序流过被调用的模块，例如意图识别、规则筛查、工具网关、RAG 检索、千问大模型和安全守卫；运行结束后点击任意模块，会弹出这一轮的详细运行信息。石墨深色底配橙色光迹。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +25,8 @@ button{cursor:pointer}
 .stage{max-width:1480px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:1320px){.stage{grid-template-columns:360px minmax(0,1fr)}}
 @media(max-width:1140px){.stage{grid-template-columns:minmax(0,1fr)}.phone-col{position:static!important}}
+body.pilot .rt,body.pilot .top{display:none}
+body.pilot .stage{grid-template-columns:minmax(0,1fr);padding-top:20px}
 /* ---------------- 手机 */
 .phone-col{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .phone{position:relative;width:min(390px,100%);height:min(800px,calc(100vh - 70px));min-height:620px;background:var(--app);color:var(--appink);border:10px solid #060607;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line2),0 30px 60px rgba(0,0,0,.35)}
@@ -481,9 +484,11 @@ function desc(sp, id) {
 }
 const kid = (st, name) => st.kids.find(k => k.name === name);
 function decisionOf(t) {
-  const sp = t.audit.spans, d = sp.find(s => s.name === 'decide'), sc = sp.find(s => s.name === 'screen');
-  return d ? d.output : (sc && sc.output && sc.output.segments ? sc.output : null);
+  const sp = t.audit.spans, d = sp.find(s => s.name === 'decide');
+  // 灰度开关和业务规则都能提前定下结论，这时没有 decide 这一步
+  return d ? d.output : sp.find(s => ['ops.rollout', 'screen'].includes(s.name) && s.output?.segments)?.output || null;
 }
+const dueText = iso => new Date(iso).toLocaleString('zh-CN', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
 
 /* ---------------- 步骤卡片 */
 function hdr(st, title, extra = '') {
@@ -496,8 +501,13 @@ function hi(text) {
 const C = {};
 C.load = (st, t) => {
   const o = st.span.output || {};
-  return hdr(st, '装载会话') + `<p class="q">第 ${(o.turns ?? 0) + 1} 轮 · 信任等级 <b>${esc(o.trust_level)}</b> · 已核验订单 ${Object.keys(o.verified_orders || {}).length || (o.verified_orders?.length ?? 0)} 笔${o.handoff ? ' · 已转人工' : ''}</p>`;
+  return hdr(st, '装载会话') + `<p class="q">第 ${(o.turns ?? 0) + 1} 轮 · 信任等级 <b>${esc(o.trust_level)}</b> · 已核验订单 ${Object.keys(o.verified_orders || {}).length || (o.verified_orders?.length ?? 0)} 笔${o.handoff ? ' · 已转人工' : ''}</p>` + swLine(st);
 };
+function swLine(st) {
+  const g = kid(st, 'ops.rollout')?.output; if (!g) return '';
+  const off = (g.handoff_intents || []).length;
+  return `<p class="res${g.rule_id ? ' pk' : ''}">灰度开关：AI ${g.ai_enabled ? '开' : '关'} · 大模型 ${g.llm_enabled ? '开' : '关'} · 流量 ${esc(g.traffic_percent)}%${off ? ` · ${off} 类问题转人工` : ''}${g.rule_id ? ` → ${esc(g.reason)}，直接转人工` : ''}</p>`;
+}
 C.understand = (st, t) => {
   const ic = kid(st, 'input.check'), ci = kid(st, 'cognition.intent'), o = ci.output, path = o.path || [];
   const l1 = path.find(p => p.startsWith('L1:')), l2 = path.filter(p => p.startsWith('L2:') && p !== 'L2:accept'),
@@ -625,8 +635,13 @@ C.fallback = (st, t) => hdr(st, '降级') + `<p class="res pk">${esc(st.span.inp
 C.finalize = (st, t) => {
   const o = st.span.output || {};
   return hdr(st, '收尾：脱敏、卡片、对话状态') + `<p class="res">动作 <span class="act ${esc(o.action)}">${esc(ACT[o.action])}</span> · 对话状态 <code>${esc(o.dialog_state)}</code>${o.rule_id ? ' · ' + esc(o.rule_id) : ''}${o.pii_masked ? ' · 已做 PII 脱敏' : ''}</p>` +
-    (o.card ? `<p class="res">生成确认卡片 <code>${esc(o.card.type)}</code>：${esc(o.card.title)}（写操作不直接执行，用户点确认后才提交）</p>` : '');
+    (o.card ? `<p class="res">生成确认卡片 <code>${esc(o.card.type)}</code>：${esc(o.card.title)}（写操作不直接执行，用户点确认后才提交）</p>` : '') + tkLine(st);
 };
+function tkLine(st) {
+  const k = kid(st, 'ops.ticket'); if (!k) return '';
+  return k.output ? `<p class="res">工单 <code>${esc(k.output.ticket_id)}</code>：${k.output.priority === 'high' ? '高优先级' : '普通'}，最晚 ${esc(dueText(k.output.due_at))} 响应</p>`
+    : '<p class="res pk">工单没有建成，回复里已去掉“已转接”的说法</p>';
+}
 C.save = (st, t) => hdr(st, '落库：会话记忆 + 审计') + `<p class="res">trace <code>${esc(t.audit.trace_id)}</code> 已写入审计表，可用 <code>GET /v1/audit/{trace_id}</code> 完整回放</p>`;
 
 /* ---------------- 架构图：模块定义 */
@@ -647,7 +662,7 @@ const MOD = {
   guard: {name: '安全守卫', sub: 'G1 + G2', layer: '能力层', role: 'G1 确定性检查（数字、承诺、动作、引用、内部用语）+ G2 千问 qwen-max 评审（是否有依据、有没有承诺）。不通过就带着意见重写一次，还不行就降级转人工。'},
   biz: {name: '业务系统', sub: '模拟数据', layer: '资源层', role: '模拟的商品、订单、物流、售后服务（SQLite 种子数据），只读。演示用户、订单和物流全部是虚构的。'},
   kb: {name: '政策知识库', sub: '16 份政策 · 60 条款', layer: '资源层', role: '16 份政策、60 个条款，按版本和生效期管理。条款编号（如 P-RET-001@v1）会写进回复里，用户可以点开看原文。'},
-  tpl: {name: '模板库', sub: '72 个', layer: '资源层', role: '72 个 YAML 回复模板（tpl-v1）。变量由事实计算填入，条款引用自动替换为当前生效版本。'},
+  tpl: {name: '模板库', sub: '80 个', layer: '资源层', role: '80 个 YAML 回复模板（tpl-v3）。变量由事实计算填入，条款引用自动替换为当前生效版本。'},
   llm: {name: '千问大模型', sub: '统一模型网关', layer: '模型层', role: '统一模型网关：qwen-plus 做 L3 意图和长尾生成，qwen-max 做 G2 评审，text-embedding-v4 和 rerank 做检索。没有 key 时自动切到 Mock，调用失败会降级为抽取式回答或安全话术。'},
 };
 const ORDER = ['gw', 'mem', 'orch', 'intent', 'rules', 'auth', 'tools', 'rag', 'facts', 'decide', 'gen', 'guard', 'biz', 'kb', 'tpl', 'llm', 'audit'];
@@ -829,6 +844,11 @@ function planner(t) {
     const n = st.node, s = st.span, o = s.output || {};
     if (n === 'load') {
       op({node: n, say: `接入网关收到消息，从会话记忆读出：信任等级 ${o.trust_level}，已核验订单 ${(o.verified_orders || []).length} 笔 → 交给任务编排`, pre: {mod: {gw: 'on', mem: 'on'}, act: ['gw', 'mem']}, hops: [[{e: 'in'}]], post: {pill: {load: 'on'}}});
+      const sw = kid(st, 'ops.rollout')?.output;
+      if (sw?.rule_id) {
+        op({node: n, c: 'bad', say: `灰度开关：${sw.reason} → 直接转人工，不识别意图，也不调用任何模型`, hops: [], post: {pill: {understand: 'skip', screen: 'skip', gather: 'skip', decide: 'skip'}}});
+        at = 'draft';
+      }
     } else if (n === 'understand') {
       const ci = kid(st, 'cognition.intent'), co = ci.output, l3 = co.layer === 'L3';
       const ints = co.intents.map(h => '「' + cnIntent(h.intent) + '」').join('');
@@ -907,7 +927,8 @@ function planner(t) {
     } else if (n === 'fallback') {
       op({node: n, c: 'bad', say: '降级：安全话术 + 转人工', hops: [], post: {}});
     } else if (n === 'finalize') {
-      op({node: n, say: `收尾：动作「${ACT[o.action]}」· 对话状态 ${o.dialog_state}${o.card ? ' · 生成确认卡片（写操作要用户确认）' : ''}${o.pii_masked ? ' · 已脱敏' : ''} → 写入审计日志`, pre: {pill: {finalize: 'act'}}, hops: [[go('finalize', 'out')]], post: {mod: {audit: 'on'}, act: ['audit']}});
+      const tk = kid(st, 'ops.ticket');
+      op({node: n, say: `收尾：动作「${ACT[o.action]}」${tk ? (tk.output ? `· 已建工单 ${tk.output.ticket_id}` : '· 工单没有建成，不对用户说“已转接”') : ''} · 对话状态 ${o.dialog_state}${o.card ? ' · 生成确认卡片（写操作要用户确认）' : ''}${o.pii_masked ? ' · 已脱敏' : ''} → 写入审计日志`, pre: {pill: {finalize: 'act'}}, hops: [[go('finalize', 'out')]], post: {mod: {audit: 'on'}, act: ['audit']}});
     } else if (n === 'save') {
       op({node: n, say: `写回会话记忆（信任等级 ${t.chat.trust_level}），把回复发回手机 · trace ${t.audit.trace_id}`, hops: [[{e: 'ret'}]], post: {mod: {mem: 'on', gw: 'on'}, act: ['mem', 'gw'], pill: {finalize: 'on'}}});
     }
@@ -1256,15 +1277,17 @@ function add(html, cls) {
   const d = document.createElement('div'); d.className = cls; d.innerHTML = html; chat.append(d);
   chat.scrollTop = chat.scrollHeight; return d;
 }
+let pinNo = 0;
 function botReply(t) {
   const c = t.chat, gens = (c.guard?.g1 || []).length;
   const how = c.rule_id && !c.tools_called.length && !gens ? '规则直接回复' : gens ? `千问生成 + 模板 · 已过 G1/G2${c.guard?.rewrites ? ' · 重写 1 次' : ''}` : '确定性模板';
   add(avatar + `<div class="bub">${fmt(c.reply)}</div>`, 'm b');
-  add(`<span class="tag">${esc(how)}</span>`, '');
+  if (!API.pilot) add(`<span class="tag">${esc(how)}</span>`, '');
   if (c.action === 'verify') {
-    const w = add(`<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>订单核验</h4><label for="pin${S.played.length}" style="font-size:13px;color:var(--appmute)">收货手机号后四位</label><input class="pin" id="pin${S.played.length}" inputmode="numeric" maxlength="4" placeholder="····"><small class="hint">${esc(API.hint)}</small><div class="row"><button class="btn pri" type="button">提交核验</button></div>`, 'card');
+    const w = add(`<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>订单核验</h4><label for="pin${++pinNo}" style="font-size:13px;color:var(--appmute)">收货手机号后四位</label><input class="pin" id="pin${pinNo}" inputmode="numeric" maxlength="4" placeholder="····">${API.hint ? `<small class="hint">${esc(API.hint)}</small>` : ''}<div class="row"><button class="btn pri" type="button">提交核验</button></div>`, 'card');
     const inp = w.querySelector('input'), b = w.querySelector('button');
-    b.addEventListener('click', () => { const v = (inp.value || '0100').replace(/\D/g, '') || '0100'; b.disabled = true; inp.disabled = true; send(v); });
+    // 演示时可以不填，直接用演示尾号；试点时必须自己填
+    b.addEventListener('click', () => { const v = inp.value.replace(/\D/g, '') || (API.pilot ? '' : '0100'); if (v.length !== 4) return inp.focus(); b.disabled = true; inp.disabled = true; send(v); });
   }
   if (c.action === 'confirm_card' && c.card) {
     const k = c.card;
@@ -1281,7 +1304,9 @@ function botReply(t) {
       } catch (err) { add('提交失败：连接不上服务', 'sys'); }
     });
   }
-  if (c.action === 'handoff') add('已转接人工客服', 'sys');
+  // 实时模式只有真的建成工单才说“已转接”。回放的录制数据来自 v1.0，那时还没有工单
+  if (c.ticket_id) add(`已转接人工客服 · 工单 ${esc(c.ticket_id)} · 最晚 ${esc(dueText(c.ticket_due_at))} 响应`, 'sys');
+  else if (c.action === 'handoff' && !t.live) add('已转接人工客服', 'sys');
   ctxBar(c.trust_level, t.token);
 }
 function ctxBar(lv, token) {
@@ -1350,7 +1375,7 @@ function match(text) {
 async function send(text) {
   text = text.trim(); if (!text || S.busy) return;
   closeCat(); S.busy = true; $('sendBtn').disabled = true; for (const b of $('sugs').querySelectorAll('button')) b.disabled = true; $('sheet').classList.remove('open');
-  if (API.live) { await sendLive(text); S.busy = false; $('sendBtn').disabled = false; sugs(); return; }
+  if (API.live) { await (API.pilot ? sendPilot : sendLive)(text); S.busy = false; $('sendBtn').disabled = false; sugs(); return; }
   const [t, exact] = match(text);
   sessDiv(t);
   add(`<div class="bub">${esc(text)}</div>`, 'm u');
@@ -1380,6 +1405,19 @@ async function sendLive(text) {
   S.played.pop(); delete byKey[key];
   if (S.played.length) await run(S.played.length - 1, false); else { resetA(); paint(); chain(); intro(); }
   $('say').innerHTML = `<span class="sn bad">出错</span><span>${esc(ctl.err || '服务暂时不可用')}</span>`;
+}
+// 试点模式：没有右侧的运行过程，只显示进度和回复
+async function sendPilot(text) {
+  add(`<div class="bub">${esc(text)}</div>`, 'm u');
+  const ty = add(avatar + `<div class="bub"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="tyl">正在理解您的问题</span></div>`, 'm b typing');
+  const ctl = {chat: null, err: null, finished: false, node() {},
+    enter(n) { if (TYPING[n]) ty.querySelector('#tyl').textContent = TYPING[n]; },
+    done(chat) { this.chat = chat; this.finished = true; },
+    fail(m) { if (!this.finished) { this.err = m; this.finished = true; } }};
+  await post(text, ctl);
+  ty.remove();
+  if (ctl.chat) botReply({chat: ctl.chat, live: true, token: API.token});
+  else add(avatar + `<div class="bub">${esc(ctl.err || '服务暂时不可用，请稍后再试')}</div>`, 'm b err');
 }
 async function post(text, ctl) {
   try {
@@ -1425,7 +1463,11 @@ function start(data) {
   add(`<div class="welcome"><p>您好，我是英国站购物助手，可以帮您查商品、订单物流、退货退款和平台政策。</p><div class="quick">${QUICK.map(([n, k, d]) => `<button type="button" data-k="${k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c2500c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('')}</div></div>`, '');
   chat.querySelector('.quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CAT_OF_QUICK[b.dataset.k] ? openCat(CAT_OF_QUICK[b.dataset.k]) : send('我要人工客服'); });
   modeLine();
-  if (API.live) { $('ptools').hidden = false; $('phoneCol').classList.add('live'); ctxBar('L2', API.token); intro(); say(null); sugs(); return; }
+  if (API.live) {
+    $('ptools').hidden = API.pilot && !API.token; $('phoneCol').classList.add('live');
+    if (API.pilot) { document.body.classList.add('pilot'); document.title = document.querySelector('.top h1').textContent = '在线客服'; }
+    ctxBar(API.token ? 'L2' : 'L1', API.token); intro(); say(null); sugs(); return;
+  }
   for (const t of D.turns) byKey[t.key] = t;
   const played = (data && data.played && data.played.length) ? data.played : ['parka_ask', 'parka_verify'];
   if (data?.speed) S.speed = data.speed;
@@ -1465,7 +1507,9 @@ async function probe() {
     if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
     const b = await r.json();
     if (!b || !b.meta || !Array.isArray(b.categories)) return;
-    API.live = true; API.meta = b.meta; API.cats = b.categories; API.hint = b.verify_hint || API.hint;
+    API.live = true; API.meta = b.meta; API.cats = b.categories; API.hint = b.verify_hint || '';
+    API.pilot = b.mode === 'pilot';
+    if (!(b.users || []).some(u => u.token)) API.token = null;      // 后端不接受演示账号，就按游客来
     D = {meta: b.meta, intents: b.intents || {}, policies: {}, turns: []};
   } catch (e) {}
 }

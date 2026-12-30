@@ -6,17 +6,21 @@
 3. 降级链：主模型连续失败后切到备用模型；全部失败抛出 LLMUnavailable，由上层走兜底话术或转人工。
 4. 熔断：某个模型短时间内连续失败 N 次，冷却一段时间内直接跳过，避免每个请求都等超时。
 5. 可观测：每次调用返回模型、耗时、重试次数、token 用量，写入 Trace。
+6. 闸门（v1.1）：gates 里任何一个返回原因，就不再调用模型，直接抛 LLMUnavailable，走已有的降级路径。
+   灰度开关 llm_enabled 挂在这里；要做预算上限（US-8）也挂在这里，不用改业务代码。
+7. 总时限（v1.1）：一轮对话里所有调用共用一份时间，见 budget.py。
 """
 from __future__ import annotations
 
 import json
 import time
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 import httpx
 
 from app.config import Settings
+from app.llm.budget import SPENT, cap
 
 
 # ----------------------------------------------------------------------------- 数据结构
@@ -159,6 +163,11 @@ class LLMGateway:
         self._sleep = sleep
         self._clock = clock
         self._breakers: dict[str, _Breaker] = {}
+        self.gates: list[Callable[[], str | None]] = []
+
+    def blocked(self) -> str | None:
+        """现在能不能调用模型。返回 None 表示可以，否则返回原因。"""
+        return next((why for g in self.gates if (why := g())), None)
 
     @classmethod
     def from_settings(cls, s: Settings) -> "LLMGateway":
@@ -178,6 +187,8 @@ class LLMGateway:
         return self._breakers.setdefault(model, _Breaker())
 
     def complete(self, req: LLMRequest) -> LLMResponse:
+        if why := self.blocked():
+            raise LLMUnavailable([why])
         chain = self.chains.get(req.alias) or self.chains["main"]
         errors: list[str] = []
         attempts = 0
@@ -188,9 +199,12 @@ class LLMGateway:
                 errors.append(f"{model}: 熔断中，跳过")
                 continue
             for i in range(self.max_retries + 1):
+                timeout_s = cap(self.timeout_s)
+                if timeout_s is None:
+                    raise LLMUnavailable([*errors, SPENT])
                 attempts += 1
                 try:
-                    text, usage = self.provider.complete(model, req, self.timeout_s)
+                    text, usage = self.provider.complete(model, req, timeout_s)
                     br.failures = 0
                     return LLMResponse(text=text, model=model, provider=self.provider.name,
                                        latency_ms=int((self._clock() - t0) * 1000), attempts=attempts,
@@ -204,5 +218,6 @@ class LLMGateway:
                         raise LLMUnavailable(errors) from e   # 鉴权错误换模型也没用
                     if not e.retryable or i == self.max_retries:
                         break
-                    self._sleep(self.backoff_s * (2 ** i))
+                    if cap(self.timeout_s) is not None:       # 没时间重试了，就不用再等
+                        self._sleep(self.backoff_s * (2 ** i))
         raise LLMUnavailable(errors)

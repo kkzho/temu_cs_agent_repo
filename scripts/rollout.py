@@ -77,6 +77,18 @@ def confirm(base: str, token: str, want: RolloutConfig) -> str:
     return f"警告：{CONFIRM_TIMEOUT_S} 秒内服务没有生效。检查服务读的是不是同一个文件，以及 /v1/ops/rollout 里的 error"
 
 
+def rescue(path: Path, why: str, got: dict | None) -> RolloutConfig:
+    """文件坏了也要能关。以服务正在用的配置为底；问不到服务，就当放量是 0，重新打开时不会一下子全放。"""
+    if path.exists():
+        bad = path.with_name(path.name + ".bad")
+        bad.write_bytes(path.read_bytes())
+        print(f"原来的文件有错：{why}。已重写，原内容留在 {bad.name}")
+    if got:
+        return RolloutConfig(**{**got["config"], "handoff_intents": tuple(got["config"]["handoff_intents"])})
+    print("不知道原来的放量比例，先记为 0。重新打开之前，用 percent 设好")
+    return RolloutConfig(traffic_percent=0)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="改灰度开关")
     ap.add_argument("--file", type=Path, default=Path(os.environ.get("ROLLOUT_FILE") or ROOT / "config/rollout.yaml"))
@@ -96,6 +108,15 @@ def main(argv: list[str] | None = None) -> int:
     token = os.environ.get("OPS_TOKEN", "")
     try:
         before = parse(a.file.read_text(encoding="utf-8"))
+    except (OSError, RolloutError) as e:
+        got = served(a.base, token) if token else None
+        if a.cmd != "off":
+            print(f"配置文件有错，没有生效：{e}")
+            print(f"服务还在用上一份：{json.dumps(got['config'], ensure_ascii=False)}" if got else "没有问到服务正在用哪一份")
+            print("先把文件改对；要马上关闭 AI，直接用 off，它不受影响")
+            return 1
+        before = rescue(a.file, str(e), got)
+    try:
         if a.cmd != "status":
             after = apply(before, a)
             write(a.file, after)

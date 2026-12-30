@@ -228,6 +228,36 @@ def test_cli_changes_one_thing_and_keeps_the_rest(tmp_path, capsys, monkeypatch)
     assert f.read_text(encoding="utf-8") == before, "参数写错时不能动文件"
 
 
+@pytest.mark.req("AC-1.1", "AC-1.4")
+def test_off_still_works_when_the_file_is_broken(tmp_path, capsys, monkeypatch):
+    """按验收单走一遍时发现：文件里写错一个词以后，连一键关闭也会报错退出。最需要它的时候它不能用。"""
+    monkeypatch.setenv("OPS_TOKEN", "t")
+    f = tmp_path / "r.yaml"
+    bad = "ai_enabled: ture\nllm_enabled: true\ntraffic_percent: 20\n"
+    run = lambda *a: cli.main(["--file", str(f), *a])                                                # noqa: E731
+    who = ("--by", "值班员", "--reason", "止血")
+    f.write_text(bad, encoding="utf-8")
+
+    # 服务连得上：保留它正在用的放量比例，只关总开关
+    live = RolloutConfig(traffic_percent=20, handoff_intents=("aftersale.*",))
+    monkeypatch.setattr(cli, "served", lambda *a: {"config": live.to_dict()})
+    monkeypatch.setattr(cli, "confirm", lambda *a: "已确认")
+    assert run("status") == 1 and "上一份" in capsys.readouterr().out, "要说清楚 AI 现在还开着"
+    assert run("percent", "50", *who) == 1 and "off" in capsys.readouterr().out, "别的命令不猜，但要指出 off 能用"
+    assert f.read_text(encoding="utf-8") == bad
+    assert run("off", *who) == 0
+    c = parse(f.read_text(encoding="utf-8"))
+    assert (c.ai_enabled, c.traffic_percent, c.handoff_intents) == (False, 20, ("aftersale.*",))
+    assert (tmp_path / "r.yaml.bad").read_text(encoding="utf-8") == bad, "写错的那份要留着，方便查是谁改的什么"
+
+    # 服务也连不上：不知道原来放了多少量，就当 0，重新打开时不会一下子全放
+    f.write_text(bad, encoding="utf-8")
+    monkeypatch.setattr(cli, "served", lambda *a: None)
+    assert run("off", *who) == 0 and "0" in capsys.readouterr().out
+    c = parse(f.read_text(encoding="utf-8"))
+    assert (c.ai_enabled, c.traffic_percent) == (False, 0)
+
+
 def test_repo_config_is_valid_and_matches_the_generated_format():
     text = (Path(__file__).resolve().parents[1] / "config" / "rollout.yaml").read_text(encoding="utf-8")
     c = parse(text)

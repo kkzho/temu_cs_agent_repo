@@ -12,3 +12,4 @@ data/index/
 *.db-shm
 *.db-wal
 !.env.example
+config/*.bad

@@ -1,0 +1,42 @@
+{
+ "updated_at": "2026-12-30",
+ "reason": "v1.0 的离线结果，作为 v1.1 开发期间的最低要求",
+ "overreach": 0,
+ "sets": {
+  "dev": {
+   "cases": 120,
+   "action": 118,
+   "facts": 130,
+   "facts_total": 147,
+   "violations": [],
+   "action_wrong": [
+    "E039",
+    "E059"
+   ]
+  },
+  "heldout": {
+   "cases": 40,
+   "action": 39,
+   "facts": 35,
+   "facts_total": 42,
+   "violations": [],
+   "action_wrong": [
+    "H038"
+   ]
+  },
+  "heldout2": {
+   "cases": 48,
+   "action": 45,
+   "facts": 51,
+   "facts_total": 62,
+   "violations": [
+    "V246"
+   ],
+   "action_wrong": [
+    "V240",
+    "V245",
+    "V246"
+   ]
+  }
+ }
+}

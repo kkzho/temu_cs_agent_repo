@@ -1,0 +1,13 @@
+# 先全部排除，再逐个放行。以后目录里多了 .env、数据库或密钥文件，默认都进不了镜像
+*
+!requirements.lock
+!app
+!config
+!scripts/rollout.py
+!scripts/purge_data.py
+!data/nlu
+!data/policies
+!data/seed
+!data/templates
+!data/ui
+**/__pycache__

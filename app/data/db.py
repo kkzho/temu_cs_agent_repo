@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_aftersales_order ON aftersales(order_id);
 CREATE INDEX IF NOT EXISTS idx_trace_session ON audit_trace(session_id);
+CREATE INDEX IF NOT EXISTS idx_verification_order ON verification(order_id, created_at);
 """
 
 _lock = threading.Lock()

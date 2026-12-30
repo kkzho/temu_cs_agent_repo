@@ -1,0 +1,34 @@
+name: 缺陷
+description: 程序行为和预期不一致
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 级别
+      description: 先判断级别，再决定处理顺序
+      options:
+        - P0 泄露隐私、错误承诺、全站不可用：立刻关闭相关功能，马上修
+        - P1 核心功能答错或不可用：当天修
+        - P2 有绕过办法：排进本版本
+        - P3 体验问题：排进需求池
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎么复现
+      placeholder: 一步一步写，包括输入的原话和账号
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果和实际结果
+    validations:
+      required: true
+  - type: input
+    id: trace
+    attributes:
+      label: trace_id
+      description: 回复里带的编号，能直接回放整条决策链

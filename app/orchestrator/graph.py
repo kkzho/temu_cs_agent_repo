@@ -4,18 +4,21 @@ CP4 是一条直线：识别 → 取事实 → 模型生成。CP5 换成状态�
 - 拒答 / 转人工的硬规则命中后，不查订单、不调模型，直接出固定话术（screen → draft）；
 - 模型生成的段落没过守卫，带着意见重写一次（guard → rewrite → guard），仍不过就降级（guard → fallback）。
 
-    load → understand → screen ─┬─ gather → decide ─┐
-                                └───────────────────┴→ draft → guard ─┬→ finalize → save
+    load ─┬→ understand → screen ─┬─ gather → decide ─┐
+          └───────────────────────┴───────────────────┴→ draft → guard ─┬→ finalize → save
                                                               ↑       ├→ rewrite ─┘(回到 guard)
                                                               └───────┴→ fallback → finalize
 
 每个节点是一个顶层 span，节点里的工具调用、检索、模型调用是它的子 span，按 trace_id 可以完整回放。
+v1.1 在入口加了灰度开关（load 节点）：AI 关闭或用户不在灰度组时，load → draft 直接转人工，后面的模型一个都不调用。
+
 对外接口不变：handle(st, text) -> TurnResult。CP6 增加可选的 emit 回调：每个节点开始时推送 enter，
 结束时推送 node（附带这个节点产生的 span，已脱敏），流式接口和演示网页靠它实时显示运行过程。
 """
 from __future__ import annotations
 
 import logging
+import re
 import sqlite3
 import uuid
 from dataclasses import dataclass, field
@@ -25,6 +28,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.audit.trace import AuditStore, Trace
 from app.cognition.nlu import IntentFunnel, NLUResult
+from app.cognition.slots import SlotResult
 from app.common.pii import mask_obj, mask_pii
 from app.config import ROOT, get_settings
 from app.facts.collector import FactBundle, FactCollector
@@ -38,11 +42,13 @@ from app.identity.verify import Verifier
 from app.knowledge.registry import PolicyRegistry
 from app.knowledge.retriever import PolicyRetriever
 from app.llm.gateway import LLMGateway
-from app.orchestrator.decide import Decision, DecisionMaker, Segment
+from app.ops.rollout import Rollout, RolloutConfig
+from app.ops.tickets import Ticket, TicketStore
+from app.orchestrator.decide import Decision, DecisionMaker, Segment, handoff_by_ops
 
 MAX_INPUT_CHARS = 2000
 MAX_REWRITES = 1
-GRAPH_VERSION = "cp5-graph-v1"
+GRAPH_VERSION = "graph-v2"
 NODES = ("load", "understand", "screen", "gather", "decide", "draft", "guard", "rewrite", "fallback", "finalize",
          "save")
 log = logging.getLogger(__name__)
@@ -69,6 +75,9 @@ class TurnResult:
     guard: dict | None = None
     dialog_state: str | None = None
     rule_id: str | None = None
+    ticket_id: str | None = None
+    ticket_due_at: str | None = None
+    trace: Trace | None = field(default=None, repr=False)      # 给指标用，不返回给用户
 
 
 @dataclass
@@ -95,6 +104,7 @@ class TurnState(TypedDict, total=False):
     st: SessionState
     raw: str
     clean: str
+    rollout: RolloutConfig | None
     trace: Trace
     nlu: NLUResult
     fb: FactBundle | None
@@ -108,14 +118,25 @@ class TurnState(TypedDict, total=False):
     final: str
     action: str
     card: dict | None
+    ticket: Ticket | None
     pii_masked: bool
     emit: Emit | None
+
+
+HANDOFF_CLAIM = "已为您转接人工客服"
+
+
+def drop_handoff_claim(text: str) -> str:
+    """去掉“我已为您转接人工客服……”这一句，其余内容（比如订单状态、适用政策）保留。"""
+    lines = ["".join(x for x in re.split(r"(?<=。)", line) if HANDOFF_CLAIM not in x) for line in text.split("\n")]
+    return "\n".join(x for x in lines if x.strip())
 
 
 class GraphPipeline:
     def __init__(self, conn: sqlite3.Connection, sessions: SessionStore, llm: LLMGateway, audit: AuditStore,
                  funnel: IntentFunnel | None = None, facts: FactCollector | None = None,
-                 registry: PolicyRegistry | None = None):
+                 registry: PolicyRegistry | None = None, rollout: Rollout | None = None,
+                 tickets: TicketStore | None = None):
         self.conn, self.sessions, self.llm, self.audit = conn, sessions, llm, audit
         s = get_settings()
         self.today = s.sim_now.date()
@@ -127,6 +148,8 @@ class GraphPipeline:
         self.renderer = TemplateRenderer(TEMPLATE_PATH, self.reg, self.today)
         self.generator = LongTailGenerator(llm, self.today)
         self.judge = Judge(llm)
+        self.rollout = rollout                   # 不传就没有开关，全部放行（离线评测这样用）
+        self.tickets = tickets                   # 不传就不建工单
         self.graph = self._build()
 
     # ------------------------------------------------------------------ 图
@@ -135,7 +158,7 @@ class GraphPipeline:
         for name in NODES:
             g.add_node(name, self._observed(name, getattr(self, "n_" + name)))
         g.add_edge(START, "load")
-        g.add_edge("load", "understand")
+        g.add_conditional_edges("load", lambda s: s["route"], {"understand": "understand", "draft": "draft"})
         g.add_edge("understand", "screen")
         g.add_conditional_edges("screen", lambda s: s["route"], {"gather": "gather", "draft": "draft"})
         g.add_edge("gather", "decide")
@@ -180,26 +203,45 @@ class GraphPipeline:
         s = self.graph.invoke({"st": st, "raw": text, "trace": Trace(st.session_id, text), "rewrites": 0,
                                "fb": None, "derived": {}, "fallback_reason": None, "emit": emit})
         st, tr, nlu, fb, dec = s["st"], s["trace"], s["nlu"], s["fb"], s["decision"]
-        drafts = s["drafts"]
+        drafts, ticket = s["drafts"], s.get("ticket")
         cites = list(dict.fromkeys(c for d in drafts for c in d.citations))
         return TurnResult(st.session_id, tr.trace_id, s["final"], s["action"], st.trust_level, nlu.names,
                           nlu.auth_required, nlu.need_clarify, sorted(fb.tool_results) if fb else [],
                           fb.policy_refs if fb else [], cites,
                           [d.seg.template for d in drafts if d.seg.template], s.get("card"),
-                          tr.summary["guard_scores"], st.slots.get("dialog_state"), dec.rule_id)
+                          tr.summary["guard_scores"], st.slots.get("dialog_state"), dec.rule_id,
+                          ticket.ticket_id if ticket else None, ticket.due_at if ticket else None, tr)
 
     # ------------------------------------------------------------------ 节点
     def n_load(self, s: TurnState) -> dict:
         st, tr = s["st"], s["trace"]
+        cfg = dec = None
         with tr.span("session.load", input={"session_id": st.session_id}) as sp:
             sp.output = st.public()
-        return {}
+            if self.rollout is not None:
+                with tr.span("ops.rollout") as g:
+                    cfg = self.rollout.current()         # 整轮用同一份配置，中途改开关不会前后矛盾
+                    block = self.rollout.entry(cfg, st.user_id or st.session_id)
+                    dec = handoff_by_ops(block.template, block.rule_id, block.reason) if block else None
+                    g.output = {"ai_enabled": cfg.ai_enabled, "traffic_percent": cfg.traffic_percent,
+                                "llm_enabled": cfg.llm_enabled, "handoff_intents": list(cfg.handoff_intents),
+                                **(dec.to_dict() if dec else {"hit": False})}
+        if dec is None:
+            return {"route": "understand", "rollout": cfg}
+        # 不识别意图：模型供应商出故障时，关掉总开关就不能再有任何一次模型调用
+        clean = self._clean(s["raw"])
+        nlu = NLUResult(intents=[], slots=SlotResult(), path=[f"skipped:{dec.rule_id}"], query=clean)
+        return {"route": "draft", "rollout": cfg, "clean": clean, "nlu": nlu, "decision": dec}
+
+    @staticmethod
+    def _clean(text: str) -> str:
+        return mask_pii(text.strip())[:MAX_INPUT_CHARS]
 
     def n_understand(self, s: TurnState) -> dict:
         st, tr, text = s["st"], s["trace"], s["raw"]
         with tr.span("understand"):
             with tr.span("input.check", input={"chars": len(text)}) as sp:
-                clean = mask_pii(text.strip())[:MAX_INPUT_CHARS]
+                clean = self._clean(text)
                 sp.output = {"masked": clean != text.strip()}
             with tr.span("cognition.intent", input={"text": clean}) as sp:
                 nlu: NLUResult = self.funnel.analyze(clean, st)
@@ -216,6 +258,9 @@ class GraphPipeline:
         tr = s["trace"]
         with tr.span("screen", input={"intents": s["nlu"].names}) as sp:
             dec = self.decider.screen(s["nlu"], s["st"], s["clean"])
+            if dec is None and (cfg := s.get("rollout")) is not None:
+                if block := Rollout.intents(cfg, s["nlu"].names):
+                    dec = handoff_by_ops(block.template, block.rule_id, block.reason)
             sp.output = dec.to_dict() if dec else {"hit": False}
         if dec is None:
             return {"route": "gather"}
@@ -382,13 +427,39 @@ class GraphPipeline:
             if s["fb"] is None or action == "handoff":
                 st.slots["pending_slot"] = None        # 规则直接拒答 / 转人工：下一轮不再等尾号或订单号
             st.slots["dialog_state"] = dec.dialog_state
-            st.handoff = st.handoff or action == "handoff"
+            ticket = None
+            if action == "handoff" and self.tickets is not None:
+                ticket = self._open_ticket(s, final)
+                if ticket is None:
+                    kept = drop_handoff_claim(final)
+                    final = (kept + "\n" if kept else "") + self.renderer.render("ops.handoff_failed").text
+            st.handoff = st.handoff or (action == "handoff" and (ticket is not None or self.tickets is None))
             sp.output = {"action": action, "dialog_state": dec.dialog_state, "pii_masked": masked,
-                         "card": card, "rule_id": dec.rule_id, "reason": dec.reason}
+                         "card": card, "rule_id": dec.rule_id, "reason": dec.reason,
+                         "ticket_id": ticket.ticket_id if ticket else None}
         gs = tr.summary["guard_scores"] or {}
         tr.summary["guard_scores"] = {**gs, "pii_masked": masked}
         tr.summary.update(final_answer=final, final_action=action)
-        return {"final": final, "action": action, "card": card, "pii_masked": masked}
+        return {"final": final, "action": action, "card": card, "ticket": ticket, "pii_masked": masked}
+
+    def _open_ticket(self, s: TurnState, answered: str) -> Ticket | None:
+        """先建单，再说“已转接”。返回 None 表示没建成，调用方要把那句话换掉（AC-2.4）。"""
+        st, tr, dec, nlu = s["st"], s["trace"], s["decision"], s["nlu"]
+        orders = [{"order_id": o, "verified": True} for o in sorted(st.verified_orders) if Verifier.is_verified(st, o)]
+        asked = nlu.slots.get("order_id") or st.slots.get("last_order_id")
+        if asked and all(o["order_id"] != asked for o in orders):
+            orders.append({"order_id": asked, "verified": False})        # 提到了但没核验：坐席要先核验再处理
+        reason = "：".join(x for x in (dec.rule_id, dec.reason) if x) or dec.segments[0].template or "未说明"
+        with tr.span("ops.ticket") as sp:
+            try:
+                t = self.tickets.open(st, reason=reason, question=s["clean"], trace_id=tr.trace_id, intents=nlu.names,
+                                      orders=orders, answered=answered)
+            except Exception as e:               # noqa: BLE001  建单失败不能让整轮报错，但必须如实告诉用户
+                sp.status, sp.error = "error", type(e).__name__
+                log.exception("建工单失败 session=%s trace=%s", st.session_id, tr.trace_id)
+                return None
+            sp.output = {"ticket_id": t.ticket_id, "priority": t.priority, "due_at": t.due_at}
+        return t
 
     def n_save(self, s: TurnState) -> dict:
         st, tr = s["st"], s["trace"]

@@ -72,6 +72,8 @@ class FakeEmbed:
             raise LLMUnavailable(["embeddings: HTTP 503"])
         return [[1.0 if "退" in t else 0.0, 1.0 if "运" in t else 0.0, 0.1] for t in texts]
 
+    embed_docs = embed
+
 
 class FakeRerank:
     def rerank(self, query, docs):

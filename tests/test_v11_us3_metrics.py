@@ -124,6 +124,16 @@ def test_errors_rejections_and_ticket_failures_are_counted(tmp_path, monkeypatch
     assert get(m, "cs_rejected_total", reason="session_queue") == 2
 
 
+def names_and_labels(body: str) -> str:
+    """去掉每行末尾的采样值。耗时 0.0214596010000605 里也有“0100”，那是巧合，不是泄露。"""
+    return "\n".join(x if x.startswith("#") else x.rsplit(" ", 1)[0] for x in body.splitlines())
+
+
+def test_the_user_data_check_reads_labels_not_timings():
+    page = '# HELP cs_x 说明\ncs_x_sum 0.021459601000060502\ncs_x_total{tail="0100"} 1.0\n'
+    assert names_and_labels(page).count("0100") == 1, "标签里的要抓到，数值里的不算"
+
+
 @pytest.mark.req("AC-3.3")
 def test_metrics_never_contain_user_data(tmp_path):
     c = make_client(tmp_path, FakeLLM())
@@ -132,7 +142,7 @@ def test_metrics_never_contain_user_data(tmp_path):
               LONGTAIL, "我要投诉，订单 PO-086-00001122001"):
         r = say(c, q, sid).json()
         sid = r["session_id"]
-    body = c.get("/metrics").text
+    body = names_and_labels(c.get("/metrics").text)
     for secret in ("张伟", "900137", "zhang", "PO-086", "0100", "U1001", sid, r["trace_id"], r["ticket_id"], "圣诞"):
         assert secret not in body, secret
     labels = {k for (_, lb) in scrape(c) for k, _ in lb}

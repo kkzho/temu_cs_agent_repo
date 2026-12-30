@@ -119,9 +119,12 @@ curl -s -H "Authorization: Bearer $OPS_TOKEN" http://127.0.0.1:8000/v1/audit/tr_
 ## 5 退回上一个版本
 
 ```bash
-VERSION=1.1.0 docker compose up -d --no-build app            # 换成上一个版本号
-docker compose ps                                            # 确认镜像标签变了、状态是 healthy
-python scripts/ci/smoke.py --expect-version 1.1.0            # 冒烟：核心流程还通
+# 换成上一个版本号
+VERSION=1.1.0 docker compose up -d --no-build app
+# 确认镜像标签变了、状态是 healthy
+docker compose ps
+# 冒烟：核心流程还通
+python scripts/ci/smoke.py --expect-version 1.1.0
 ```
 
 **对外试点期间不能退到 1.0.x。** 它没有试点模式：接口文档会公开，演示令牌重新有效，也没有一键关闭。

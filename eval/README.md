@@ -64,8 +64,12 @@
 归一化做的事：去掉空白和标点；日期统一成“月日”；`£5.00`、`5 英镑` 统一成 `5`；数字后的单位统一（米→m、厘米→cm、公斤→kg、小时→h 等）；量词前的小数字统一（两个→2个）；“不能 / 无法 / 不支持”统一成“不可”；期望值里有“、，；或 至”时拆开逐项找；数字必须整段对上（`5` 不匹配 `15`）。
 
 ```bash
-python scripts/eval_cp7.py --mode offline                          # 几秒：开发集 + 留出集 v1 + v2
-python scripts/eval_cp7.py --mode llm --db /tmp/cp7_eval.db        # 需要 LLM_API_KEY，约 15 分钟
-python scripts/eval_cp7.py --mode llm --sets heldout2 --repeat 3   # 同一份数据跑 3 遍，看真实模型的波动
-python scripts/run_report.py --db /tmp/cp7_eval.db                 # 从评测库的 Trace 出运行报告：耗时、调用量、成本
+# 几秒：开发集 + 留出集 v1 + v2
+python scripts/eval_cp7.py --mode offline
+# 需要 LLM_API_KEY，约 15 分钟
+python scripts/eval_cp7.py --mode llm --db /tmp/cp7_eval.db
+# 同一份数据跑 3 遍，看真实模型的波动
+python scripts/eval_cp7.py --mode llm --sets heldout2 --repeat 3
+# 从评测库的 Trace 出运行报告：耗时、调用量、成本
+python scripts/run_report.py --db /tmp/cp7_eval.db
 ```

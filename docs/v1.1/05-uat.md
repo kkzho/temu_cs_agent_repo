@@ -7,14 +7,24 @@ CP6 那次就是例子：测试全过，但第一版网页的方向是错的，�
 
 ## 1 准备
 
+终端 1，启动试点模式的服务：
+
 ```bash
 cd temu_cs_agent_repo && source .venv/bin/activate && pip install -r requirements-dev.txt
-export OPS_TOKEN=$(openssl rand -hex 16)          # 值班令牌，两个终端都要设成同一个
-export DEMO_LOGIN=1 APP_MODE=pilot                # 试点模式，允许用演示账号演练
-uvicorn app.gateway.api:app --port 8000           # 或者 docker compose up -d
+export OPS_TOKEN=uat-local DEMO_LOGIN=1 APP_MODE=pilot
+uvicorn app.gateway.api:app --port 8000
 ```
 
-另开一个终端执行下面的命令。没有设置 `LLM_API_KEY` 也能验收，只是长尾问题会显示模拟回答。
+终端 2，后面表格里的命令都在这里执行。**令牌要和终端 1 一样**：
+
+```bash
+cd temu_cs_agent_repo && source .venv/bin/activate
+export OPS_TOKEN=uat-local
+```
+
+- `OPS_TOKEN` 是值班令牌。这次只在自己电脑上验收，所以用固定的；给别人用之前，换成 `openssl rand -hex 16` 生成的。
+- `APP_MODE=pilot` 是试点模式；`DEMO_LOGIN=1` 允许在试点模式下使用演示账号。
+- 没有设置 `LLM_API_KEY` 也能验收，只是长尾问题会显示模拟回答。
 
 ## 2 验收项
 

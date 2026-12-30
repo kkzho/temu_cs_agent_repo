@@ -1,8 +1,10 @@
-# 一条命令启动：
-#   export OPS_TOKEN=$(openssl rand -hex 16)      # 值班令牌，自己保管
-#   docker compose up -d                          # 没设置 LLM_API_KEY 时自动用离线模拟模型
-# 连同监控一起启动：docker compose --profile monitoring up -d       看板 http://localhost:3000
-# 退回上一版：      VERSION=上一个版本号 docker compose up -d --no-build app      # 对外试点期间不能退到 1.0.x，见运行手册第 5 节
+# 一条命令启动。值班令牌自己保管；没设置 LLM_API_KEY 时自动用离线模拟模型：
+#   export OPS_TOKEN=$(openssl rand -hex 16)
+#   docker compose up -d
+# 连同监控一起启动，看板 http://localhost:3000：
+#   docker compose --profile monitoring up -d
+# 退回上一版。对外试点期间不能退到 1.0.x，见运行手册第 5 节：
+#   VERSION=上一个版本号 docker compose up -d --no-build app
 name: cs-agent
 
 services:

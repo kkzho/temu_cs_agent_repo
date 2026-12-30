@@ -57,8 +57,11 @@ def checks(call: Client, version: str | None):
         return "网页能打开"
 
     def chat():
+        c = json.loads(call("/v1/ops/rollout", ops=True)[1])["config"]
         code, text = call("/v1/chat", {"message": "你们的退货政策是什么"})
         d = json.loads(text)
+        if d.get("action") == "handoff" and not (c["ai_enabled"] and c["traffic_percent"] == 100):
+            return "灰度开关没有全开，问题直接转人工（符合预期）。打开之后请再跑一次"
         assert code == 200 and d["action"] == "answer" and "90" in d["reply"], text[:200]
         return "政策问题答得出来"
 

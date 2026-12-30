@@ -43,6 +43,7 @@ from app.identity.session import SessionStore, resolve_user
 from app.identity.verify import FAIL_TEXT, Verifier
 from app.knowledge.registry import PolicyRegistry
 from app.knowledge.retriever import PolicyRetriever
+from app.llm.budget import turn_budget
 from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
 from app.ops.log import OpsLog
@@ -210,7 +211,8 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
             st = sessions.get_or_create(body.session_id, user_id)
             if emit is not None:
                 emit("start", {"session_id": st.session_id})
-            with locks.hold(st.session_id):          # 锁会话，不锁全局：别人在聊天不影响我（AC-4.1、AC-4.2）
+            # 锁会话，不锁全局：别人在聊天不影响我（AC-4.1、AC-4.2）。排到自己之后才开始计时
+            with locks.hold(st.session_id), turn_budget(s.turn_budget_s):
                 r = pipeline.handle(st, body.message, emit=emit)
         except Busy:
             raise

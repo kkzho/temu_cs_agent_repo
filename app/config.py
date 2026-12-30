@@ -25,6 +25,8 @@ class Settings:
     llm_judge_model: str = field(default_factory=lambda: _env("LLM_JUDGE_MODEL", "qwen-max"))
     llm_timeout_s: float = field(default_factory=lambda: float(_env("LLM_TIMEOUT_S", "20")))
     llm_max_retries: int = field(default_factory=lambda: int(_env("LLM_MAX_RETRIES", "1")))
+    # 一轮对话里，所有模型调用加起来最多等多久（CR-02）。平时 P95 约 6 秒，15 秒留了一倍多的余量
+    turn_budget_s: float = field(default_factory=lambda: float(_env("TURN_BUDGET_S", "15")))
     # 向量与重排：同一个百炼工作空间提供，重排接口不在 compatible-mode 路径下，单独配置
     embed_model: str = field(default_factory=lambda: _env("EMBED_MODEL", "text-embedding-v4"))
     rerank_model: str = field(default_factory=lambda: _env("RERANK_MODEL", "qwen3.7-text-rerank"))

@@ -19,6 +19,7 @@ from typing import Callable
 
 import httpx
 
+from app.llm.budget import SPENT, cap
 from app.llm.gateway import LLMUnavailable
 
 BATCH = 10
@@ -32,8 +33,12 @@ def _post(client: httpx.Client, url: str, key: str, body: dict, timeout_s: float
         raise LLMUnavailable([why])
     errors = []
     for i in range(retries + 1):
+        wait_s = cap(timeout_s)                  # 和对话模型共用这一轮的时限
+        if wait_s is None:
+            errors.append(SPENT)
+            break
         try:
-            r = client.post(url, json=body, timeout=timeout_s, headers={"Authorization": f"Bearer {key}"})
+            r = client.post(url, json=body, timeout=wait_s, headers={"Authorization": f"Bearer {key}"})
             if r.status_code == 200:
                 return r.json()
             errors.append(f"HTTP {r.status_code}")

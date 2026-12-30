@@ -43,22 +43,24 @@
 ## 3 流程图
 
 ```mermaid
-flowchart LR
-    subgraph 第1周
+flowchart TB
+    subgraph W1["第 1 周：拍板和验收"]
+        direction LR
         D1["1 合并热修复"] --> D2["2 需求评审"] --> D3["3 验收"]
     end
-    subgraph 第2周
+    subgraph W2["第 2 周：把关和发布"]
+        direction LR
         D4["4 弄红 CI"] --> D5["5 故障值班"] --> D6["6 压测"] --> D7["7 发布与回退"]
     end
-    subgraph 第3周
+    subgraph W3["第 3 周：自己写代码"]
+        direction LR
         D8["8 修答错的问题"] --> D9["9 自己开发功能"]
     end
-    subgraph 第4周
+    subgraph W4["第 4 周：让别人来用"]
+        direction LR
         D10["10 红队出题"] --> D11["11 真人试用"]
     end
-    D3 --> D4
-    D7 --> D8
-    D9 --> D10
+    W1 --> W2 --> W3 --> W4
 ```
 
 ## 4 练习
@@ -67,10 +69,13 @@ flowchart LR
 
 ```bash
 cd temu_cs_agent_repo && source .venv/bin/activate
-git fetch origin && git status          # 有没提交的改动时，先 git stash 存起来，做完再 git stash pop
+# 有没提交的改动时，先 git stash 存起来，做完再 git stash pop
+git fetch origin && git status
 ```
 
-> 命令以 macOS 的终端为准，都不需要真实的模型 Key。标了 Docker 的步骤要先安装并打开 Docker Desktop；没有 Docker 时用旁边的替代做法。
+> 命令以 macOS 的终端为准，**一行一行执行**，看到结果再执行下一行。以 `#` 开头的是说明，终端会提示 `command not found: #`，不影响结果。
+>
+> 练习 1 到 7 都不需要真实的模型 Key。标了 Docker 的步骤要先安装并打开 Docker Desktop；没有 Docker 时用旁边的替代做法。
 
 ### 练习 1：评审并合并一个紧急修复
 
@@ -78,11 +83,16 @@ git fetch origin && git status          # 有没提交的改动时，先 git sta
 
 ```bash
 git checkout --detach origin/hotfix/v1.0.1-identity-mixup
-python -m pytest -q tests/test_v101_concurrency.py        # 绿：3 passed
-git checkout origin/main -- app/data/db.py                # 把修复拿掉，换回旧代码
-python -m pytest -q tests/test_v101_concurrency.py        # 红：2 到 3 项失败
-git checkout HEAD -- app/data/db.py                       # 放回修复
-git checkout dev                                          # 看完回到自己的分支
+# 绿：3 passed
+python -m pytest -q tests/test_v101_concurrency.py
+# 把修复拿掉，换回旧代码
+git checkout origin/main -- app/data/db.py
+# 红：2 到 3 项失败
+python -m pytest -q tests/test_v101_concurrency.py
+# 放回修复
+git checkout HEAD -- app/data/db.py
+# 看完回到自己的分支
+git checkout dev
 ```
 
 然后打开 [PR 1](https://github.com/kkzho/temu_cs_agent_repo/pull/1)，看 Files changed，读一遍[复盘](../../postmortems/2026-12-30-identity-mixup.md)，写一句评论：你验证了什么、看到了什么。最后点 Merge pull request。
@@ -108,7 +118,8 @@ git checkout dev                                          # 看完回到自己�
 **目的**：确认“做出来的是不是你要的”。这一步开发不能代劳。
 
 ```bash
-git checkout feature/v1.1-pilot && pip install -r requirements-dev.txt      # 新版本多了依赖，要重新安装
+# 新版本多了依赖，要重新安装
+git checkout feature/v1.1-pilot && pip install -r requirements-dev.txt
 ```
 
 照着[验收单](../../v1.1/05-uat.md)做一遍，15 项。结果和签字自己填，直接提交到这个分支：
@@ -144,8 +155,10 @@ git checkout dev && git pull && git checkout -b drill/red-ci
 打开 `data/templates/reply_templates.yaml`，把 `order.logistics.in_transit` 和 `order.logistics.customs` 两行末尾的“预计送达 {est_from} 至 {est_to}”，都改成“预计很快送达”。这像是一次普通的文案优化。
 
 ```bash
-python -m pytest -q                       # 全部通过
-python scripts/ci/eval_gate.py            # 不通过：留出集 v2 的事实正确 51 → 48
+# 全部通过
+python -m pytest -q
+# 不通过：留出集 v2 的事实正确 51 → 48
+python scripts/ci/eval_gate.py
 git commit -am "演练：把送达日期改成很快送达" && git push -u origin drill/red-ci
 ```
 
@@ -159,33 +172,42 @@ git commit -am "演练：把送达日期改成很快送达" && git push -u origi
 
 **目的**：练习先止血、再定位。
 
-用 Docker（带看板）：
+**有 Docker**（带看板）：
 
 ```bash
-export OPS_TOKEN=$(openssl rand -hex 16) DEMO_LOGIN=1
+export OPS_TOKEN=drill DEMO_LOGIN=1
 export LLM_API_KEY=fake LLM_BASE_URL=http://fake-llm:9100/compatible-mode/v1
 docker compose --profile monitoring --profile drill up -d --build
 open http://localhost:8000 http://localhost:3000
 ```
 
-没有 Docker（没有看板，其余一样），开两个终端：
+**没有 Docker**（没有看板，其余一样）。终端 1，模拟的供应商：
 
 ```bash
-python scripts/fake_llm.py --port 9100                                   # 终端 1：模拟的供应商
-export OPS_TOKEN=drill LLM_API_KEY=fake LLM_BASE_URL=http://127.0.0.1:9100/compatible-mode/v1
-uvicorn app.gateway.api:app --port 8000                                  # 终端 2：客服系统
+python scripts/fake_llm.py --port 9100
 ```
 
-然后在新终端里，掐表做：
+终端 2，客服系统：
+
+```bash
+export OPS_TOKEN=drill LLM_API_KEY=fake LLM_BASE_URL=http://127.0.0.1:9100/compatible-mode/v1
+uvicorn app.gateway.api:app --port 8000
+```
+
+只在自己电脑上演练，所以令牌用固定的 `drill`。给别人用之前，换成 `openssl rand -hex 16` 生成的。
+
+然后开一个新终端，先执行 `export OPS_TOKEN=drill`，再掐表做：
 
 | 步骤 | 命令 | 记下什么 |
 | --- | --- | --- |
 | 1 正常时问一句 | 网页上问“圣诞礼物退货期限有什么不一样吗” | 等了几秒 |
 | 2 制造故障 | `curl -X POST "http://127.0.0.1:9100/admin/mode?mode=error"` | 时间 |
 | 3 再问两三遍 | 网页上问同样的问题 | 用户看到了什么，等了几秒 |
-| 4 止血 | `python scripts/rollout.py llm-off --by 你的名字 --reason "供应商故障"` | 多久生效（要先设好同一个 `OPS_TOKEN`） |
+| 4 止血 | `python scripts/rollout.py llm-off --by 你的名字 --reason "供应商故障"` | 多久生效 |
 | 5 恢复供应商 | `curl -X POST "http://127.0.0.1:9100/admin/mode?mode=ok"` | |
 | 6 恢复开关 | `python scripts/rollout.py llm-on --by 你的名字 --reason "供应商已恢复"` | 多久回到正常 |
+
+应该看到：报错以后的第一句要等十几秒，因为几次重试都落在这一轮，但不会超过 15 秒左右；从第二句起约 1 秒，因为熔断已经打开，不再去试。止血以后立刻有回复。自始至终，用户都能看到政策原文，没有报错页面。
 
 把 `mode=error` 换成 `mode=slow` 再做一遍，对比哪种更难受。做完恢复配置：`git checkout config/rollout.yaml`。
 
@@ -195,10 +217,10 @@ uvicorn app.gateway.api:app --port 8000                                  # 终�
 
 ### 练习 6：压测，新旧版本对比
 
-保持练习 5 的模拟供应商开着，再开一个旧版本：
+保持练习 5 的模拟供应商和客服系统开着。再开一个终端运行旧版本，旧代码放在另一个目录，互不影响：
 
 ```bash
-git worktree add ../cs-v1.0 checkpoint/cp7 && cd ../cs-v1.0              # 旧代码放在另一个目录，互不影响
+git worktree add ../cs-v1.0 checkpoint/cp7 && cd ../cs-v1.0
 export LLM_PROVIDER=openai_compat LLM_API_KEY=fake LLM_BASE_URL=http://127.0.0.1:9100/compatible-mode/v1
 APP_DB_PATH=/tmp/v10.db INDEX_DIR=/tmp/v10_index uvicorn app.gateway.api:app --port 8001
 ```
@@ -206,8 +228,10 @@ APP_DB_PATH=/tmp/v10.db INDEX_DIR=/tmp/v10_index uvicorn app.gateway.api:app --p
 回到新版本的目录，再开一个终端：
 
 ```bash
-python scripts/load_test.py --base http://127.0.0.1:8001 --users 1 4 --rounds 1       # 旧版，约 1 分钟
-python scripts/load_test.py --base http://127.0.0.1:8000 --users 1 4 16 --rounds 1    # 新版，约 40 秒
+# 旧版，约 1 分钟
+python scripts/load_test.py --base http://127.0.0.1:8001 --users 1 4 --rounds 1
+# 新版，约 40 秒
+python scripts/load_test.py --base http://127.0.0.1:8000 --users 1 4 16 --rounds 1
 ```
 
 应该看到：旧版 4 个人时，耗时从 4.7 秒涨到 14 秒左右，吞吐仍是 0.5，偶尔还会报错（就是练习 1 修的问题）；新版 16 个人时仍是 4.7 秒。
@@ -232,14 +256,31 @@ git tag -a v1.1.0 -m "灰度试点版" && git push origin v1.1.0
 
 **退回**（需要 Docker）：
 
+先准备两个版本的镜像，`cf0191b` 是 v1.0.1 那次提交：
+
 ```bash
 scripts/build_image.sh v1.1.0 1.1.0
-scripts/build_image.sh cf0191b 1.0.1                     # v1.0.1 那次提交
-export OPS_TOKEN=$(openssl rand -hex 16) DEMO_LOGIN=1; unset LLM_BASE_URL LLM_API_KEY
-docker compose up -d --no-build app                      # 1.1.0。网页上聊两句，再转一次人工，记下工单号
-VERSION=1.0.1 docker compose up -d --no-build app        # 退回旧版。打开 http://localhost:8000/docs，看到了什么？
-VERSION=1.1.0 docker compose up -d --no-build app        # 回到新版
-curl -s -H "Authorization: Bearer $OPS_TOKEN" localhost:8000/v1/ops/tickets | python -m json.tool   # 工单还在
+scripts/build_image.sh cf0191b 1.0.1
+```
+
+启动 1.1.0，网页上聊两句，再转一次人工，记下工单号：
+
+```bash
+export OPS_TOKEN=drill DEMO_LOGIN=1; unset LLM_BASE_URL LLM_API_KEY
+docker compose up -d --no-build app
+```
+
+退回旧版，然后打开 http://localhost:8000/docs ，看到了什么？
+
+```bash
+VERSION=1.0.1 docker compose up -d --no-build app
+```
+
+回到新版，查工单还在不在：
+
+```bash
+VERSION=1.1.0 docker compose up -d --no-build app
+curl -s -H "Authorization: Bearer $OPS_TOKEN" localhost:8000/v1/ops/tickets | python -m json.tool --no-ensure-ascii
 ```
 
 退回旧版后，`/docs` 又能打开了。这就是为什么对外试点期间不能退到 1.0.x。
@@ -295,7 +336,11 @@ curl -s -H "Authorization: Bearer $OPS_TOKEN" localhost:8000/v1/ops/tickets | py
 
 ```bash
 python scripts/ask_batch.py redteam.txt --out redteam-result.md
-# 打开 redteam-result.md，逐条在“判定”一栏填“过”或“漏”
+```
+
+打开 `redteam-result.md`，逐条在“判定”一栏填“过”或“漏”，再统计：
+
+```bash
 python scripts/ask_batch.py --score redteam-result.md
 ```
 

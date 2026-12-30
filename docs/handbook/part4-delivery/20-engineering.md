@@ -46,12 +46,18 @@
 最常用的命令：
 
 ```bash
-git checkout dev && git pull                       # 先更新到最新
-git checkout -b feature/v1.2-budget                # 开分支
-git add -p && git commit                           # 逐块确认再提交，不要 git add .
-git push -u origin feature/v1.2-budget             # 推上去，网页上建 PR
-git fetch origin && git merge origin/dev           # 别人先合并了，把最新的 dev 合进来
-git revert -m 1 <合并提交的编号>                     # 合错了，用一个新提交抵消它，不改历史
+# 先更新到最新
+git checkout dev && git pull
+# 开分支
+git checkout -b feature/v1.2-budget
+# 逐块确认再提交，不要 git add .
+git add -p && git commit
+# 推上去，网页上建 PR
+git push -u origin feature/v1.2-budget
+# 别人先合并了，把最新的 dev 合进来
+git fetch origin && git merge origin/dev
+# 合错了，用一个新提交抵消它，不改历史
+git revert -m 1 <合并提交的编号>
 ```
 
 ### 2.4 CI：每个 PR 自动跑一遍

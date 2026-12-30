@@ -9,13 +9,20 @@
 ## 常用命令
 
 ```bash
-pip install -r requirements-dev.txt            # 安装
-python -m pytest -q                            # 全部测试，约 25 秒，不需要 Key
-python -m pytest -q tests/test_xxx.py          # 只跑相关测试
-ruff check app tests scripts                   # 语法检查
-python scripts/ci/eval_gate.py                 # 离线评测，对比基线
-python scripts/ci/check_secrets.py             # 密钥扫描
-uvicorn app.gateway.api:app --port 8000        # 启动，没有 Key 时自动用模拟模型
+# 安装
+pip install -r requirements-dev.txt
+# 全部测试，约 25 秒，不需要 Key
+python -m pytest -q
+# 只跑相关测试
+python -m pytest -q tests/test_xxx.py
+# 语法检查
+ruff check app tests scripts
+# 离线评测，对比基线
+python scripts/ci/eval_gate.py
+# 密钥扫描
+python scripts/ci/check_secrets.py
+# 启动，没有 Key 时自动用模拟模型
+uvicorn app.gateway.api:app --port 8000
 ```
 
 提交之前，上面第 2、4、5、6 条都要通过。

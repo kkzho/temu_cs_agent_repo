@@ -2,6 +2,9 @@
 
 生产环境中业务库是领域服务 API 或只读副本，审计进 ClickHouse；Demo 用一个 SQLite 文件代替，
 表结构对齐设计文档 7.1 节，换存储时只需替换这一层。
+
+连接规则（v1.0.1 起）：一条 sqlite3 连接只在创建它的线程里用。业务代码拿到的是 Database，
+用法和 sqlite3.Connection 一样，内部给每个线程各开一条连接。
 """
 from __future__ import annotations
 
@@ -63,18 +66,57 @@ _lock = threading.Lock()
 
 
 def connect(path: Path) -> sqlite3.Connection:
+    """打开一条连接。保留 sqlite3 默认的线程检查：跨线程使用会立刻报错，而不是悄悄返回错的数据。"""
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path), check_same_thread=False)
+    conn = sqlite3.connect(str(path), timeout=5.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     return conn
+
+
+class Database:
+    """每个线程一条独立连接，接口和 sqlite3.Connection 保持一致（execute / executemany / with）。
+
+    为什么：FastAPI 的同步接口跑在线程池里。v1.0 全进程共用一条连接，两个线程同时执行同一句 SQL 时，
+    会共用同一个预编译语句，参数和结果互相覆盖。16 个账号并发访问时出现过“A 登录、查到 B 的订单”。
+    """
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self._local = threading.local()
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        c = getattr(self._local, "conn", None)
+        if c is None:
+            c = self._local.conn = connect(self.path)
+        return c
+
+    def execute(self, sql: str, params=()) -> sqlite3.Cursor:
+        return self.conn.execute(sql, params)
+
+    def executemany(self, sql: str, rows) -> sqlite3.Cursor:
+        return self.conn.executemany(sql, rows)
+
+    def executescript(self, sql: str) -> sqlite3.Cursor:
+        return self.conn.executescript(sql)
+
+    def commit(self) -> None:
+        self.conn.commit()
+
+    def __enter__(self) -> Database:
+        self.conn.__enter__()
+        return self
+
+    def __exit__(self, *exc) -> bool | None:
+        return self.conn.__exit__(*exc)
 
 
 def _j(v) -> str:
     return json.dumps(v, ensure_ascii=False)
 
 
-def load_seed(conn: sqlite3.Connection, s: Settings) -> dict[str, int]:
+def load_seed(conn: sqlite3.Connection | Database, s: Settings) -> dict[str, int]:
     """清空业务表并从 data/seed 重新导入。运行时表（会话、审计）不受影响。"""
     seed = lambda n: json.loads((s.seed_dir / f"{n}.json").read_text(encoding="utf-8"))  # noqa: E731
     with _lock, conn:
@@ -122,8 +164,8 @@ def seed_fingerprint(s: Settings) -> str:
     return h.hexdigest()[:16]
 
 
-def ensure_db(s: Settings) -> sqlite3.Connection:
-    conn = connect(s.db_path)
+def ensure_db(s: Settings) -> Database:
+    conn = Database(s.db_path)
     conn.executescript(SCHEMA)
     fp = seed_fingerprint(s)
     row = conn.execute("SELECT v FROM meta WHERE k='seed'").fetchone()

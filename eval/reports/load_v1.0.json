@@ -1,0 +1,66 @@
+[
+ {
+  "users": 1,
+  "turns": 10,
+  "wall_s": 20.0,
+  "throughput": 0.5,
+  "ok": 10,
+  "codes": {
+   "200": 10
+  },
+  "error_rate": 0.0,
+  "llm_p50": 4.71,
+  "llm_p95": 4.72,
+  "fast_p50": 0.28,
+  "fast_p95": 1.57,
+  "mean": 2.0
+ },
+ {
+  "users": 4,
+  "turns": 40,
+  "wall_s": 79.9,
+  "throughput": 0.5,
+  "ok": 40,
+  "codes": {
+   "200": 40
+  },
+  "error_rate": 0.0,
+  "llm_p50": 14.19,
+  "llm_p95": 18.86,
+  "fast_p50": 1.11,
+  "fast_p95": 15.71,
+  "mean": 7.76
+ },
+ {
+  "users": 8,
+  "turns": 80,
+  "wall_s": 168.8,
+  "throughput": 0.47,
+  "ok": 80,
+  "codes": {
+   "200": 80
+  },
+  "error_rate": 0.0,
+  "llm_p50": 26.82,
+  "llm_p95": 36.17,
+  "fast_p50": 8.63,
+  "fast_p95": 31.41,
+  "mean": 16.33
+ },
+ {
+  "users": 16,
+  "turns": 160,
+  "wall_s": 319.6,
+  "throughput": 0.5,
+  "ok": 160,
+  "codes": {
+   "200": 160
+  },
+  "error_rate": 0.0,
+  "llm_p50": 52.11,
+  "llm_p95": 73.87,
+  "fast_p50": 4.42,
+  "fast_p95": 65.96,
+  "mean": 30.79
+ }
+]

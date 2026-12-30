@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 import re
+import threading
 import time
 from collections import Counter
 from dataclasses import dataclass, field
@@ -150,11 +151,14 @@ class PolicyRetriever:
         self.bm25 = BM25([tokenize(c.text) for c in self.chunks])
         self.embedder, self.reranker = embedder, reranker
         self._mat: np.ndarray | None = None
+        self._mat_lock = threading.Lock()
 
     def _chunk_matrix(self) -> np.ndarray:
         if self._mat is None:
-            m = np.array(self.embedder.embed([c.text for c in self.chunks]), dtype=np.float32)
-            self._mat = m / np.linalg.norm(m, axis=1, keepdims=True)
+            with self._mat_lock:                 # 刚启动时多个请求同时进来，条款向量只算一次
+                if self._mat is None:
+                    m = np.array(self.embedder.embed_docs([c.text for c in self.chunks]), dtype=np.float32)
+                    self._mat = m / np.linalg.norm(m, axis=1, keepdims=True)
         return self._mat
 
     def _eligible(self, c: Chunk, on: date, category: str | None) -> bool:

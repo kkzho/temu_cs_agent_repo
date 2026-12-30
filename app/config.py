@@ -30,6 +30,9 @@ class Settings:
     rerank_model: str = field(default_factory=lambda: _env("RERANK_MODEL", "qwen3.7-text-rerank"))
     rerank_url: str = field(default_factory=lambda: _env("RERANK_URL"))
 
+    # 接入层：同时处理的对话轮次上限，满了返回 503（AC-4.4）
+    max_inflight: int = field(default_factory=lambda: int(_env("MAX_INFLIGHT", "32")))
+
     db_path: Path = field(default_factory=lambda: Path(_env("APP_DB_PATH", str(ROOT / "data" / "app.db"))))
     seed_dir: Path = ROOT / "data" / "seed"
     policy_dir: Path = ROOT / "data" / "policies"

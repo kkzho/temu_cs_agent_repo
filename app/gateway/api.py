@@ -16,11 +16,11 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.audit.trace import AuditStore
@@ -28,6 +28,7 @@ from app.cognition.nlu import IntentFunnel
 from app.common.pii import mask_pii
 from app.config import ROOT, Settings, get_settings
 from app.data.db import ensure_db
+from app.gateway.concurrency import Admission, Busy, SessionLocks
 from app.gateway.web import build_web_router
 from app.facts.collector import FactCollector
 from app.identity.session import SessionStore, resolve_user
@@ -36,7 +37,7 @@ from app.knowledge.registry import PolicyRegistry
 from app.knowledge.retriever import PolicyRetriever
 from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
-from app.orchestrator.graph import MAX_INPUT_CHARS, GraphPipeline
+from app.orchestrator.graph import MAX_INPUT_CHARS, GraphPipeline, TurnResult
 
 log = logging.getLogger(__name__)
 
@@ -108,10 +109,16 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     retriever = build_retriever(s)
     facts = FactCollector(conn, verifier, retriever, today)
     pipeline = GraphPipeline(conn, sessions, gateway, audit, funnel, facts, retriever.registry)
-    # 会话状态和 SQLite 连接是共享的：同一时间只处理一轮对话（演示够用；生产按会话加锁、连接池化）
-    turn_lock = threading.Lock()
+    # 对话在专用线程池里跑，线程数等于并发上限：不占用 FastAPI 自己的线程池，满了能立刻拒绝，而不是悄悄排队
+    admission, locks = Admission(s.max_inflight), SessionLocks()
+    workers = ThreadPoolExecutor(max_workers=s.max_inflight, thread_name_prefix="turn")
 
     app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.6.0")
+
+    @app.exception_handler(Busy)
+    def on_busy(_: Request, e: Busy):
+        return JSONResponse({"detail": e.message}, e.status, headers={"Retry-After": "3"})
+
     app.include_router(build_web_router(s, retriever.registry, gateway.provider.name))
 
     @app.get("/healthz")
@@ -120,12 +127,26 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
         return {"status": "ok", "llm_provider": gateway.provider.name, "llm_chains": gateway.chains,
                 "sim_now": s.sim_now.isoformat(), "db": counts}
 
-    @app.post("/v1/chat", response_model=ChatOut)
-    def chat(body: ChatIn, authorization: str | None = Header(default=None)):
+    def run_turn(body: ChatIn, authorization: str | None, emit=None) -> TurnResult:
+        """处理一轮对话。只有这里能进入主链路，普通接口和流式接口共用。"""
         user_id = resolve_user(authorization, conn)
-        with turn_lock:
-            st = sessions.get_or_create(body.session_id, user_id)
-            r = pipeline.handle(st, body.message)
+        st = sessions.get_or_create(body.session_id, user_id)
+        if emit is not None:
+            emit("start", {"session_id": st.session_id})
+        with locks.hold(st.session_id):              # 锁会话，不锁全局：别人在聊天不影响我（AC-4.1、AC-4.2）
+            return pipeline.handle(st, body.message, emit=emit)
+
+    @app.post("/v1/chat", response_model=ChatOut)
+    async def chat(body: ChatIn, authorization: str | None = Header(default=None)):
+        admission.enter()
+
+        def work() -> TurnResult:
+            try:
+                return run_turn(body, authorization)
+            finally:
+                admission.leave()
+
+        r = await asyncio.get_running_loop().run_in_executor(workers, work)
         return ChatOut(**r.__dict__)
 
     @app.post("/v1/chat/stream")
@@ -133,7 +154,7 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
         """SSE 流式对话。事件依次为：
         start {session_id} → 每个节点 enter {node} / node {node, spans} → done {chat, audit}；出错时推 error {message}。
         回复要等守卫通过后才能给用户，所以不逐字流式输出正文，推的是“运行到哪一步了”。"""
-        user_id = resolve_user(authorization, conn)
+        admission.enter()
         loop = asyncio.get_running_loop()
         q: asyncio.Queue = asyncio.Queue()
 
@@ -142,20 +163,20 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
 
         def work() -> None:
             try:
-                with turn_lock:
-                    st = sessions.get_or_create(body.session_id, user_id)
-                    emit("start", {"session_id": st.session_id})
-                    r = pipeline.handle(st, body.message, emit=emit)
+                r = run_turn(body, authorization, emit)
                 a = audit.get(r.trace_id) or {}
                 a.pop("span_tree", None)
                 emit("done", {"chat": ChatOut(**r.__dict__).model_dump(), "audit": a})
+            except Busy as e:
+                emit("error", {"message": e.message})
             except Exception:                       # noqa: BLE001
                 log.exception("chat stream failed")
                 emit("error", {"message": "服务暂时不可用，请稍后再试"})
             finally:
+                admission.leave()
                 emit(None)
 
-        task = loop.run_in_executor(None, work)
+        task = loop.run_in_executor(workers, work)
 
         async def events():
             try:
@@ -177,15 +198,16 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
         st = sessions.get(body.session_id)
         if st is None or st.user_id != user_id:
             raise HTTPException(404, "会话不存在或已过期")
-        card = (st.slots.get("cards") or {}).get(card_id)
-        if card is None:
-            raise HTTPException(404, "卡片不存在或已过期")
-        if card["status"] != "pending":
-            return {"card_id": card_id, "status": card["status"], "message": "这张卡片已经处理过了"}
-        if not Verifier.is_verified(st, card.get("order_id")):
-            raise HTTPException(403, "订单核验已过期，请重新核验后再确认")
-        card["status"] = "confirmed"
-        sessions.save(st)
+        with locks.hold(st.session_id):              # “先看状态、再改状态”必须在同一把锁里，否则连点会重复提交（AC-4.3）
+            card = (st.slots.get("cards") or {}).get(card_id)
+            if card is None:
+                raise HTTPException(404, "卡片不存在或已过期")
+            if card["status"] != "pending":
+                return {"card_id": card_id, "status": card["status"], "message": "这张卡片已经处理过了"}
+            if not Verifier.is_verified(st, card.get("order_id")):
+                raise HTTPException(403, "订单核验已过期，请重新核验后再确认")
+            card["status"] = "confirmed"
+            sessions.save(st)
         done = {"cancel_order": "取消申请", "return_request": "退货申请", "modify_address": "改地址申请"}
         return {"card_id": card_id, "status": "confirmed", "simulated": True,
                 "message": f"已记录您对订单 {card['order_id']} 的{done.get(card['type'], '操作')}（演示环境，未真实执行）。"}
@@ -200,8 +222,9 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
         st = sessions.get(body.session_id)
         if st is None or st.user_id != user_id:
             raise HTTPException(404, "会话不存在或已过期")
-        r = verifier.verify(st, body.order_id.strip(), body.phone_last4.strip())
-        sessions.save(st)
+        with locks.hold(st.session_id):              # 失败次数要逐次累加，并发尝试也不能多试
+            r = verifier.verify(st, body.order_id.strip(), body.phone_last4.strip())
+            sessions.save(st)
         msg = "核验通过" if r.ok else ("核验失败次数过多，已为您转接人工客服" if r.locked else FAIL_TEXT)
         return {"ok": r.ok, "message": msg, "trust_level": st.trust_level, "locked": r.locked}
 

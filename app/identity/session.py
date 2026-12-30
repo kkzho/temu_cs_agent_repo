@@ -3,6 +3,7 @@
 - 可信等级 L1/L2/L3 见 docs/intent-taxonomy.md。L3 强核验在 CP4 接入订单工具时实现，这里先预留字段。
 - 会话状态是“结构化状态优先于文本”：是否已核验看 verified_orders 字段，不让模型从对话里猜。
 - Demo 用内存存储 + TTL，接口与 Redis 版保持一致，便于替换。
+- 过期会话每分钟清理一次（v1.1）。v1.0 只在读到时判断过期，不再回来的会话会一直留在内存里。
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import uuid
 from dataclasses import dataclass, field
 
 SESSION_TTL_S = 30 * 60
+SWEEP_EVERY_S = 60
 HISTORY_TURNS = 10
 DEMO_TOKEN_PREFIX = "demo-"  # 演示用登录 token：demo-U1001 代表用户 U1001 已登录
 
@@ -57,9 +59,23 @@ class SessionStore:
         self.ttl_s = ttl_s
         self._clock = clock
         self._mem: dict[str, SessionState] = {}
+        self._swept_at = clock()
+
+    def __len__(self) -> int:
+        return len(self._mem)
+
+    def sweep(self) -> int:
+        """清掉过期会话，返回清了几个。对话原文也在里面，留着既占内存，也不符合数据最小化（AC-5.3）。"""
+        now = self._swept_at = self._clock()
+        dead = [k for k, st in list(self._mem.items()) if now - st.last_active > self.ttl_s]
+        for k in dead:
+            self._mem.pop(k, None)
+        return len(dead)
 
     def get_or_create(self, session_id: str | None, user_id: str | None, channel: str = "web") -> SessionState:
         now = self._clock()
+        if now - self._swept_at >= SWEEP_EVERY_S:      # 顺路清理，不用另开一个定时线程
+            self.sweep()
         st = self._mem.get(session_id) if session_id else None
         if st and (now - st.last_active > self.ttl_s or st.user_id != user_id):
             st = None   # 过期或换了账号：丢弃短期记忆，重新开会话

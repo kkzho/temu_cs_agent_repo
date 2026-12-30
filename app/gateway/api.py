@@ -10,6 +10,7 @@ GET  /                     演示网页（CP6，见 web.py；接口文档在 /do
 GET  /v1/audit/{trace_id}  决策链回放
 GET  /v1/sessions/{id}/traces  会话内的全部 trace
 GET  /healthz              健康检查（LLM 模式、数据库计数）
+GET  /metrics              运行指标，Prometheus 格式，见 app/ops/metrics.py
 /v1/ops/*                  灰度状态和转人工工单，要带值班令牌，见 ops.py
 """
 from __future__ import annotations
@@ -17,11 +18,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.audit.trace import AuditStore
@@ -40,6 +42,7 @@ from app.knowledge.retriever import PolicyRetriever
 from app.llm.embed import EmbeddingClient, RerankClient
 from app.llm.gateway import LLMGateway
 from app.ops.log import OpsLog
+from app.ops.metrics import Metrics
 from app.ops.rollout import Rollout, RolloutConfig
 from app.ops.tickets import TicketStore
 from app.orchestrator.graph import MAX_INPUT_CHARS, GraphPipeline, TurnResult
@@ -140,11 +143,13 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
     # 对话在专用线程池里跑，线程数等于并发上限：不占用 FastAPI 自己的线程池，满了能立刻拒绝，而不是悄悄排队
     admission, locks = Admission(s.max_inflight), SessionLocks()
     workers = ThreadPoolExecutor(max_workers=s.max_inflight, thread_name_prefix="turn")
+    metrics = Metrics(admission=admission, sessions=sessions, tickets=tickets, rollout=rollout)
 
     app = FastAPI(title="Temu 英国站 AI 客服智能体（学习演示）", version="0.6.0")
 
     @app.exception_handler(Busy)
     def on_busy(_: Request, e: Busy):
+        metrics.rejected.labels(e.reason).inc()
         return JSONResponse({"detail": e.message}, e.status, headers={"Retry-After": "3"})
 
     app.include_router(build_web_router(s, retriever.registry, gateway.provider.name))
@@ -156,14 +161,27 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
         return {"status": "ok", "llm_provider": gateway.provider.name, "llm_chains": gateway.chains,
                 "sim_now": s.sim_now.isoformat(), "db": counts}
 
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus_metrics():
+        return Response(metrics.render(), media_type="text/plain; version=0.0.4; charset=utf-8")
+
     def run_turn(body: ChatIn, authorization: str | None, emit=None) -> TurnResult:
         """处理一轮对话。只有这里能进入主链路，普通接口和流式接口共用。"""
-        user_id = resolve_user(authorization, conn)
-        st = sessions.get_or_create(body.session_id, user_id)
-        if emit is not None:
-            emit("start", {"session_id": st.session_id})
-        with locks.hold(st.session_id):              # 锁会话，不锁全局：别人在聊天不影响我（AC-4.1、AC-4.2）
-            return pipeline.handle(st, body.message, emit=emit)
+        t0 = time.perf_counter()
+        try:
+            user_id = resolve_user(authorization, conn)
+            st = sessions.get_or_create(body.session_id, user_id)
+            if emit is not None:
+                emit("start", {"session_id": st.session_id})
+            with locks.hold(st.session_id):          # 锁会话，不锁全局：别人在聊天不影响我（AC-4.1、AC-4.2）
+                r = pipeline.handle(st, body.message, emit=emit)
+        except Busy:
+            raise
+        except Exception:
+            metrics.errors.inc()
+            raise
+        metrics.turn(r.trace, r.action, r.rule_id, time.perf_counter() - t0)
+        return r
 
     @app.post("/v1/chat", response_model=ChatOut)
     async def chat(body: ChatIn, authorization: str | None = Header(default=None)):
@@ -197,6 +215,7 @@ def create_app(settings: Settings | None = None, llm: LLMGateway | None = None) 
                 a.pop("span_tree", None)
                 emit("done", {"chat": ChatOut(**r.__dict__).model_dump(), "audit": a})
             except Busy as e:
+                metrics.rejected.labels(e.reason).inc()
                 emit("error", {"message": e.message})
             except Exception:                       # noqa: BLE001
                 log.exception("chat stream failed")

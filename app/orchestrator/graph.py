@@ -77,6 +77,7 @@ class TurnResult:
     rule_id: str | None = None
     ticket_id: str | None = None
     ticket_due_at: str | None = None
+    trace: Trace | None = field(default=None, repr=False)      # 给指标用，不返回给用户
 
 
 @dataclass
@@ -209,7 +210,7 @@ class GraphPipeline:
                           fb.policy_refs if fb else [], cites,
                           [d.seg.template for d in drafts if d.seg.template], s.get("card"),
                           tr.summary["guard_scores"], st.slots.get("dialog_state"), dec.rule_id,
-                          ticket.ticket_id if ticket else None, ticket.due_at if ticket else None)
+                          ticket.ticket_id if ticket else None, ticket.due_at if ticket else None, tr)
 
     # ------------------------------------------------------------------ 节点
     def n_load(self, s: TurnState) -> dict:

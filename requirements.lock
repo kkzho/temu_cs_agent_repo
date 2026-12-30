@@ -92,6 +92,8 @@ packaging==26.4
     # via
     #   langchain-core
     #   langsmith
+prometheus-client==0.27.0
+    # via -r requirements.txt
 pydantic==2.14.4
     # via
     #   -r requirements.txt

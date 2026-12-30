@@ -1,0 +1,85 @@
+# 告警规则也要测试：该响的时候响，不该响的时候不响。
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - name: 服务停了
+    interval: 1m
+    input_series: [{series: 'up{job="cs-agent"}', values: "1 1 0 0 0"}]
+    alert_rule_test:
+      - {eval_time: 1m, alertname: ServiceDown, exp_alerts: []}
+      - eval_time: 4m
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: cs-agent}
+            exp_annotations: {summary: "客服服务连续 1 分钟抓不到指标"}
+
+  - name: 报错率 1% 不响，5% 响
+    interval: 1m
+    input_series:
+      - {series: 'cs_turns_total{action="answer",rule="-"}', values: "0+99x10 990+95x10"}
+      - {series: "cs_turn_errors_total", values: "0+1x10 10+5x10"}
+    alert_rule_test:
+      - {eval_time: 9m, alertname: TurnErrorsHigh, exp_alerts: []}
+      - eval_time: 19m
+        alertname: TurnErrorsHigh
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "5 分钟内报错率 5%，超过 2%"}
+
+  - name: 模型答不好导致的转人工要响
+    interval: 1m
+    input_series:
+      - {series: 'cs_turns_total{action="handoff",rule="BR-00"}', values: "0+7x40"}
+      - {series: 'cs_turns_total{action="answer",rule="-"}', values: "0+3x40"}
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: HandoffRateHigh
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "30 分钟内转人工率 70%"}
+
+  - name: 值班人员主动关掉 AI，不要再报转人工率
+    interval: 1m
+    input_series: [{series: 'cs_turns_total{action="handoff",rule="OPS-01"}', values: "0+10x40"}]
+    alert_rule_test: [{eval_time: 35m, alertname: HandoffRateHigh, exp_alerts: []}]
+
+  - name: 半夜只有 3 个人，其中 2 个要人工，不要叫醒值班
+    interval: 1m
+    input_series:
+      - {series: 'cs_turns_total{action="handoff",rule="BR-14"}', values: "0 0 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2"}
+      - {series: 'cs_turns_total{action="answer",rule="-"}', values: "0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"}
+    alert_rule_test: [{eval_time: 30m, alertname: HandoffRateHigh, exp_alerts: []}]
+
+  - name: 建单失败一次就响
+    interval: 1m
+    input_series: [{series: "cs_ticket_failures_total", values: "0 0 1 1"}]
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TicketCreateFailed
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "有用户要转人工，但工单没有建成"}
+
+  - name: 耗时 P95 超过 8 秒，持续 5 分钟才响
+    interval: 1m
+    input_series:
+      - {series: 'cs_turn_seconds_bucket{llm="1",le="8"}', values: "0+5x30"}
+      - {series: 'cs_turn_seconds_bucket{llm="1",le="10"}', values: "0+10x30"}
+      - {series: 'cs_turn_seconds_bucket{llm="1",le="+Inf"}', values: "0+10x30"}
+    alert_rule_test:
+      - {eval_time: 2m, alertname: LatencyP95High, exp_alerts: []}
+      - eval_time: 20m
+        alertname: LatencyP95High
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "含模型的轮次 P95 是 9.8 秒，超过 8 秒"}
+
+  - name: 灰度配置写错
+    interval: 1m
+    input_series: [{series: "cs_rollout_error", values: "0 1 1 1 1"}]
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: RolloutConfigInvalid
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "最近一次改的灰度配置没有生效，服务仍在用上一份"}

@@ -11,7 +11,7 @@
    python scripts/rollout.py off --by 你的名字 --reason "一句话说明现象"
    ```
 2. **留证据**。记下时间、用户反馈的原话、回复里的 `trace_id`。
-3. **再定位**。按下面对应的告警处理，或者看第 4 节“怎么查一轮对话”。
+3. **再定位**。打开运行看板 `http://127.0.0.1:3000`，看哪条线先变，再按下面对应的告警处理；要查某一句话，看第 4 节。
 
 出现以下任意一条，**直接关闭，不用请示**：用户看到了别人的订单或完整手机号；出现政策以外的赔偿或送达承诺；告警 `TurnErrorsHigh` 或 `HandoffRateHigh`。
 
@@ -63,7 +63,7 @@
 - 含义：重试并切换备用模型之后，仍有多次调用失败。
 - 先做：不用关总开关，系统已经自动降级，高频问题不受影响。持续超过 10 分钟，执行 `rollout.py llm-off`，用户不用再等超时。
 - 再查：供应商状态页；`kind` 是 `judge_error` 说明评审模型不可用，长尾问题会转人工；Key 是否过期、是否欠费。
-- 恢复：供应商恢复后 `rollout.py llm-on`。
+- 恢复：供应商恢复后 `rollout.py llm-on`。主动关掉期间单独记为 `llm_off`，这条告警会在 5 分钟内自己消失，**消失不代表供应商恢复了**。
 
 ### DegradedRateHigh
 
@@ -72,7 +72,7 @@
 
 ### LatencyP95High
 
-- 含义：含模型的轮次 P95 超过 8 秒，持续 5 分钟。平时约 6 秒。
+- 含义：含模型的轮次 P95 超过 8 秒，持续 5 分钟。平时约 6 秒。一轮对话的总时限是 15 秒（`TURN_BUDGET_S`），所以用户最多等 15 秒左右。
 - 再查：`cs_inflight` 是否接近上限，是的话按 `Overloaded` 处理；否则看供应商是否变慢。
 - 先做：供应商变慢时执行 `rollout.py llm-off`，或者把 `LLM_TIMEOUT_S` 调小后重启。
 
@@ -98,7 +98,7 @@
 ### RolloutConfigInvalid
 
 - 含义：最近一次改的灰度配置有错，没有生效，服务仍在用上一份。**如果您刚才是想关掉 AI，它现在还开着。**
-- 先做：用命令重新关一次：`rollout.py off`。命令会先校验再写入，不会写错。
+- 先做：用命令重新关一次：`rollout.py off`。文件有错时它也能用：会保留原来的放量比例，把写错的那份留在 `rollout.yaml.bad`。
 - 再查：`GET /v1/ops/rollout` 的 `error` 字段说明了哪一项错了。
 
 ## 4 怎么查一轮对话
@@ -119,13 +119,17 @@ curl -s -H "Authorization: Bearer $OPS_TOKEN" http://127.0.0.1:8000/v1/audit/tr_
 ## 5 退回上一个版本
 
 ```bash
-VERSION=1.0.1 docker compose up -d --no-build app      # 换成上一个版本号
-curl -s http://127.0.0.1:8000/healthz                  # 确认版本号变了
+VERSION=1.1.0 docker compose up -d --no-build app            # 换成上一个版本号
+docker compose ps                                            # 确认镜像标签变了、状态是 healthy
+python scripts/ci/smoke.py --expect-version 1.1.0            # 冒烟：核心流程还通
 ```
+
+**对外试点期间不能退到 1.0.x。** 它没有试点模式：接口文档会公开，演示令牌重新有效，也没有一键关闭。
+这时应该先 `rollout.py off` 让用户走人工，再修复发新版本。
 
 - 数据库不用处理：新版本只加表，不改旧表，上一版能直接用同一个数据库文件。
 - 会丢什么：内存里进行中的会话。用户继续聊会开新会话，需要重新核验。
-- 1.0.x 没有灰度开关和工单。退回之后要关掉 AI，只能停服务。
+- 内部试用期间可以退到 1.0.1，但它的 `/healthz` 不带版本号，也不支持上面的冒烟脚本，要用 `docker compose ps` 看镜像标签。
 
 ## 6 级别和时限
 

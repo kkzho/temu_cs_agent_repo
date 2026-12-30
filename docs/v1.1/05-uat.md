@@ -32,7 +32,7 @@ uvicorn app.gateway.api:app --port 8000           # 或者 docker compose up -d
 | U-08 | AC-1.1 | `python scripts/rollout.py off --by 验收 --reason "验收"`，再问任意问题 | 命令显示几秒生效；问题直接转人工 | | |
 | U-09 | AC-1.1 | `python scripts/rollout.py on --by 验收 --reason "验收"` | 恢复正常回答 | | |
 | U-10 | AC-1.3 | `python scripts/rollout.py block "aftersale.*" --by 验收 --reason "验收"`，问退货和物流各一句 | 退货转人工，物流照常 | | |
-| U-11 | AC-1.4 | 把 `config/rollout.yaml` 里的 `true` 改成 `ture` 保存 | 服务不受影响；`rollout.py status` 显示错误原因 | | |
+| U-11 | AC-1.4 | 把 `config/rollout.yaml` 里 `ai_enabled` 后面的 `true` 改成 `ture` 保存；看 `rollout.py status`；再执行一次 `rollout.py off` | 改错以后服务照常；`status` 说明哪里错、服务还在用上一份；`off` 仍然能关掉 | | |
 | U-12 | AC-1.5 | `curl -s -H "Authorization: Bearer $OPS_TOKEN" localhost:8000/v1/ops/rollout \| python -m json.tool` | 能看到刚才每次改动的时间、操作人、原因 | | |
 | U-13 | CR-01 | 游客身份，对同一个订单换两个会话，共输错 5 次尾号 | 第 6 次就算输对也不放行，转人工 | | |
 | U-14 | AC-5.2 | `python scripts/purge_data.py --user U1001 --ref DSR-001` | 只显示数量，不删除；有未关闭工单时提示先处理 | | |

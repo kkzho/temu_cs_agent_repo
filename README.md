@@ -16,6 +16,8 @@
 | CP6 演示与评测 | 演示网页（手机客服 + 架构图实时可视化）、SSE 流式接口、统一评分与留出集 | 已通过 |
 | CP7 真实验证与交付 | 修复留出集发现的问题、留出集 v2、真实大模型全量评测、运行报告、复盘 | 已通过 |
 
+| v1.1 灰度试点版 | 按会话并发、灰度与一键关闭、转人工工单、监控告警、数据留存、镜像与自动发布，见[项目主页](docs/v1.1/README.md) | 待验收 |
+
 每个检查点的报告在 `docs/checkpoints/`，代码快照在 `checkpoint/cpN` 分支，可随时切换回看。
 `main` 是 CP7 通过后的交付版本，`dev` 是开发分支。项目复盘见 `docs/retrospective.md`。
 配套的 Agent 开发知识手册（三篇 18 章，以本项目为贯穿案例）见 [`docs/handbook/`](docs/handbook/README.md)。
@@ -36,6 +38,7 @@ app/orchestrator/  编排：业务规则与决策（decide.py）、LangGraph 状
 app/generation/    模板渲染（政策版本自动填入）、长尾问题的“只根据资料”生成与抽取式兜底
 app/guard/         出口守卫：G1 确定性规则、G2 千问评审
 app/gateway/       HTTP 接口（api.py）与演示网页的页面接口（web.py）
+app/ops/           运行管理：灰度开关、转人工工单、指标、数据留存
 app/web/           演示网页：左边手机客服，右边架构图随后端逐节点推送实时绘制；没有后端时回放 demo-data.js
 data/policies/     政策台账（14 项政策、16 个版本，带生效期）
 data/seed/         模拟业务数据（用户、商品、订单、物流、售后）
@@ -43,9 +46,13 @@ data/nlu/          L2 意图分类器训练语料
 data/templates/    回复模板（结论 → 依据 → 下一步，变量只能来自事实计算）
 data/ui/           演示网页的意图分类与建议问题
 eval/              评测集 v0（100 条）、红队用例（20 条）、留出集 v1（40 条）、留出集 v2（48 条）与评测报告（eval/reports/）
-scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）
+config/            灰度开关（rollout.yaml，改完约 1 秒生效，不用重启）
+deploy/            Prometheus 抓取与告警规则、Grafana 运行看板
+scripts/           数据与评测集生成脚本（固定随机种子，可重复生成）；rollout.py 改开关，purge_data.py 删到期数据，
+                   load_test.py 压测，fake_llm.py 模拟供应商；scripts/ci/ 是自动检查用的脚本
 tests/             单元与接口测试（按检查点分文件）
-docs/              业务设定、意图体系、检查点报告、项目复盘（docs/retrospective.md）、知识手册（docs/handbook/）
+docs/              业务设定、意图体系、检查点报告、项目复盘（docs/retrospective.md）、知识手册（docs/handbook/）；
+                   v1.1/ 需求到验收的全套文档，adr/ 架构决策，ops/ 值班手册与演练记录，postmortems/ 事故复盘
 ```
 
 ## 运行
@@ -55,6 +62,16 @@ pip install -r requirements-dev.txt
 python -m pytest -q                       # 全部测试
 python scripts/init_db.py                 # 用模拟数据重建 SQLite（首次启动会自动建库，种子数据变了也会自动重新导入）
 uvicorn app.gateway.api:app --port 8000   # 启动服务，浏览器打开 http://localhost:8000 就是演示网页
+```
+
+用 Docker 启动，连同监控一起（试点模式，只有聊天窗口）：
+
+```bash
+export OPS_TOKEN=$(openssl rand -hex 16)          # 值班令牌，看工单、指标和审计都要用
+export DEMO_LOGIN=1                               # 本地演练才设，允许用演示账号登录
+docker compose --profile monitoring up -d --build # 聊天 http://localhost:8000   看板 http://localhost:3000
+python scripts/rollout.py off --by 我 --reason 试一下   # 一键关闭 AI；on 恢复，status 查看
+docker compose --profile monitoring down          # 停止，数据保留在卷里
 ```
 
 演示网页（CP6）：左边是手机客服，可以打字发送，也可以先点意图分类再选建议问题；右边是智能体的分层架构图，

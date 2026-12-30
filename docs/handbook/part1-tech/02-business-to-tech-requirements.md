@@ -119,7 +119,7 @@ quadrantChart
 | --- | --- | --- |
 | P1 | 订单、物流、售后数据只从 6 个只读工具取 | `app/tools/` |
 | P2 | `user_id` 由服务端从登录态注入，工具网关做订单归属校验 | `app/tools/gateway.py` |
-| P3 | 退货截止日、差价、补偿资格由代码计算，77 条模板组织语言 | `app/facts/compute.py`、`data/templates/reply_templates.yaml` |
+| P3 | 退货截止日、差价、补偿资格由代码计算，80 条模板组织语言 | `app/facts/compute.py`、`data/templates/reply_templates.yaml` |
 | P4 | 意图置信度低于 0.45 就澄清；守卫两次不过就转人工 | `app/cognition/nlu.py`、`app/orchestrator/graph.py` |
 | P5 | 每句政策陈述带 `【P-RET-003@v2】` 这样的引用，G1 检查引用是否越界 | `app/generation/render.py`、`app/guard/g1.py` |
 | P6 | 14 项政策 16 个版本文件，每个文件带 `policy_id`、`version`、生效起止日期和机器可读参数 | `data/policies/` |

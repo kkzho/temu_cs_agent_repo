@@ -151,6 +151,7 @@ sequenceDiagram
 | L7 | `app/facts/`、`app/generation/` | 事实收集与计算、模板渲染、长尾生成 |
 | L8 | `app/guard/` | G1、G2 |
 | L9 | `app/audit/`、`app/llm/`、`eval/`、`scripts/` | Trace、LLM Gateway、评测与运行报告 |
+| 横跨各层的运维（v1.1） | `app/ops/`、`app/gateway/ops.py` | 灰度开关、转人工工单、指标、数据留存，见[第 21 章](../part4-delivery/21-release-and-delivery.md) |
 
 ### 4.2 实测的延迟分布
 
@@ -219,7 +220,7 @@ sequenceDiagram
 **Q2：为什么要分这么多层？**
 
 - 每层一个职责、一条约束，出了问题知道去哪找；
-- 每层能单独测试，233 项测试大部分是按层写的；
+- 每层能单独测试，350 多项测试大部分是按层写的；
 - 能单独替换：比如向量模型从计划中的本地 bge-small-zh 换成千问 text-embedding-v4，只改了检索模块和模型网关，编排和生成一行没动。
 
 **Q3：哪一层最重要？**

@@ -137,6 +137,11 @@ CP6 通过后，在新环境里拉取代码运行，报错缺少 `numpy`。原�
 | 做取舍决策 | 编排用 LangGraph 显式状态图而不是自由 ReAct；G2 保持全量评审 |
 | 复盘 | 用留出集、运行报告的数据总结得失 |
 
+### 4.6 从 MVP 到灰度，中间还差什么
+
+v1.0 相当于 MVP：能答对，但不能给真实用户用。v1.1 补的就是中间这一段：并发、开关、工单、监控、回退、验收。
+完整过程写在第四篇：[前期](../part4-delivery/19-planning.md)、[中期](../part4-delivery/20-engineering.md)、[后期](../part4-delivery/21-release-and-delivery.md)、[自己动手](../part4-delivery/22-hands-on-drills.md)。
+
 ## 5 常见坑与取舍
 
 **坑 1：POC 做成了 MVP。**

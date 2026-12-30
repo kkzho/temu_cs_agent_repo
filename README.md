@@ -20,7 +20,7 @@
 
 每个检查点的报告在 `docs/checkpoints/`，代码快照在 `checkpoint/cpN` 分支，可随时切换回看。
 `main` 是 CP7 通过后的交付版本，`dev` 是开发分支。项目复盘见 `docs/retrospective.md`。
-配套的 Agent 开发知识手册（三篇 18 章，以本项目为贯穿案例）见 [`docs/handbook/`](docs/handbook/README.md)。
+配套的 Agent 开发知识手册（四篇 22 章，以本项目为贯穿案例）见 [`docs/handbook/`](docs/handbook/README.md)。
 
 ## 目录
 

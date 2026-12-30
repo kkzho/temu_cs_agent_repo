@@ -10,7 +10,7 @@
 
 ```bash
 pip install -r requirements-dev.txt            # 安装
-python -m pytest -q                            # 全部测试，约 6 秒，不需要 Key
+python -m pytest -q                            # 全部测试，约 25 秒，不需要 Key
 python -m pytest -q tests/test_xxx.py          # 只跑相关测试
 ruff check app tests scripts                   # 语法检查
 python scripts/ci/eval_gate.py                 # 离线评测，对比基线

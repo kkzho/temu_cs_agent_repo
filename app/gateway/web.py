@@ -53,11 +53,14 @@ def build_web_router(s: Settings, registry: PolicyRegistry, provider: str) -> AP
 
     @r.get("/demo-data.js", include_in_schema=False)
     def demo_data():
+        if s.pilot:                              # 录制数据里有完整的决策过程，试点环境不需要
+            raise HTTPException(404)
         return FileResponse(WEB_DIR / "demo-data.js", media_type="text/javascript")
 
     @r.get("/v1/ui/bootstrap")
     def bootstrap():
         return {
+            "mode": s.app_mode,
             "meta": {"chunks": len(chunks), "policies": len(registry.policies), "today": s.sim_now.date().isoformat(),
                      "llm_provider": provider,
                      "models": {"main": s.llm_model, "judge": s.llm_judge_model, "embed": s.embed_model,
@@ -66,7 +69,7 @@ def build_web_router(s: Settings, registry: PolicyRegistry, provider: str) -> AP
             "categories": [{"key": c["key"], "name": c["name"], "intents": c.get("intents", []),
                             "questions": c["questions"]} for c in sug["categories"]],
             "verify_hint": sug.get("verify_hint"),
-            "users": DEMO_USERS,
+            "users": DEMO_USERS if s.accept_demo_login else DEMO_USERS[-1:],
             "version": sug.get("version"),
         }
 

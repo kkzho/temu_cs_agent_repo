@@ -41,9 +41,12 @@ class SessionState:
                 "handoff": self.handoff}
 
 
-def resolve_user(authorization: str | None, conn: sqlite3.Connection) -> str | None:
-    """校验登录 token（演示版）。生产环境在这里校验签名与过期时间。"""
-    if not authorization:
+def resolve_user(authorization: str | None, conn: sqlite3.Connection, accept_demo: bool = True) -> str | None:
+    """校验登录 token（演示版）。真实试点要在这里对接公司的统一登录，校验签名与过期时间。
+
+    演示令牌就是用户编号，谁都能猜到，所以试点模式默认不认（accept_demo=False），一律按游客处理。
+    """
+    if not authorization or not accept_demo:
         return None
     token = authorization.removeprefix("Bearer ").strip()
     if not token.startswith(DEMO_TOKEN_PREFIX):

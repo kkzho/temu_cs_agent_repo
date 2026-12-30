@@ -30,6 +30,11 @@ class Settings:
     rerank_model: str = field(default_factory=lambda: _env("RERANK_MODEL", "qwen3.7-text-rerank"))
     rerank_url: str = field(default_factory=lambda: _env("RERANK_URL"))
 
+    # 运行模式：demo 本地演示，决策过程全部可看；pilot 灰度试点，只开放用户需要的接口（AC-6.4）
+    app_mode: str = field(default_factory=lambda: _env("APP_MODE", "demo") or "demo")
+    # 是否接受演示令牌 demo-用户ID。不设置时跟着模式走：demo 接受，pilot 不接受
+    demo_login: bool | None = field(default_factory=lambda: {"1": True, "0": False}.get(_env("DEMO_LOGIN")))
+
     # 接入层：同时处理的对话轮次上限，满了返回 503（AC-4.4）
     max_inflight: int = field(default_factory=lambda: int(_env("MAX_INFLIGHT", "32")))
 
@@ -48,6 +53,19 @@ class Settings:
     index_dir: Path = field(default_factory=lambda: Path(_env("INDEX_DIR", str(ROOT / "data" / "index"))))
     # 模拟“今天”：所有时效判断都以它为准，保证演示和评测结果可复现
     sim_now: datetime = field(default_factory=lambda: datetime.fromisoformat(_env("SIM_NOW", "2026-12-15T10:00:00")))
+
+    def __post_init__(self) -> None:
+        # 写错就不启动。悄悄按 demo 处理，等于把内部接口全部开放
+        if self.app_mode not in ("demo", "pilot"):
+            raise ValueError(f"APP_MODE 只能是 demo 或 pilot，现在是 {self.app_mode!r}")
+
+    @property
+    def pilot(self) -> bool:
+        return self.app_mode == "pilot"
+
+    @property
+    def accept_demo_login(self) -> bool:
+        return not self.pilot if self.demo_login is None else self.demo_login
 
     @property
     def resolved_rerank_url(self) -> str:

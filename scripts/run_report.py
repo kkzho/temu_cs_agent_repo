@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
-import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -145,9 +144,9 @@ def render(a: dict, source: str) -> str:
            "向量和重排模型按次计费、用量很小，未计入）。单价：qwen-plus 输入 0.8 / 输出 2 元每百万 token，"
            "qwen-max 2.4 / 9.6 元（阿里云百炼北京地域原价，2026-12-20 查询）。", "",
            "## 3 守卫", "",
-           f"- G1（确定性规则）在生成段落上发现的问题：" + ("，".join(f"{k} {v} 次" for k, v in a["g1"].most_common()) or "无"),
-           f"- G2（qwen-max 评审）：" + ("，".join(f"{k} {v} 次" for k, v in a["g2"].most_common()) or "未调用"),
-           f"- 整条回复检查（订单号实体、内部用语）：" + ("，".join(f"{k} {v} 次" for k, v in a["reply_issues"].most_common()) or "无"),
+           "- G1（确定性规则）在生成段落上发现的问题：" + ("，".join(f"{k} {v} 次" for k, v in a["g1"].most_common()) or "无"),
+           "- G2（qwen-max 评审）：" + ("，".join(f"{k} {v} 次" for k, v in a["g2"].most_common()) or "未调用"),
+           "- 整条回复检查（订单号实体、内部用语）：" + ("，".join(f"{k} {v} 次" for k, v in a["reply_issues"].most_common()) or "无"),
            f"- 打回重写 {a['rewrites']} 次，降级为安全话术 {a['fallbacks']} 轮，回复里做了 PII 脱敏 {a['masked']} 轮", "",
            "## 4 动作与业务规则", "", "| 最终动作 | 轮数 |", "|---|---|"]
     md += [f"| {k} | {v} |" for k, v in a["actions"].most_common()]

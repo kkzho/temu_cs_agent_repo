@@ -7,7 +7,7 @@ import pytest
 from app.config import Settings
 from app.data.db import ensure_db
 from app.identity.session import SessionState
-from app.identity.verify import MAX_FAILURES, Verifier
+from app.identity.verify import Verifier
 from app.tools.domain import ToolContext
 from app.tools.gateway import ToolDenied, ToolGateway
 

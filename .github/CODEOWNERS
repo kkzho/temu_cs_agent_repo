@@ -1,0 +1,14 @@
+# 谁负责审哪部分。真实团队里每行是不同的人或小组；本项目只有一位所有者，注释写明对应的角色。
+*                        @kkzho
+
+# 提示词、回复话术、评测集：产品和客服运营
+/data/templates/         @kkzho
+/eval/                   @kkzho
+
+# 政策原文：法务
+/data/policies/          @kkzho
+
+# 权限、核验、守卫：安全
+/app/tools/              @kkzho
+/app/identity/           @kkzho
+/app/guard/              @kkzho

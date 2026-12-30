@@ -1,0 +1,26 @@
+name: 答错样本（badcase）
+description: 程序没坏，但回答得不对或不好
+labels: ["badcase"]
+body:
+  - type: textarea
+    id: dialog
+    attributes:
+      label: 对话原文（先去掉姓名、电话、地址）
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 应该怎么答，依据是哪条政策或哪个数据
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: 错在哪一层
+      description: 看 trace 判断。判断不了就选“还不知道”。
+      options: [还不知道, 意图或槽位, 检索, 事实计算, 模型生成, 业务规则, 知识库里没有]
+  - type: input
+    id: trace
+    attributes:
+      label: trace_id

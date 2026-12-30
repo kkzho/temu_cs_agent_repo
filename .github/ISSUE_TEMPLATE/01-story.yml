@@ -1,0 +1,28 @@
+name: 用户故事
+description: 一条要开发的需求
+labels: ["用户故事"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: 谁，要做什么，为了什么
+      placeholder: 作为客服运营，我要能随时关掉 AI，这样答错时影响面可控。
+    validations:
+      required: true
+  - type: textarea
+    id: ac
+    attributes:
+      label: 验收标准
+      description: 每条都要能验证。写成“在什么情况下，做了什么，应该看到什么”。
+      placeholder: "- [ ] 关闭总开关后 5 秒内，新消息全部转人工，不再调用大模型"
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: 这次不做什么
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 优先级
+      options: [必须有, 应该有, 可以有]

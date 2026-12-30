@@ -6,6 +6,7 @@ on:
   pull_request:
   push:
     branches: [dev, main]
+  workflow_call:            # 发布时重新跑一遍，见 release.yml
 
 permissions:
   contents: read
@@ -37,6 +38,11 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: 语法检查
         run: ruff check app tests scripts
+      - name: 每条验收标准都有测试
+        run: |
+          python scripts/ci/check_traceability.py | tee trace.md
+          cat trace.md >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - name: 全部测试
         run: python -m pytest -q
 
@@ -62,3 +68,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/ci/check_secrets.py
+
+  image:
+    name: 镜像构建与冒烟
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPS_TOKEN: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v7
+      - name: 从当前提交构建镜像
+        run: scripts/build_image.sh HEAD 1.1.0-ci
+      - name: 不用 root 运行，镜像里没有多余文件
+        run: |
+          test "$(docker run --rm --entrypoint id temu-cs-agent:1.1.0-ci -u)" = 10001
+          docker run --rm --entrypoint sh temu-cs-agent:1.1.0-ci -c '! find /app -name ".env*" -o -name "*.db" -o -name tests | grep .'
+      - name: 告警规则测试
+        run: |
+          docker run --rm -v "$PWD/deploy/prometheus:/p:ro" --entrypoint promtool prom/prometheus:v3.17.0 test rules /p/alerts_test.yml
+      - name: 用试点模式启动，冒烟
+        run: |
+          VERSION=1.1.0-ci docker compose up -d --no-build app
+          python3 scripts/ci/smoke.py
+      - if: failure()
+        run: docker compose logs app

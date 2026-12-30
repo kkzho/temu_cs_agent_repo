@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
 import check_secrets  # noqa: E402
+import check_traceability as trace  # noqa: E402
 import eval_gate  # noqa: E402
+import release_notes  # noqa: E402
 
 BASE = json.loads((ROOT / "eval" / "baseline.json").read_text(encoding="utf-8"))
 
@@ -88,3 +90,29 @@ def test_every_third_party_import_is_declared():
 def test_lock_file_covers_all_requirements():
     missing = _names(ROOT / "requirements.txt") - _names(ROOT / "requirements.lock")
     assert not missing, f"requirements.txt 改了但没有重新生成锁文件：{missing}"
+
+
+# ------------------------------------------------------------------ 需求追踪与发布说明
+@pytest.mark.req("AC-7.1")
+def test_every_acceptance_criterion_has_a_test():
+    wanted = trace.criteria((ROOT / "docs/v1.1/01-prd.md").read_text(encoding="utf-8"))
+    assert len(wanted) >= 30 and trace.check(wanted, trace.covered(ROOT / "tests")) == []
+
+
+def test_traceability_finds_gaps_in_both_directions():
+    bad = trace.check({"AC-1.1": "有测试", "AC-1.2": "没人测", "AC-8.1": "说好以后做"},
+                      {"AC-1.1": ["t::a"], "AC-9.9": ["t::b"]})
+    assert len(bad) == 2 and "AC-1.2" in bad[0] and "AC-9.9" in bad[1]
+
+
+def test_release_notes_refuse_a_wrong_or_undated_version(tmp_path):
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app/version.py").write_text('__version__ = "1.1.0"\n', encoding="utf-8")
+    log = tmp_path / "CHANGELOG.md"
+    log.write_text("# 更新记录\n\n## 未发布（v1.1.0）\n\n- 甲\n", encoding="utf-8")
+    for v, why in (("1.2.0", "先改成一致"), ("1.1.0", "没有")):
+        with pytest.raises(SystemExit, match=why):
+            release_notes.notes(v, tmp_path)
+    log.write_text("## 1.1.0（2027-01-08）\n\n- 见[复盘](docs/a.md)\n\n## 1.0.1（2026-12-30）\n\n- 旧的\n", encoding="utf-8")
+    out = release_notes.notes("1.1.0", tmp_path)
+    assert "/blob/v1.1.0/docs/a.md)" in out and "旧的" not in out

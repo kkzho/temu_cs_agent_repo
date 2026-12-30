@@ -101,7 +101,10 @@ def test_pilot_ignores_demo_accounts_unless_explicitly_enabled(tmp_path):
     """演示令牌谁都能猜到。试点环境里默认不认，避免有人用 demo-U1001 看到别人的订单。"""
     assert say(pilot(tmp_path / "a"), "你好").json()["trust_level"] == "L1", "按游客处理"
     assert say(pilot(tmp_path / "b", demo_login=True), "你好").json()["trust_level"] == "L2"
-    assert [u["token"] for u in pilot(tmp_path / "c").get("/v1/ui/bootstrap").json()["users"]] == [None]
+    b = pilot(tmp_path / "c").get("/v1/ui/bootstrap").json()
+    assert 'src="demo-data.js"' not in pilot(tmp_path / "d").get("/").text
+    assert b["mode"] == "pilot" and [u["token"] for u in b["users"]] == [None]
+    assert b["verify_hint"] is None and "PO-" not in json.dumps(b), "页面上不能提示演示尾号和演示订单号"
 
 
 @pytest.mark.req("AC-6.4")
@@ -159,7 +162,7 @@ def test_image_runs_as_ordinary_user_and_copies_by_allowlist():
 def test_version_is_written_the_same_everywhere():
     compose = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))
     assert compose["services"]["app"]["image"] == f"temu-cs-agent:${{VERSION:-{__version__}}}"
-    assert f"v{__version__}" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"{__version__}" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.req("AC-6.1")

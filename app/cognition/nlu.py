@@ -116,6 +116,10 @@ class NLUResult:
 
 
 # ----------------------------------------------------------------------------- 工具函数
+# 整句只是在报手机尾号。这是槽位，不是问题；留给分类器，会被当成“隐私政策”
+_ONLY_LAST4 = re.compile(r"[^，,。？?！!；;]{0,8}(?:尾号|后四位|后4位|末四位)\s*(?:是|为|:|：)?\s*\d{4}")
+
+
 def split_clauses(text: str) -> list[str]:
     parts: list[str] = []
     for seg in _SENT_SPLIT.split(text):
@@ -127,7 +131,8 @@ def split_clauses(text: str) -> list[str]:
                 parts[-1] += "，" + c
             else:
                 parts.append(c)
-    return parts or [text.strip()]
+    asking = [p for p in parts if not _ONLY_LAST4.fullmatch(p)]
+    return asking or parts or [text.strip()]
 
 
 def _clause_has_order(clause: str, context_order: bool) -> bool:

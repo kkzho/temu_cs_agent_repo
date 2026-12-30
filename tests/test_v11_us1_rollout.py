@@ -195,6 +195,15 @@ def test_change_made_while_stopped_is_recorded_on_startup(tmp_path, cfg):
     assert [r["reason"] for r in rows] == ["测试", "阶段 1"]
 
 
+@pytest.mark.req("AC-1.3")
+def test_llm_off_does_not_read_phone_digits_as_a_privacy_question(tmp_path, cfg):
+    """回滚演练时发现：关掉大模型后，报一句手机尾号，回复里会多出一整段隐私政策。"""
+    c = make_client(tmp_path, FakeLLM(), rollout_file=cfg(llm_enabled=False))
+    for tail in ("手机尾号 0100", "收货手机尾号是0100", "我的手机号后四位：0100"):
+        d = say(c, f"订单 PO-086-00001122001 到哪了？{tail}").json()
+        assert d["intents"] == ["order.logistics"] and "P-PRV-001" not in d["reply"], (tail, d["intents"])
+
+
 def test_missing_reason_still_takes_effect():
     """出事时先止血：没写原因也要能关，留痕里显示未填写。"""
     c = parse("ai_enabled: false\nllm_enabled: true\ntraffic_percent: 100\n")
